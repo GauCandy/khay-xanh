@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nguồn ảnh, Khay Xanh</title>
+  <link rel="icon" href="img/khay-xanh.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/cang-tin.css">
+  <link rel="stylesheet" href="css/may-tinh-dat.css">
+  <style>
+    /* Đầu trang, bề rộng và chân trang dùng chung với trang Đơn của tôi */
+    main { padding-block: 26px 72px; }
+    h2 { margin-top: 48px; font: 800 1.625rem/1.2 var(--chu-bien); }
+    main p { max-width: 64ch; margin-top: 8px; color: var(--chu-phu); line-height: 1.6; }
+    b { font-weight: 600; }
+    .anh { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 24px 20px; margin-top: 20px; }
+    .anh.bon { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .anh img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 14px; }
+    .anh.bon img { aspect-ratio: 4 / 3; }
+    .anh b, .anh span { display: block; line-height: 1.4; overflow-wrap: anywhere; }
+    .anh b { margin-top: 9px; }
+    .anh span { color: var(--chu-phu); font-size: 0.9375rem; }
+    details { margin-top: 48px; padding-top: 8px; border-top: 1px solid var(--vien); }
+    summary { display: flex; align-items: center; min-height: 48px; color: var(--la-vua); font-weight: 600; cursor: pointer; }
+    .cu { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px 24px; margin-top: 16px; }
+    .cu li { display: flex; gap: 14px; align-items: center; min-width: 0; }
+    .cu img { flex: none; border-radius: 12px; }
+    .cu div { display: grid; min-width: 0; line-height: 1.4; overflow-wrap: anywhere; }
+    .cu span, .cu a { font-size: 0.9375rem; }
+    .cu span { color: var(--chu-phu); }
+    .cu a { color: var(--la-vua); }
+    @media (max-width: 599px) {
+      .dau h1 { font-size: 2rem !important; }
+      .dau .lui { order: 0; width: 100%; }
+      main { padding-block: 16px 56px; }
+      .anh { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 14px; }
+      .anh.bon { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body data-trang="don">
+  <header class="dau">
+    <div class="khung dau-hang">
+      <a class="hieu" href="/"><img src="img/khay-xanh-sang.svg" alt="" width="40" height="40"><span>Khay Xanh</span></a>
+      <nav class="dau-nut" aria-label="Đơn và tài khoản"><a class="lk-don" href="/#/don"><span>Đơn<span class="chu-rong"> của tôi</span></span></a><a class="lk-tk" href="/#/tai-khoan">Tài khoản</a></nav>
+    </div>
+    <div class="khung dau-than"><div class="dau-chu"><a class="lui" href="/">Quay lại thực đơn</a><h1>Nguồn ảnh</h1></div></div>
+  </header>
+  <main class="khung">
+    <p>Món ăn, khay và chậu ở trang đặt cơm là hình dựng 3D. Ảnh mở ra từ nút máy ảnh ở góc chậu là do nhân viên căng tin chụp tại quầy.</p>
+
+    <h2>Ảnh căng tin</h2>
+    <p>Chụp tại Ctech Canteen, đã cắt và chỉnh màu.</p>
+    <ul class="anh bon">
+      <li><img src="img/quang-cao/that-nha-an.webp" alt="" width="900" height="675" loading="lazy"><b>Nhà ăn</b></li>
+      <li><img src="img/quang-cao/that-bep.webp" alt="" width="900" height="675" loading="lazy"><b>Bếp và quầy lấy cơm</b></li>
+      <li><img src="img/quang-cao/that-quay-nuoc.webp" alt="" width="900" height="675" loading="lazy"><b>Quầy nước</b></li>
+      <li><img src="img/quang-cao/dt-nha-an.webp" alt="" width="1000" height="500" loading="lazy"><b>Nhà ăn giờ trưa</b></li>
+    </ul>
+
+    <h2>Ảnh nước uống</h2>
+    <p>Lấy từ Unsplash theo giấy phép Unsplash, đã cắt lại. Ảnh để minh hoạ, ly nước ở quầy có thể khác.</p>
+    <ul class="anh">
+      <li><img src="img/nuoc/tra-da-nho.webp" alt="" width="360" height="360" loading="lazy"><b>Trà đá</b><span>Ảnh: Oscar Ramirez</span></li>
+      <li><img src="img/nuoc/sua-dau-nho.webp" alt="" width="360" height="360" loading="lazy"><b>Sữa đậu nành</b><span>Ảnh: Mae Mu</span></li>
+      <li><img src="img/nuoc/nuoc-cam-nho.webp" alt="" width="360" height="360" loading="lazy"><b>Nước cam</b><span>Ảnh: Leo_Visions</span></li>
+      <li><img src="img/nuoc/tra-thai-nho.webp" alt="" width="360" height="360" loading="lazy"><b>Trà Thái</b><span>Ảnh: Markus Winkler</span></li>
+      <li><img src="img/nuoc/tra-chanh-nho.webp" alt="" width="360" height="360" loading="lazy"><b>Trà chanh</b><span>Ảnh: Elena Leya</span></li>
+      <li><img src="img/nuoc/sua-nhai-nho.webp" alt="" width="360" height="360" loading="lazy"><b>Sữa nhài nóng</b><span>Ảnh: Erik Mclean</span></li>
+      <li><img src="img/nuoc/sua-thai-xanh-nho.webp" alt="" width="360" height="360" loading="lazy"><b>Sữa Thái xanh nóng</b><span>Ảnh: Jason Leung</span></li>
+      <li><img src="img/nuoc/ca-cao-cafe-nho.webp" alt="" width="360" height="360" loading="lazy"><b>Ca cao cà phê</b><span>Ảnh: tommao wang</span></li>
+      <li><img src="img/nuoc/ca-cao-muoi-nho.webp" alt="" width="360" height="360" loading="lazy"><b>Ca cao muối nóng</b><span>Ảnh: Maddi Bazzocco</span></li>
+      <li><img src="img/nuoc/ca-phe-hanh-nhan-nho.webp" alt="" width="360" height="360" loading="lazy"><b>Cà phê hạnh nhân</b><span>Ảnh: Nathan Dumlao</span></li>
+      <li><img src="img/nuoc/sua-chua-vai-nho.webp" alt="" width="360" height="360" loading="lazy"><b>Sữa chua mứt vải</b><span>Ảnh: Anirudha Rasane</span></li>
+      <li><img src="img/nuoc/sua-chua-matcha-nho.webp" alt="" width="360" height="360" loading="lazy"><b>Sữa chua matcha</b><span>Ảnh: juan saav</span></li>
+      <li><img src="img/nuoc/sua-tuoi-tran-chau-nho.webp" alt="" width="360" height="360" loading="lazy"><b>Sữa tươi trân châu</b><span>Ảnh: Orimi Protograph</span></li>
+    </ul>
+
+    <details>
+      <summary>Ảnh món ăn của hai giao diện cũ, 53 ảnh</summary>
+      <p>Lấy từ Wikimedia Commons theo giấy phép ghi cạnh từng ảnh, đã cắt và đổi kích thước. Trang đặt cơm bây giờ không dùng các ảnh này.</p>
+      <ul class="cu">
+      <li><img src="img/mon/nho/com-tam-suon.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Cơm tấm sườn bì chả</b><span>Phương Huy, CC0</span><a href="https://commons.wikimedia.org/wiki/File:C%C6%A1m_t%E1%BA%A5m_s%C6%B0%E1%BB%9Dn_Ph%C6%B0%E1%BB%9Bc_L%E1%BB%99c_Th%E1%BB%8D_%E1%BB%9F_%C4%91%C6%B0%E1%BB%9Dng_V%C6%B0%E1%BB%9Dn_L%C3%A0i_ng11th8n2020_(1).jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/com-ga-xoi-mo.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Cơm gà xối mỡ</b><span>Phương Huy, CC BY-SA 4.0</span><a href="https://commons.wikimedia.org/wiki/File:C%C6%A1m_g%C3%A0_chi%C3%AAn_%E1%BB%9F_%C4%90%C3%B4ng_H%C3%A0_n%C4%83m_2017_(2).jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/com-thit-kho-trung.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Cơm thịt kho trứng</b><span>Baoothersks, CC BY-SA 4.0</span><a href="https://commons.wikimedia.org/wiki/File:Th%E1%BB%8Bt_kho_h%E1%BB%99t_v%E1%BB%8Bt.jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/com-chien-duong-chau.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Cơm chiên Dương Châu</b><span>LN9267, CC BY-SA 4.0</span><a href="https://commons.wikimedia.org/wiki/File:Yangzhou_fried_rice_and_drinks_06-09-2019.jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/com-bo-luc-lac.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Cơm bò lúc lắc</b><span>Marcin Konsek, CC BY-SA 4.0</span><a href="https://commons.wikimedia.org/wiki/File:2016_Phnom_Penh,_Kambod%C5%BCa%C5%84ski_Lok_Lak_(01).jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/com-ca-kho.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Cơm cá kho tộ</b><span>Charles Haynes, CC BY-SA 2.0</span><a href="https://commons.wikimedia.org/wiki/File:C%C3%A1_kho_t%E1%BB%99,_c%C3%A1_h%C3%BA.jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/com-trung-xuc-xich.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Cơm trứng ốp la xúc xích</b><span>Ralff Nestor Nacor, CC BY-SA 4.0</span><a href="https://commons.wikimedia.org/wiki/File:Hotsilog_and_Banana_Meal.jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/com-dau-hu-nhoi-thit.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Cơm đậu hũ nhồi thịt</b><span>Royal Sailor, CC BY 4.0</span><a href="https://commons.wikimedia.org/wiki/File:Yong_tau_foo_in_Huizhou,_April_2026.jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/com-tom-rim.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Cơm tôm rim thịt</b><span>Phương Huy (thảo luận), Public domain</span><a href="https://commons.wikimedia.org/wiki/File:M%C3%B3n_t%C3%B4m_kho_rim_nh%C3%A0_l%C3%A0m,_th%C3%A1ng_4_n%C4%83m_2018_(3).jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/pho-bo-tai.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Phở bò tái</b><span>Vinnie Cartabiano, CC BY 2.0</span><a href="https://commons.wikimedia.org/wiki/File:Ph%E1%BB%9F_b%C3%B2_(39425047901).jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/bun-bo-hue.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Bún bò Huế</b><span>Không rõ, CC BY-SA 2.0</span><a href="https://commons.wikimedia.org/wiki/File:BunboHue.jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/bun-cha-ha-noi.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Bún chả Hà Nội</b><span>Phương Huy (thảo luận), Public domain</span><a href="https://commons.wikimedia.org/wiki/File:B%C3%BAn_ch%E1%BA%A3_H%C3%A0_N%E1%BB%99i_(th%E1%BB%8Bt_n%C6%B0%E1%BB%9Bng)_t%E1%BA%A1i_Nguy%E1%BB%85n_S%C6%A1n,_T%C3%A2n_Ph%C3%BA_(2).jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/bun-thit-nuong.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Bún thịt nướng chả giò</b><span>HungryHuy, CC BY 2.0</span><a href="https://commons.wikimedia.org/wiki/File:Vietnamese_grilled_pork_with_rice_noodles_and_fish_sauce.jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/mi-quang-ga.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Mì Quảng gà</b><span>Christopher Crouzet, CC BY-SA 4.0</span><a href="https://commons.wikimedia.org/wiki/File:M%C3%AC_Qu%E1%BA%A3ng,_Da_Nang,_Vietnam.jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/hu-tieu-nam-vang.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Hủ tiếu Nam Vang</b><span>Tonbi ko, CC BY-SA 4.0</span><a href="https://commons.wikimedia.org/wiki/File:H%E1%BB%A7_ti%E1%BA%BFu_h%E1%BA%A3i_s%E1%BA%A3n_kh%C3%B4_h%C3%A0_ti%C3%AAn.jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/bun-rieu.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Bún riêu cua</b><span>Enoki Mushroom, CC BY-SA 4.0</span><a href="https://commons.wikimedia.org/wiki/File:Bun_rieu_with_herbs.jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/mi-xao-bo.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Mì xào bò rau cải</b><span>RightCowLeftCoast, CC BY 4.0</span><a href="https://commons.wikimedia.org/wiki/File:Beef_chow_fun.jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/mi-tom-trung.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Mì tôm trứng</b><span>SungMinSeung, CC BY-SA 4.0</span><a href="https://commons.wikimedia.org/wiki/File:Ramyeon_in_Republic_of_Korea.jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/mi-cay-kim-chi.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Mì cay kim chi hải sản</b><span>Jihyung Chae, CC BY 4.0</span><a href="https://commons.wikimedia.org/wiki/File:%EC%B6%A9%EC%B2%AD%EB%82%A8%EB%8F%84_%EB%B6%80%EC%97%AC_%EA%B3%A0%EA%B8%B0%EC%A7%AC%EB%BD%95.jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/banh-mi-thit.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Bánh mì thịt nguội</b><span>The Hippie Triathlete from Encinitas, United States, CC BY 2.0</span><a href="https://commons.wikimedia.org/wiki/File:Banh_mi_at_Eden_Center_(4380293171).jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/banh-mi-op-la.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Bánh mì chảo ốp la</b><span>Phương Huy, CC BY-SA 4.0</span><a href="https://commons.wikimedia.org/wiki/File:B%C3%B2_n%C3%A9_3_ngon_v%E1%BB%9Bi_eHy_n%C4%83m_2016_(1).jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/banh-mi-xiu-mai.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Bánh mì xíu mại</b><span>Nummymuffin, Public domain</span><a href="https://commons.wikimedia.org/wiki/File:B%C3%A1nh_m%C3%AC_x%C3%ADu_m%E1%BA%A1i-meatball-sandwich.jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/xoi-man.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Xôi mặn thập cẩm</b><span>Souradeep.Dasgupta, CC0</span><a href="https://commons.wikimedia.org/wiki/File:X%C3%B4i_G%C3%A0_Tr%E1%BB%A9ng_Non_L%E1%BA%A1p_X%C6%B0%E1%BB%9Bng_(Sticky_rice_with_chicken_and_eggs,_and_chinese_sausages).jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/banh-bao.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Bánh bao trứng muối</b><span>Baoothersks, CC BY-SA 4.0</span><a href="https://commons.wikimedia.org/wiki/File:B%C3%A1nh_bao.jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/banh-cuon.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Bánh cuốn chả lụa</b><span>stu_spivack, CC BY-SA 2.0</span><a href="https://commons.wikimedia.org/wiki/File:Chalua.jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/com-chay-sa-ot.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Cơm đậu hũ sả ớt</b><span>Phương Huy (thảo luận), Public domain</span><a href="https://commons.wikimedia.org/wiki/File:%C4%90%E1%BA%ADu_h%C5%A9_r%C3%A1n_chay,_t%E1%BA%A5t_ni%C3%AAn_nh%C3%A0_m%E1%BB%87_2018.jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/bun-nem-chay.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Bún nem chay</b><span>Phương Huy, CC BY-SA 4.0</span><a href="https://commons.wikimedia.org/wiki/File:Ch%E1%BA%A3_gi%C3%B2_r%E1%BA%BF_nh%C3%A0_l%C3%A0m_20201108.jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/goi-cuon-chay.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Gỏi cuốn chay</b><span>Shitadevi, CC BY-SA 4.0</span><a href="https://commons.wikimedia.org/wiki/File:Vegetarian_vietnam_rolls.jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/banh-mi-chay.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Bánh mì nấm nướng</b><span>Nguyentrongphu, CC BY-SA 4.0</span><a href="https://commons.wikimedia.org/wiki/File:B%C3%A1nh_m%C3%AC_%C4%91%E1%BA%ADu_h%C5%A9.jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/ca-vien-chien.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Cá viên chiên</b><span>Ramon FVelasquez, CC BY-SA 3.0</span><a href="https://commons.wikimedia.org/wiki/File:Fishballsjf.JPG" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/khoai-tay-lac.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Khoai tây lắc phô mai</b><span>Guilhem Vellut from Annecy, France, CC BY 2.0</span><a href="https://commons.wikimedia.org/wiki/File:French_fries_@_Comme_Chez_Soi_@_Old_Town_@_Annecy_(31898153028).jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/tokbokki.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Tokbokki phô mai</b><span>Teemeah, CC BY-SA 4.0</span><a href="https://commons.wikimedia.org/wiki/File:Tteokbokki_making_process_step_5.jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/nem-chua-ran.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Nem chua rán</b><span>Famartin, CC BY-SA 4.0</span><a href="https://commons.wikimedia.org/wiki/File:2020-03-15_18_54_20_A_serving_of_mozzarella_sticks_at_the_Amphora_Diner_in_Herndon,_Fairfax_County,_Virginia.jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/ga-ran.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Gà rán giòn</b><span>insatiablemunch, CC BY 2.0</span><a href="https://commons.wikimedia.org/wiki/File:Korean_fried_chicken_5.jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/bap-xao.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Bắp xào tép bơ</b><span>Phương Huy (thảo luận), Public domain</span><a href="https://commons.wikimedia.org/wiki/File:B%E1%BA%AFp_x%C3%A0o_b%C6%A1_(b%E1%BA%AFp_n%E1%BA%BFp)_%E1%BB%9F_B%C3%ACnh_T%C3%A2n_(2).jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/goi-cuon.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Gỏi cuốn tôm thịt</b><span>Không rõ, CC BY 2.0</span><a href="https://commons.wikimedia.org/wiki/File:Summer_roll.jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/che-thai.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Chè Thái sầu riêng</b><span>Zxcvasdfqwer888, CC BY-SA 3.0</span><a href="https://commons.wikimedia.org/wiki/File:Ch%C3%A8_b%C3%A0_ba.jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/banh-flan.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Bánh flan cà phê</b><span>snowpea&amp;bokchoi, CC BY 2.0</span><a href="https://commons.wikimedia.org/wiki/File:Cr%C3%A8me_caramel_1.jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/sua-chua-nep-cam.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Sữa chua nếp cẩm</b><span>Cun Cun, CC BY-SA 4.0</span><a href="https://commons.wikimedia.org/wiki/File:Bubur_ketan_hitam_Jakarta.jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/trai-cay.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Trái cây dĩa</b><span>ProjectManhattan, CC BY-SA 4.0</span><a href="https://commons.wikimedia.org/wiki/File:Fruit_plate_1.jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/tau-hu.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Tàu hũ nước đường</b><span>胡蘿蔔, CC BY-SA 4.0</span><a href="https://commons.wikimedia.org/wiki/File:Douhua_making_03.jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/tra-sua.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Trà sữa trân châu</b><span>Battlesnake1, CC0</span><a href="https://commons.wikimedia.org/wiki/File:Pearl_Milk_Tea_in_Chun_Shui_Tang.jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/ca-phe-sua.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Cà phê sữa đá</b><span>Dương Vinh Hoàng, CC BY-SA 4.0</span><a href="https://commons.wikimedia.org/wiki/File:C%C3%A0_ph%C3%AA_s%E1%BB%AFa_%C4%91%C3%A1_VN.jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/tra-dao.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Trà đào cam sả</b><span>Baoothersks, CC BY-SA 4.0</span><a href="https://commons.wikimedia.org/wiki/File:Peach_iced_tea_with_orange_slices.jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/sinh-to-bo.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Sinh tố bơ</b><span>Midori, CC BY 3.0</span><a href="https://commons.wikimedia.org/wiki/File:Jus_alpukat_Bandung.JPG" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/nuoc-cam.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Nước cam vắt</b><span>Amanda Coutinho from São Paulo, Brasil, CC BY 2.0</span><a href="https://commons.wikimedia.org/wiki/File:Orange_juice_(50531482356).jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/nuoc-mia.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Nước mía tắc</b><span>Phương Huy, CC BY-SA 4.0</span><a href="https://commons.wikimedia.org/wiki/File:N%C6%B0%E1%BB%9Bc_m%C3%ADa_Vi%E1%BB%87t_Nam_si%C3%AAu_to_kh%E1%BB%95ng_l%E1%BB%93_20201201.jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/tra-chanh.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Trà chanh giã tay</b><span>Lombroso, CC BY-SA 4.0</span><a href="https://commons.wikimedia.org/wiki/File:Iced_lemon_tea_(2015-08-20).JPG" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/sua-dau-nanh.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Sữa đậu nành</b><span>Mr Wabu, CC BY-SA 2.0</span><a href="https://commons.wikimedia.org/wiki/File:Soymilk_flickr_user_mr_wabu.jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/tra-da.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Trà đá</b><span>Guilhem Vellut from Annecy, France, CC BY 2.0</span><a href="https://commons.wikimedia.org/wiki/File:Ice_tea_@_Ukiyo_@_Geneva_(44252683771).jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/xoi-dau-xanh.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Xôi đậu xanh muối mè</b><span>Hoangkid, CC BY-SA 4.0</span><a href="https://commons.wikimedia.org/wiki/File:X%C3%B4i_%C4%91%E1%BB%97_xanh.jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/pho-chay.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Phở chay rau củ</b><span>MOs810, CC BY-SA 4.0</span><a href="https://commons.wikimedia.org/wiki/File:Pho_Chay_Rau_(Poznan).jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      <li><img src="img/mon/nho/goi-kho-bo.webp?v=2" alt="" width="64" height="64" loading="lazy"><div><b>Gỏi đu đủ khô bò</b><span>stu_spivack, CC BY-SA 2.0</span><a href="https://commons.wikimedia.org/wiki/File:G%E1%BB%8Fi_%C4%91u_%C4%91%E1%BB%A7_kh%C3%B4_b%C3%B2.jpg" target="_blank" rel="noopener">Xem ảnh gốc</a></div></li>
+      </ul>
+    </details>
+  </main>
+  <footer class="cuoi"><div class="khung"><p>Nhận cơm rồi mới trả tiền.</p></div></footer>
+</body>
+</html>

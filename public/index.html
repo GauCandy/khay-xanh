@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="vi" data-man="mt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Khay Xanh, đặt cơm căng tin</title>
+  <meta name="description" content="Đặt cơm căng tin, ship trong trường vào giờ nghỉ trưa. Nhận cơm rồi mới trả tiền.">
+  <meta name="theme-color" content="#0f5a28">
+  <script src="js/chung/man.js"></script>
+  <link rel="icon" href="img/khay-xanh.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/logo/bieu-tuong-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/cang-tin.css">
+  <link rel="stylesheet" href="css/quang-cao.css">
+  <link rel="stylesheet" href="css/hop-ly.css">
+  <link rel="stylesheet" href="css/may-tinh-dat.css">
+  <link rel="stylesheet" href="css/sua-noi.css">
+  <link rel="modulepreload" href="js/cang-tin/du-lieu.js">
+  <link rel="modulepreload" href="js/cang-tin/kho.js">
+  <link rel="modulepreload" href="js/cang-tin/dieu-khien.js">
+  <link rel="modulepreload" href="js/chung/goi.js">
+  <link rel="modulepreload" href="js/chung/chu.js">
+</head>
+<body data-trang="thuc-don" class="cho">
+  <a class="bo-qua" href="#noi-dung">Bỏ qua phần đầu trang</a>
+  <div class="an-chu" id="doc-len" role="status" aria-live="polite"></div>
+
+  <div class="tren">
+    <nav class="noi-bo" id="noi-bo" aria-label="Trang làm việc" hidden>
+      <div class="khung"><a href="/nhan-vien/">Trang nhân viên</a><a href="/quan-tri/" id="lk-quan-tri">Trang quản trị</a></div>
+    </nav>
+    <div class="loi-nhan" id="loi-nhan" role="note" hidden><p class="khung"></p></div>
+  </div>
+
+  <header class="dau">
+    <div class="khung dau-hang">
+      <a class="hieu" href="#/"><img src="img/khay-xanh-sang.svg" alt="" width="40" height="40"><span>Khay Xanh</span></a>
+      <nav class="dau-nut" aria-label="Đơn và tài khoản">
+        <a class="lk-don" href="#/don"><span>Đơn<span class="chu-rong"> của tôi</span></span><span class="so-don" id="so-don" hidden></span></a>
+        <a class="lk-tk" id="lk-tk" href="#/dang-nhap">Đăng nhập</a>
+      </nav>
+    </div>
+    <div class="khung dau-than">
+      <div class="dau-chu">
+        <a class="lui" id="lui" href="#/" hidden>Quay lại thực đơn</a>
+        <h1 id="tieu-de" tabindex="-1">Trưa nay ăn&nbsp;gì?</h1>
+        <div class="chon-buoi" id="chon-buoi" role="radiogroup" aria-label="Đặt cho buổi nào" hidden></div>
+        <p class="han" id="han"></p>
+      </div>
+      <img class="dau-anh" src="img/quay-cang-tin.webp" srcset="img/quay-cang-tin-nho.webp 960w, img/quay-cang-tin.webp 1488w"
+        sizes="(min-width: 1100px) 35vw, 55vw" width="1488" height="882" alt="Quầy Ctech Canteen" fetchpriority="high">
+    </div>
+  </header>
+
+  <main class="khung san" id="noi-dung" tabindex="-1">
+    <div class="cho-mo" id="cho-mo" role="status"><p>Đang lấy thực đơn.</p><button type="button" class="nut" hidden>Thử lại</button></div>
+
+    <section class="trang" id="v-thuc-don" aria-label="Thực đơn">
+      <section class="suat" id="suat" aria-labelledby="suat-ten"></section>
+      <nav class="nhom-lk" id="nhom-lk" aria-label="Nhóm món"></nav>
+      <div id="cac-nhom"></div>
+    </section>
+
+    <section class="trang" id="v-dat" aria-label="Nơi nhận và thông tin của bạn" hidden>
+      <form id="form-dat" novalidate></form>
+    </section>
+
+    <section class="trang" id="v-vao" aria-label="Tài khoản" hidden></section>
+
+    <section class="trang" id="v-don" aria-label="Đơn đã đặt" hidden></section>
+
+    <aside class="phieu" id="phieu" aria-label="Phiếu cơm"></aside>
+  </main>
+
+  <div class="vao-anh"><img src="img/quang-cao/sanh-doc.webp" width="900" height="1200" alt="Sảnh Ctech Canteen" loading="lazy"></div>
+
+  <div class="thanh-duoi" id="thanh-duoi" hidden></div>
+  <dialog class="to-khay" id="to-khay" aria-label="Phiếu cơm"><div class="phieu" id="to-khay-phieu"></div><div class="an-chu" id="doc-to" role="status"></div></dialog>
+  <div class="bao" id="bao" hidden></div>
+
+  <section class="o-dau" id="o-dau" aria-labelledby="o-dau-ten"></section>
+  <img class="nha-an" src="img/quang-cao/nha-an.webp" width="1700" height="660" alt="Bàn ghế trong nhà ăn" loading="lazy">
+  <footer class="cuoi">
+    <div class="khung">
+      <p id="cuoi-gio">Nhận cơm rồi mới trả tiền.</p>
+      <p class="cuoi-lk"><a id="cuoi-goi" href="#/" hidden></a><a href="nguon-anh.html">Nguồn ảnh</a></p>
+    </div>
+  </footer>
+
+  <noscript><p class="khung">Trang này cần bật JavaScript để đặt cơm.</p></noscript>
+  <script type="module" src="js/cang-tin/ung-dung.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+# Gói cài thêm
+node_modules/
+
+# Dữ liệu chạy web: đơn, khách, tài khoản, ảnh tải lên, bản sao lưu
+du-lieu/
+du-lieu-*/
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.csv
+
+# Mật khẩu, khóa
+.env
+.env.*
+tai-khoan-thu.txt
+tai-khoan-dau.txt
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Bản đóng gói, nhật ký, cài đặt riêng của máy
+*.zip
+*.log
+.claude/
+
+# Ảnh gốc tải từ Wikimedia, tải lại được bằng tools/anh-that.mjs
+tools/anh-goc/

@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mẫu hộp chọn món</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- ===== PHẦN 1 CẦN CHÉP: kiểu dáng của hộp. Mọi luật đều bó trong .hcm và .ly nên không đụng tới trang của bạn ===== -->
+<style>
+.hcm {
+  /* Màu lấy đúng từ giao diện đang dùng, đổi màu thì sửa ở đây */
+  --xanh: #2f5d3a; --xanh-dam: #234a2d; --xanh-nhat: #f0f6f2; --chu: #1c211d; --chu-phu: #5d655e;
+  --vien: #e0dacb; --kem: #ece8dc; --kem-nhat: #fcfbf7; --nen-anh: #f4e7da; --vong: #ecd9c6;
+  width: min(1000px, 100vw - 48px); max-width: none; margin: auto; padding: 0; border: 0; border-radius: 28px; overflow: hidden;
+  background: #fff; color: var(--chu); font-size: 1rem; line-height: 1.5; box-shadow: 0 24px 70px rgb(28 22 12 / 0.34);
+}
+.hcm, .hcm *, .hcm *::before, .hcm *::after { box-sizing: border-box; }
+.hcm :where(button, input) { font: inherit; color: inherit; }
+.hcm :where(button) { cursor: pointer; }
+.hcm :where(h2, p, fieldset, legend) { margin: 0; padding: 0; }
+.hcm :focus-visible { outline: 3px solid var(--xanh); outline-offset: 2px; }
+.hcm::backdrop { background: rgb(38 33 26 / 0.58); }
+.hcm[open] { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 43fr) minmax(0, 57fr); animation: hcm-mo 0.26s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes hcm-mo { from { opacity: 0; translate: 0 14px; } }
+html:has(.hcm[open]) { overflow: hidden; }
+
+/* Bên trái: hình món, đổi theo những gì khách chọn */
+.hcm-anh { position: relative; overflow: hidden; background: var(--nen-anh); }
+.hcm-anh::before, .hcm-anh::after { content: ''; position: absolute; border-radius: 50%; background: var(--vong); }
+.hcm-anh::before { width: 74%; aspect-ratio: 1; right: -24%; top: -16%; }
+.hcm-anh::after { width: 62%; aspect-ratio: 1; left: -22%; bottom: -14%; opacity: 0.7; }
+.hcm-anh > :is(svg, img) { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; }
+.hcm-anh > svg { padding: 26px 20px 30px; }
+.hcm-anh > img { object-fit: cover; }
+
+/* Bên phải: tên và giá đứng yên, phần chọn cuộn được, nút đặt luôn nằm dưới cùng */
+.hcm-tin { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; min-height: 0; }
+.hcm-dau { padding: 26px 76px 16px 32px; }
+.hcm-dau h2 { color: inherit; font-family: inherit; font-size: 1.75rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; }
+.hcm-dau h2:focus { outline: none; }
+.hcm-gia { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; margin-top: 4px; }
+.hcm-gia b { font-size: 1.25rem; font-weight: 700; color: var(--xanh); font-variant-numeric: tabular-nums; }
+.hcm-gia span { font-size: 0.9375rem; color: var(--chu-phu); }
+.hcm-mota { margin-top: 10px; max-width: 52ch; color: var(--chu-phu); text-wrap: pretty; }
+.hcm-dong {
+  position: absolute; z-index: 3; right: 18px; top: 18px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 0; border-radius: 50%; background: var(--kem-nhat); box-shadow: inset 0 0 0 1px var(--vien); transition: background-color 0.15s;
+}
+.hcm-dong:hover { background: var(--kem); }
+.hcm svg.net { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+.hcm-chon { overflow: hidden auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: 2px 22px 22px 32px; scrollbar-width: thin; scrollbar-color: #cfc8b6 transparent; }
+.hcm-chon fieldset { min-width: 0; border: 0; }
+.hcm-chon fieldset + fieldset, .hcm-ghichu { margin-top: 20px; }
+.hcm-chon legend, .hcm-ghichu label { display: block; margin-bottom: 9px; font-weight: 700; }
+.hcm-chon legend span, .hcm-ghichu label span { margin-left: 4px; font-size: 0.875rem; font-weight: 400; color: var(--chu-phu); }
+.hcm-o { display: grid; grid-template-columns: repeat(var(--cot, 2), minmax(0, 1fr)); gap: 8px; }
+.hcm-o label { position: relative; display: grid; cursor: pointer; }
+.hcm-o input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.hcm-o label > span {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 10px; min-height: 50px; padding: 7px 12px; border-radius: 14px;
+  background: #fff; box-shadow: inset 0 0 0 1px var(--vien); text-align: center; line-height: 1.25; font-weight: 500; transition: background-color 0.15s, box-shadow 0.15s;
+}
+.hcm-o small { font-size: 0.8125rem; font-weight: 400; color: var(--chu-phu); }
+.hcm-o input:hover + span { box-shadow: inset 0 0 0 1px #a9b7a5; }
+.hcm-o input:checked + span { background: var(--xanh-nhat); box-shadow: inset 0 0 0 2px var(--xanh); font-weight: 600; }
+.hcm-o input:focus-visible + span { outline: 3px solid var(--xanh); outline-offset: 2px; }
+.hcm-o svg.net { flex: none; color: var(--xanh); }
+.hcm-o.doc label > span { flex-flow: column; min-height: 56px; }
+.hcm-o.them label > span { justify-content: space-between; text-align: left; }
+.hcm-o.them small { white-space: nowrap; font-weight: 500; }
+.hcm-o.them input:checked + span small { color: var(--xanh); font-weight: 600; }
+.hcm-ghichu input { width: 100%; height: 48px; padding: 0 14px; border: 0; border-radius: 14px; background: var(--kem-nhat); box-shadow: inset 0 0 0 1px var(--vien); }
+.hcm-ghichu input::placeholder { color: var(--chu-phu); opacity: 1; }
+.hcm-ghichu input:focus { outline: 2px solid var(--xanh); outline-offset: 0; }
+
+.hcm-chan { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; padding: 16px 32px 20px; border-top: 1px solid var(--vien); background: var(--kem-nhat); }
+.hcm-sl { display: grid; grid-template-columns: 44px 32px 44px; align-items: center; padding: 4px; border-radius: 27px; background: #fff; box-shadow: inset 0 0 0 1px var(--vien); }
+.hcm-sl button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--kem); transition: background-color 0.15s; }
+.hcm-sl button:hover:not(:disabled) { background: #ded8c7; }
+.hcm-sl button:disabled { opacity: 0.45; cursor: default; }
+.hcm-sl output { text-align: center; font-size: 1.0625rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.hcm-them {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 12px; min-height: 52px; padding: 5px 24px; line-height: 1.3; border: 0; border-radius: 27px;
+  background: var(--xanh); color: #fff; font-size: 1.0625rem; font-weight: 700; white-space: nowrap; transition: background-color 0.15s;
+}
+.hcm-them:hover { background: var(--xanh-dam); }
+.hcm-them:active { translate: 0 1px; }
+.hcm-them b { font-variant-numeric: tabular-nums; }
+
+/* Hình vẽ ly nước */
+.ly * { transition: opacity 0.35s, translate 0.45s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.ly .an { opacity: 0; }
+.ly .da.an, .ly .ong.an { translate: 0 -46px; }
+.ly .tran.an { translate: 0 -70px; }
+.ly .khoi path { animation: hcm-khoi 2.6s ease-in-out infinite; }
+.ly .khoi path:nth-child(2) { animation-delay: -0.9s; }
+.ly .khoi path:nth-child(3) { animation-delay: -1.7s; }
+@keyframes hcm-khoi { 0%, 100% { translate: 0 6px; opacity: 0.35; } 50% { translate: 0 -6px; opacity: 0.95; } }
+
+/* Máy tính: hộp cao theo nội dung, món ít lựa chọn thì hộp thấp lại chứ không để trống */
+@media (min-width: 761px) { .hcm { height: fit-content; min-height: min(540px, 100dvh - 40px); max-height: min(720px, 100dvh - 40px); } }
+/* Laptop màn thấp: siết khoảng cách để không phải cuộn */
+@media (min-width: 761px) and (max-height: 700px) {
+  .hcm-dau { padding: 20px 76px 12px 28px; }
+  .hcm-mota { margin-top: 6px; font-size: 0.9375rem; }
+  .hcm-chon { padding: 2px 18px 16px 28px; }
+  .hcm-chon fieldset + fieldset, .hcm-ghichu { margin-top: 14px; }
+  .hcm-chon legend, .hcm-ghichu label { margin-bottom: 7px; }
+  .hcm-o label > span { min-height: 46px; }
+  .hcm-o.doc label > span { min-height: 52px; }
+  .hcm-chan { padding: 12px 28px 14px; }
+}
+/* Máy tính bảng: nhường chỗ cho phần chọn */
+@media (min-width: 761px) and (max-width: 900px) {
+  .hcm[open] { grid-template-columns: minmax(0, 36fr) minmax(0, 64fr); }
+  .hcm-dau { padding-left: 24px; }
+  .hcm-chon { padding-inline: 24px 14px; }
+  .hcm-chan { padding-inline: 24px; }
+  .hcm-them { padding-inline: 18px; }
+}
+/* Điện thoại xoay ngang: bỏ mô tả, tên tối đa hai dòng để còn chỗ chọn */
+@media (min-width: 761px) and (max-height: 480px) {
+  .hcm { height: calc(100dvh - 16px); min-height: 0; max-height: none; }
+  .hcm-dau { padding: 12px 68px 8px 24px; }
+  .hcm-dau h2 { font-size: 1.25rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .hcm-mota { display: none; }
+  .hcm-chan { padding-block: 8px; }
+}
+/* Điện thoại: tờ kéo lên từ đáy, hình vẫn nằm một bên cạnh tên món */
+@media (max-width: 760px) {
+  .hcm { width: 100vw; height: auto; max-height: 94dvh; margin: auto 0 0; border-radius: 24px 24px 0 0; }
+  .hcm[open] { grid-template: auto minmax(0, 1fr) / 38% minmax(0, 1fr); }
+  .hcm-tin { display: contents; }
+  .hcm-anh { min-height: 176px; }
+  .hcm-anh > svg { padding: 12px 6px 10px; }
+  .hcm-dau { grid-area: 1 / 2; align-self: center; padding: 18px 16px 16px; }
+  .hcm-dau h2 { padding-right: 40px; font-size: 1.3125rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  .hcm-gia b { font-size: 1.125rem; }
+  .hcm-gia span { font-size: 0.875rem; }
+  .hcm-mota { margin-top: 6px; font-size: 0.875rem; line-height: 1.45; }
+  .hcm-dong { right: 10px; top: 10px; }
+  .hcm-chon { grid-column: 1 / -1; scrollbar-gutter: auto; padding: 18px 16px 20px; }
+  .hcm-chan { grid-column: 1 / -1; padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); }
+  .hcm-chan { gap: 10px; }
+  .hcm-them { padding: 5px 18px; font-size: 1rem; }
+  .hcm-o { gap: 7px; }
+  .hcm-o label > span { padding: 7px 8px; }
+}
+@media (max-width: 400px) {
+  .hcm-chan { gap: 8px; }
+  .hcm-sl { grid-template-columns: 44px 24px 44px; padding: 4px 2px; }
+  .hcm-them { gap: 0 8px; padding: 5px 14px; font-size: 0.9375rem; }
+}
+@media (max-width: 760px) and (max-height: 480px), (max-width: 340px) { .hcm-mota { display: none; } }
+@media (max-width: 340px) { .hcm-o.doc { --cot: 2 !important; } }
+@media (forced-colors: active) { .hcm-o input:checked + span { outline: 3px solid Highlight; } .hcm-o label > span, .hcm-sl, .hcm-ghichu input { border: 1px solid; } }
+@media (prefers-reduced-motion: reduce) { .hcm, .hcm *, .ly * { animation: none !important; transition: none !important; } }
+</style>
+
+<!-- Trang nền để thử, KHÔNG cần chép -->
+<style>
+body { margin: 0; min-height: 100dvh; background: #fcfbf7; color: #1c211d; font: 400 1rem/1.5 'Be Vietnam Pro', 'Segoe UI', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+*, *::before, *::after { box-sizing: border-box; }
+.thu :is(h1, p) { margin: 0; }
+.thu button { font: inherit; color: inherit; cursor: pointer; }
+.thu { max-width: 1080px; margin-inline: auto; padding: 34px 24px 60px; }
+.thu header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; margin-bottom: 22px; }
+.thu h1 { font-size: 1.625rem; font-weight: 800; }
+.thu header p { color: #5d655e; }
+.thu ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; margin: 0; padding: 0; list-style: none; }
+.thu li button { display: block; width: 100%; padding: 0; border: 0; border-radius: 22px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px #e0dacb; text-align: left; transition: box-shadow 0.15s; }
+.thu li button:hover { box-shadow: 0 0 0 2px #2f5d3a; }
+.thu li img { display: block; width: 100%; height: 240px; object-fit: cover; object-position: 50% 45%; }
+.thu li span { display: flex; justify-content: space-between; gap: 10px; padding: 14px 16px; font-weight: 600; }
+.thu li b { color: #2f5d3a; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+
+<main class="thu">
+  <header><h1>Coffee Shop &amp; Cake</h1><p id="gio" role="status">Giỏ đang trống. Bấm vào một món để mở hộp.</p></header>
+  <ul id="ds"></ul>
+</main>
+
+<!-- ===== PHẦN 2 CẦN CHÉP: thẻ dialog, đặt một lần ở cuối trang ===== -->
+<dialog class="hcm" id="hcm" aria-labelledby="hcm-ten">
+  <div class="hcm-anh" id="hcm-anh"></div>
+  <form class="hcm-tin" id="hcm-tin" method="dialog">
+    <div class="hcm-dau">
+      <h2 id="hcm-ten" tabindex="-1"></h2>
+      <p class="hcm-gia"><b id="hcm-gia"></b><span id="hcm-quan"></span></p>
+      <p class="hcm-mota" id="hcm-mota"></p>
+    </div>
+    <div class="hcm-chon" id="hcm-chon"></div>
+    <div class="hcm-chan">
+      <div class="hcm-sl" role="group" aria-label="Số lượng">
+        <button type="button" data-sl="-1" aria-label="Bớt một"><svg class="net" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+        <output id="hcm-sl" aria-live="polite">1</output>
+        <button type="button" data-sl="1" aria-label="Thêm một"><svg class="net" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      </div>
+      <button type="submit" class="hcm-them"><span>Thêm vào giỏ</span><b id="hcm-tong"></b></button>
+    </div>
+  </form>
+  <button type="button" class="hcm-dong" id="hcm-dong" aria-label="Đóng"><svg class="net" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</dialog>
+
+<!-- ===== PHẦN 3 CẦN CHÉP: phần chạy. Chỉ thêm đúng một tên là moChonMon vào trang của bạn =====
+  moChonMon(mon, xong)
+    mon   { id, ten, gia, quan, phut, moTa, anh, ly, nhom }. Chỉ ten và gia là bắt buộc.
+          Có ảnh chụp thì đặt anh: 'duong-dan.jpg', ảnh phủ kín cột trái. Không có thì vẽ ly, màu khai trong ly: { nuoc, soc, san }.
+          nhom: [{ ten, kieu, cot, chon: [{ id, ten, phu, gia, san, hinh }] }]. kieu 'mot' là chọn một, 'nhieu' là chọn nhiều, cot là số cột,
+          gia là tiền cộng thêm, san: true là chọn sẵn.
+    xong  chạy khi khách bấm Thêm vào giỏ, nhận { mon, sl, chon, ghiChu, tong }. -->
+<script>
+window.moChonMon = (() => {
+const $ = (id) => document.getElementById(id);
+const tien = (n) => `${Number(n).toLocaleString('vi-VN')}đ`;
+const sach = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const TOI_DA = 20; // số ly nhiều nhất một lần thêm
+const HINH = {
+  da: '<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5"/>',
+  nong: '<path d="M8 4c-2 2.7 2 4.3 0 7M13 4c-2 2.7 2 4.3 0 7M5 14h13v2.5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM18 15.5h1.2a1.8 1.8 0 0 1 0 3.6H17.5"/>',
+};
+
+let soHinh = 0; // mỗi hình một mã cắt riêng, hình này ẩn đi thì hình kia không hỏng
+/** Ly nước vẽ sẵn. chon: những gì khách đang chọn, hình đổi theo. */
+function veLy({ nuoc = '#e8c9a4', soc = '#986a49', san = 0 } = {}, chon = new Set(['lanh', '70'])) {
+  const ma = `hcm-long-ly-${++soHinh}`;
+  const an = (co) => (co ? '' : ' an');
+  const TRAN = [[112, 372], [140, 378], [168, 378], [194, 371], [126, 348], [154, 352], [181, 347], [140, 324], [168, 325], [108, 345], [198, 344], [154, 300]];
+  const soTran = chon.has('tran-chau') ? TRAN.length : san;
+  const dam = { 100: 1, 70: 0.8, 50: 0.45, 0: 0 }[[...chon].find((x) => /^\d+$/.test(x))] ?? 0.8;
+  return `<svg class="ly" viewBox="0 0 300 430" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    <defs><clipPath id="${ma}"><path d="M65 92H235L214 384Q212 402 194 402H106Q88 402 86 384Z"/></clipPath></defs>
+    <ellipse cx="150" cy="402" rx="116" ry="15" fill="#d3bda7"/>
+    <g class="ong${an(chon.has('lanh'))}"><path d="M170 92L186 6" stroke="#e85d2a" stroke-width="17" stroke-linecap="round"/></g>
+    <g class="khoi${an(chon.has('nong'))}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"><path d="M112 56q-13-15 0-29t0-27"/><path d="M150 52q-13-15 0-29t0-27"/><path d="M188 56q-13-15 0-29t0-27"/></g>
+    <path d="M60 88H240L219 386Q217 408 195 408H105Q83 408 81 386Z" fill="#fff" fill-opacity="0.85"/>
+    <g clip-path="url(#${ma})">
+      <rect x="60" y="92" width="180" height="320" fill="#fdf4eb"/>
+      <path d="M60 128q45 16 90 6t90-4V412H60Z" fill="${nuoc}"/>
+      <g fill="none" stroke="${soc}" stroke-width="15" stroke-linecap="round" style="opacity:${dam}"><path d="M66 198q38-16 78 4t92 4"/><path d="M72 262q38-16 76 4t84 6"/></g>
+      <g class="kem${an(chon.has('kem'))}"><path d="M56 92H244V142q-15 17-31 2t-32 6-33-6-32 8-30-10-30 4Z" fill="#fffaf2"/></g>
+      <g class="da${an(chon.has('lanh'))}" fill="#fff" fill-opacity="0.5" stroke="#fff" stroke-opacity="0.75" stroke-width="2"><rect x="86" y="146" width="38" height="38" rx="9" transform="rotate(-14 105 165)"/><rect x="138" y="138" width="38" height="38" rx="9" transform="rotate(10 157 157)"/><rect x="180" y="160" width="34" height="34" rx="8" transform="rotate(-24 197 177)"/></g>
+      ${TRAN.map(([x, y], i) => `<g class="tran${an(i < soTran)}"><circle cx="${x}" cy="${y}" r="14" fill="#2e1a10"/><circle cx="${x - 5}" cy="${y - 5}" r="3" fill="#8d7567"/></g>`).join('')}
+    </g>
+    <rect x="44" y="72" width="212" height="22" rx="11" fill="#4a2b19"/></svg>`;
+}
+
+let dongLuc = -1e9; // lúc vừa đóng hộp
+function moChonMon(monGoc, xong) {
+  if (performance.now() - dongLuc < 350) return; // bấm đúp nút Thêm: lần hai rơi trúng món nằm dưới hộp
+  const mon = { ...monGoc, gia: Number(monGoc.gia), nhom: monGoc.nhom ?? [] }; // máy chủ hay trả giá dạng chữ
+  const hop = $('hcm');
+  const f = $('hcm-tin');
+  let sl = 1;
+  $('hcm-ten').textContent = $('hcm-ten').title = mon.ten;
+  $('hcm-gia').textContent = tien(mon.gia);
+  $('hcm-quan').textContent = [mon.quan, mon.phut && `pha khoảng ${mon.phut} phút`].filter(Boolean).join(', ');
+  $('hcm-mota').textContent = mon.moTa ?? '';
+  $('hcm-chon').innerHTML = mon.nhom.map((n, i) => {
+    const mot = n.kieu === 'mot';
+    const lop = mot ? (n.chon.some((c) => c.phu) ? ' doc' : '') : ' them';
+    return `<fieldset><legend>${sach(n.ten)}${mot ? '' : ' <span>chọn bao nhiêu cũng được</span>'}</legend><div class="hcm-o${lop}" style="--cot:${n.cot ?? 2}">${n.chon.map((c) => `<label><input type="${mot ? 'radio' : 'checkbox'}" name="nhom-${i}" value="${sach(c.id)}"${c.san ? ' checked' : ''}${mot ? ' required' : ''}>
+      <span>${c.hinh ? `<svg class="net" viewBox="0 0 24 24" aria-hidden="true">${HINH[c.hinh] ?? ''}</svg>` : ''}${sach(c.ten)}${c.phu ? `<small>${sach(c.phu)}</small>` : ''}${c.gia ? `<small>+${tien(c.gia)}</small>` : ''}</span></label>`).join('')}</div></fieldset>`;
+  }).join('') + `<div class="hcm-ghichu"><label for="hcm-ghichu">Ghi chú <span>không bắt buộc</span></label><input type="text" id="hcm-ghichu" name="ghiChu" maxlength="120" autocomplete="off" placeholder="Ví dụ: ít đá, để riêng ống hút"></div>`;
+
+  const dangChon = () => mon.nhom.flatMap((n, i) => n.chon.filter((c) => f.querySelector(`[name="nhom-${i}"][value="${CSS.escape(String(c.id))}"]`).checked));
+  const tong = () => (mon.gia + dangChon().reduce((t, c) => t + Number(c.gia ?? 0), 0)) * sl;
+  const veSo = () => {
+    $('hcm-sl').value = sl;
+    $('hcm-tong').textContent = tien(tong());
+    const [bot, them] = f.querySelectorAll('[data-sl]');
+    const dang = document.activeElement;
+    bot.disabled = sl === 1;
+    them.disabled = sl === TOI_DA;
+    if (dang === bot && bot.disabled) them.focus(); else if (dang === them && them.disabled) bot.focus(); // nút vừa khoá thì chuyển chỗ chọn sang nút kia
+  };
+  const veLyMon = () => { $('hcm-anh').innerHTML = veLy(mon.ly, new Set(dangChon().map((c) => String(c.id)))); };
+  let coAnh = Boolean(mon.anh);
+  if (coAnh) {
+    $('hcm-anh').innerHTML = `<img src="${sach(mon.anh)}" alt="${sach(mon.ten)}">`;
+    $('hcm-anh').firstChild.onerror = () => { coAnh = false; veLyMon(); }; // ảnh hỏng thì vẽ ly thay vào
+  } else veLyMon();
+  /** Chỉ đổi phần khác trên hình cũ, để đá và trân châu rơi xuống chứ không nháy cả hình. */
+  const veHinh = () => {
+    if (coAnh) return;
+    const mau = document.createElement('div');
+    mau.innerHTML = veLy(mon.ly, new Set(dangChon().map((c) => String(c.id))));
+    const moi = mau.querySelectorAll('g');
+    $('hcm-anh').querySelectorAll('g').forEach((g, i) => { g.setAttribute('class', moi[i].getAttribute('class') ?? ''); if (moi[i].style.opacity) g.style.opacity = moi[i].style.opacity; });
+  };
+
+  f.onchange = (e) => { if (e.target.name !== 'ghiChu') { veSo(); veHinh(); } };
+  f.onclick = (e) => { const n = e.target.closest('[data-sl]'); if (n) { sl = Math.min(TOI_DA, Math.max(1, sl + Number(n.dataset.sl))); veSo(); } };
+  f.onkeydown = (e) => { if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); if (e.target.name === 'ghiChu') e.target.blur(); } }; // Enter trong ô ghi chú không tự thêm vào giỏ
+  f.onsubmit = () => xong({ mon, sl, chon: dangChon(), ghiChu: f.elements.ghiChu.value.trim(), tong: tong() });
+  $('hcm-dong').onclick = () => hop.close();
+  // Bấm ra ngoài hộp là đóng. Phải nhấn và thả đều ở ngoài, để bôi đen chữ trong ô ghi chú rồi lỡ kéo ra ngoài thì hộp vẫn còn
+  const ngoai = (e) => { const r = hop.getBoundingClientRect(); return e.target === hop && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); };
+  let nhanNgoai = false;
+  hop.onpointerdown = (e) => { nhanNgoai = ngoai(e); };
+  hop.onclick = (e) => { if (nhanNgoai && ngoai(e) && e.detail < 2) hop.close(); };
+  hop.onclose = () => { dongLuc = performance.now(); };
+  veSo();
+  hop.showModal();
+  $('hcm-chon').scrollTop = 0;
+  $('hcm-ten').focus();
+}
+
+moChonMon.veLy = veLy; // hình ly, dùng cho thẻ món ngoài danh sách nếu cần
+return moChonMon;
+})();
+</script>
+
+<!-- Dữ liệu và trang nền để thử, KHÔNG cần chép.
+     Ảnh trong thư mục anh/ lấy từ Unsplash, giấy phép Unsplash: dùng miễn phí kể cả bán hàng, không bắt buộc ghi tên.
+       sua-tuoi-tran-chau  Orimi Protograph  https://unsplash.com/photos/dHQQv-BKTjo
+       tra-thai            Markus Winkler    https://unsplash.com/photos/xp1JN3Ctgcg
+       ca-phe-hanh-nhan    Nathan Dumlao     https://unsplash.com/photos/vZOZJH_xkUk -->
+<script>
+{
+const NHIET = { ten: 'Nhiệt độ', kieu: 'mot', cot: 2, chon: [{ id: 'lanh', ten: 'Đá lạnh', hinh: 'da', san: true }, { id: 'nong', ten: 'Nóng ấm', hinh: 'nong' }] };
+const DUONG = { ten: 'Mức đường', kieu: 'mot', cot: 4, chon: [{ id: '100', ten: '100%', phu: 'đủ ngọt' }, { id: '70', ten: '70%', phu: 'vừa uống', san: true }, { id: '50', ten: '50%', phu: 'ít ngọt' }, { id: '0', ten: '0%', phu: 'nhạt' }] };
+const THEM = { ten: 'Thêm vào ly', kieu: 'nhieu', cot: 2, chon: [{ id: 'tran-chau', ten: 'Trân châu', gia: 5000 }, { id: 'kem', ten: 'Kem sữa', gia: 7000 }] };
+const MON = [
+  { id: 'sua-tuoi-tran-chau', anh: 'anh/sua-tuoi-tran-chau.webp', ten: 'Sữa tươi trân châu', gia: 27000, quan: 'Coffee Shop & Cake', phut: 2, moTa: 'Sữa tươi thanh mát kèm trân châu đường đen dẻo mềm nấu mới mỗi ngày.', ly: { nuoc: '#e8c9a4', soc: '#986a49', san: 6 }, nhom: [NHIET, DUONG, THEM] },
+  { id: 'tra-thai', anh: 'anh/tra-thai.webp', ten: 'Trà Thái', gia: 11000, quan: 'Coffee Shop & Cake', phut: 2, moTa: 'Trà Thái đỏ pha sữa đặc, đậm vị trà.', ly: { nuoc: '#dd8a4e', soc: '#b45c28', san: 0 }, nhom: [NHIET, DUONG, THEM] },
+  { id: 'ca-phe-hanh-nhan', anh: 'anh/ca-phe-hanh-nhan.webp', ten: 'Cà phê hạnh nhân', gia: 27000, quan: 'Coffee Shop & Cake', phut: 3, moTa: 'Cà phê pha phin với sữa hạnh nhân, thơm bùi.', ly: { nuoc: '#a9794f', soc: '#5e3a20', san: 0 }, nhom: [NHIET, DUONG, THEM] },
+];
+
+const lay = (id) => document.getElementById(id);
+const tien = (n) => `${n.toLocaleString('vi-VN')}đ`;
+lay('ds').innerHTML = MON.map((m) => `<li><button type="button" data-mon="${m.id}"><img src="${m.anh}" alt="" loading="lazy"><span>${m.ten}<b>${tien(m.gia)}</b></span></button></li>`).join('');
+let soLy = 0;
+let tongGio = 0;
+const mo = (id) => moChonMon(MON.find((m) => m.id === id), ({ mon, sl, chon, tong }) => {
+  soLy += sl;
+  tongGio += tong;
+  lay('gio').textContent = `Giỏ có ${soLy} ly, ${tien(tongGio)}. Vừa thêm ${sl} ${mon.ten} (${chon.map((c) => c.ten.toLowerCase()).join(', ')}).`;
+});
+lay('ds').addEventListener('click', (e) => { const n = e.target.closest('[data-mon]'); if (n) mo(n.dataset.mon); });
+mo(MON[0].id); // mở sẵn để xem ngay
+}
+</script>
+</body>
+</html>

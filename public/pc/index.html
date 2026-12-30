@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="vi" data-ban="pc">
+<head>
+  <meta charset="utf-8">
+  <!-- viewport phải đứng trước thiet-bi.js, nếu không điện thoại sẽ báo màn hình rộng 980px -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="../js/thiet-bi.js"></script>
+  <title>Khay Xanh, đặt đồ ăn trong trường</title>
+  <meta name="description" content="Đặt cơm, bún, bánh mì, đồ uống từ các quầy trong trường, giao tới sảnh nhà học, thư viện và ký túc xá.">
+  <link rel="icon" href="../img/khay-xanh.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Signika:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/khay.css">
+  <link rel="stylesheet" href="pc.css">
+  <link rel="stylesheet" href="cot-khay.css">
+  <link rel="stylesheet" href="trang.css">
+</head>
+<body>
+  <a class="bo-qua" href="#noi-dung">Bỏ qua thanh đầu trang</a>
+  <div class="an-chu" id="thong-bao" role="status" aria-live="polite"></div>
+
+  <header class="dau">
+    <div class="khung dau-luoi">
+      <div class="dau-trai">
+        <a class="hieu" href="#/"><img src="../img/khay-xanh.svg" alt="" width="42" height="42"><span>Khay Xanh</span></a>
+
+        <button class="noi-nhan" type="button" id="nut-noi" popovertarget="ds-noi" aria-haspopup="true">
+          <span class="nn-nhan">Giao tới</span>
+          <span class="nn-ten" id="ten-noi"></span>
+          <svg class="bt" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg>
+        </button>
+        <div class="ds-noi" id="ds-noi" popover></div>
+
+        <form class="tim" id="o-tim" role="search">
+          <label class="an-chu" for="tim">Tìm món</label>
+          <svg class="bt" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+          <input id="tim" type="search" placeholder="Tìm món, ví dụ “bun bo”" autocomplete="off" spellcheck="false" enterkeyhint="search">
+          <kbd title="Bấm phím / để tìm">/</kbd>
+          <button type="button" id="xoa-tim" class="tim-xoa" aria-label="Xoá ô tìm kiếm" hidden>
+            <svg class="bt" viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 6.5 11 11m0-11-11 11"/></svg>
+          </button>
+        </form>
+      </div>
+      <a class="don-lk" id="don-lk" href="#/don">Đơn của tôi<span class="don-so" id="don-so" hidden></span></a>
+    </div>
+  </header>
+
+  <div class="nen-trang">
+    <div class="khung san">
+      <main class="giua" id="noi-dung" tabindex="-1">
+
+        <!-- Thực đơn -->
+        <section class="trang" id="v-thuc-don" hidden>
+          <div class="hero">
+            <h1 id="tieu-de" tabindex="-1"></h1>
+            <div class="hero-tien" id="hero-tien">
+              <div class="tui">
+                <label for="tien">Trong túi có</label>
+                <input id="tien" class="thanh" type="range" min="10000" max="51000" step="1000">
+                <output id="tien-so" for="tien"></output>
+              </div>
+              <div class="goi-y" id="goi-y"></div>
+            </div>
+          </div>
+          <div class="than">
+            <nav class="ray" aria-label="Nhóm món">
+              <ul id="ray-muc"></ul>
+              <fieldset class="ray-loc" id="ray-loc"><legend>Chỉ hiện</legend></fieldset>
+            </nav>
+            <div class="ds">
+              <div id="cac-muc"></div>
+              <p class="ds-an" id="ds-an" hidden></p>
+              <div id="ket-qua" hidden></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Đặt món -->
+        <section class="trang" id="v-dat" hidden>
+          <div class="hero hero-gon">
+            <h1 tabindex="-1">Đặt món</h1>
+            <p><a href="#/">Quay lại thực đơn</a></p>
+          </div>
+          <div class="than-don" id="dat-than"></div>
+        </section>
+
+        <!-- Đơn của tôi -->
+        <section class="trang" id="v-don" hidden>
+          <div class="hero hero-gon">
+            <h1 tabindex="-1">Đơn của tôi</h1>
+            <p><a href="#/">Quay lại thực đơn</a></p>
+          </div>
+          <div class="than-don" id="don-than"></div>
+        </section>
+      </main>
+
+      <!-- Cột khay: luôn nhìn thấy ở mọi trang -->
+      <aside class="cot-khay" id="cot-khay" aria-labelledby="ten-khay">
+        <div class="ck-dau">
+          <h2 id="ten-khay" tabindex="-1">Khay của bạn</h2>
+          <p id="ck-so"></p>
+        </div>
+        <div class="ck-hinh" id="ck-hinh"></div>
+        <div class="ck-giay">
+          <p class="ck-du" id="ck-du" hidden></p>
+          <ul class="ck-dong" id="ck-dong"></ul>
+          <div class="ck-trong" id="ck-trong" hidden></div>
+          <div class="ck-chan" id="ck-chan"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <footer class="cuoi">
+    <div class="khung">
+      <p>Đây là bản demo. Tên quầy, món ăn, giá, đánh giá và số phần đã bán đều là dữ liệu mẫu.</p>
+      <span class="cuoi-lk"><a href="../nguon-anh.html">Nguồn ảnh</a><a href="../m/?ban=m">Xem bản điện thoại</a></span>
+    </div>
+  </footer>
+
+  <dialog class="hop" id="hop-mon" aria-labelledby="hop-ten"></dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

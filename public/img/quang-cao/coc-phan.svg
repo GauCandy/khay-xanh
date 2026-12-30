@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- Cốc nước vẽ kiểu phấn, thay cho món chưa có ảnh -->
+  <filter id="phan" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.4"/></filter>
+  <path fill="#1b2521" d="M0 0h120v120H0z"/>
+  <g filter="url(#phan)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke="#ffd95e" stroke-width="3" d="M39 62l8 27M46 61l8 30M53 61l8 30M60 61l8 29M67 61l6 24M37 74l4 14"/>
+    <path stroke="#fff" stroke-width="4" d="M33 53h46l-5 37q-1 6-7 6H45q-6 0-7-6zM79 60q14-1 13 11t-16 12"/>
+    <path stroke="#f0907c" stroke-width="4" d="M27 103h58"/>
+    <path stroke="#a9d8e6" stroke-width="3.5" d="M46 43q-6-7 0-13t0-12M58 43q-6-7 0-13t0-12M70 43q-6-7 0-13t0-12"/>
+  </g>
+</svg>

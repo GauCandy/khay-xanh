@@ -1,0 +1,88 @@
+/* Phần chung của trang Nhân viên và trang Quản trị. Màu gốc ở tokens.css.
+   Cùng một nhà với trang đặt cơm: xanh là căng tin, vàng luôn là phiếu của người đặt. */
+:root {
+  --men: #0f5a28;
+  --lam: #56643f;            /* xanh rêu của vách lam sau quầy */
+  --go: #d9a65b;             /* gỗ quầy */
+  --phieu: #ffe071;
+  --phieu-dam: #8a6500;
+  --nen-lam: #f4f6f0;
+  --ke: #d5ddcd;
+  --chu-bien: 'Be Vietnam Pro', 'Segoe UI', system-ui, sans-serif; /* phông tiêu đề, luôn dùng nét 800 */
+  --chu: 'Be Vietnam Pro', 'Segoe UI', system-ui, sans-serif;
+}
+body { background: var(--nen-lam); line-height: 1.5; font-variant-numeric: tabular-nums; }
+h1, h2, h3 { line-height: 1.25; font-variant-numeric: normal; } /* phông tiêu đề mà để số đều bề rộng thì khoảng trắng giữa các chữ cũng giãn ra */
+h1 { font-family: var(--chu-bien); font-weight: 800; letter-spacing: -0.015em; font-size: 2rem; }
+h2 { font-size: 1.25rem; font-weight: 700; }
+h3 { font-size: 1.0625rem; font-weight: 700; }
+
+.nut {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 22px;
+  background: var(--men); color: var(--trang); font-weight: 600; text-decoration: none; white-space: nowrap; transition: background-color 0.15s, color 0.15s;
+}
+@media (hover: hover) { .nut:hover { background: var(--la-dam); } } /* màn cảm ứng: chạm xong nút không bị kẹt ở màu rê chuột */
+.nut:active { translate: 0 1px; }
+.nut:disabled { background: #a9b5a6; color: var(--trang); cursor: not-allowed; box-shadow: none; }
+.nut-vien { background: none; color: var(--la-dam); box-shadow: inset 0 0 0 1px var(--la-dam); }
+@media (hover: hover) { .nut-vien:hover { background: var(--la-dam); color: var(--trang); } }
+.nut-do { background: #b32a10; }
+@media (hover: hover) { .nut-do:hover { background: #8c1f0a; } }
+.lk { color: var(--la-vua); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; }
+.lk-do { color: #b32a10; }
+.hang-nut { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+
+.o { margin-top: 14px; min-width: 0; }
+.o > label { display: block; margin-bottom: 5px; font-weight: 600; }
+.o input:not([type=checkbox], [type=radio]), .o select, .o textarea, .o-tim {
+  width: 100%; min-height: 44px; padding: 8px 12px; border: 0; border-radius: 8px; background: var(--trang); box-shadow: inset 0 0 0 1px #8ba08f;
+}
+.o :is(input, select, textarea):focus, .o-tim:focus { outline: 2px solid var(--la-vua); outline-offset: 0; }
+.o [aria-invalid] { box-shadow: inset 0 0 0 1.5px var(--ot) !important; }
+.nhac { margin-top: 5px; color: var(--chu-phu); font-size: 0.9375rem; }
+.loi { margin-top: 5px; color: #b32a10; font-weight: 600; font-size: 0.9375rem; text-wrap: balance; }
+
+.hop { width: min(560px, 100% - 24px); max-height: min(90dvh, 860px); margin: auto; padding: 0; border: 0; border-radius: 14px; background: var(--trang); color: inherit; overflow: auto; overflow-wrap: anywhere; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #9fb099 transparent; }
+.hop-nho { width: min(420px, 100% - 24px); }
+.hop::backdrop { background: rgb(8 32 18 / 0.55); }
+.hop-dau { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 10px 12px 20px; background: var(--trang); border-bottom: 1px solid var(--ke); }
+.hop-dau h2 { min-width: 0; }
+.hop-dong { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
+@media (hover: hover) { .hop-dong:hover { background: #e4e9df; } }
+.hop-than { padding: 16px 20px 22px; }
+.hop form h3 { margin-top: 20px; }
+.hop-than > * + form { margin-top: 18px; }
+.hop-than > form > :is(.o, h3):first-child { margin-top: 0; }
+.tk-dau { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; }
+.tk-dau p { min-width: 0; }
+.tk-dau .nut { flex: none; }
+.tk-dau ~ form { padding-top: 16px; border-top: 1px solid var(--ke); }
+
+.bao-ngan { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); translate: -50% 0; z-index: 50; width: max-content; max-width: calc(100% - 32px); padding: 12px 18px; border-radius: 12px; background: var(--la-dam); color: var(--trang); font-weight: 600; pointer-events: none; }
+.bao-ngan.loi { margin: 0; background: #8c1f0a; font-size: 1rem; }
+/* Chân màn hình đang là nút của hộp thì báo ở đầu màn hình, đừng đè lên nút */
+dialog[open] .bao-ngan { top: calc(16px + env(safe-area-inset-top)); bottom: auto; }
+
+/* Trạng thái đơn: có chữ, màu chỉ để nhìn nhanh */
+.tt { display: inline-block; padding: 2px 10px; border-radius: 6px; font-size: 0.875rem; font-weight: 600; white-space: nowrap; background: #e4e9df; }
+.tt.moi { background: var(--phieu); }
+.tt.dang_lam { background: #ffd2a1; }
+.tt.cho_giao { background: #cfe5f7; }
+.tt.dang_giao { background: #b5d3f0; }
+.tt.xong { background: #cbe9c0; }
+.tt.khong_nhan { background: #ffd5cb; }
+.tt.huy { background: #e2e2de; color: #55605a; }
+
+/* Chờ mã trang tải về: có tên web ở giữa màn, mạng chậm không trông như trang hỏng */
+.mo-trang { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; font-family: var(--chu); font-weight: 800; letter-spacing: -0.02em; font-size: 1.5rem; }
+.mo-trang span { color: var(--chu-phu); font: 400 1rem var(--chu); letter-spacing: 0; }
+
+/* Cửa đăng nhập: vách lam xanh rêu và mặt quầy gỗ như ở căng tin */
+.cua { min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; background: repeating-linear-gradient(90deg, #4c5937 0 3px, var(--lam) 3px 16px); }
+.cua-form { width: min(400px, 100%); padding: 26px 26px 30px; border-radius: 14px; background: var(--trang); border-bottom: 12px solid var(--go); }
+.cua-hieu { display: flex; width: fit-content; text-decoration: none; align-items: center; gap: 10px; margin-bottom: 18px; font-family: var(--chu); font-weight: 800; letter-spacing: -0.02em; font-size: 1.25rem; }
+.hop-lk { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 6px; }
+.cua-form .nut[type=submit] { width: 100%; margin-top: 22px; }
+.cua-form > p + p, .cua-form h1 + p { margin-top: 8px; }
+
+.rong { padding: 40px 16px; text-align: center; color: var(--chu-phu); }

@@ -1,0 +1,89 @@
+/* Bảng màu và chữ dùng chung. Bố cục nằm riêng ở pc/ và m/. */
+:root {
+  /* Lá */
+  --la: #58c322;          /* điểm nhấn: nút +, mục đang chọn; chữ đặt lên phải là --la-dam. Không dùng làm nền lớn */
+  --la-non: #d3efb8;      /* xanh nhạt: rê chuột, bộ đếm món */
+  --la-vua: #1b7f35;      /* giá tiền, liên kết, biểu tượng trên nền sáng */
+  --la-dam: #0b3d20;      /* chữ chính */
+  --nen: #ffffff;         /* nền trang */
+  --nen-xanh: #f0f8e7;    /* chút xanh ở đầu trang và mảng nhấn nhẹ */
+  --mat: #f5f7f2;         /* nền ô món, gần như trung tính để món ăn nổi lên */
+  --trang: #ffffff;
+  /* Nghệ */
+  --nghe: #ffc91f;        /* nút chính, điểm nhấn; chữ --la-dam */
+  --nghe-non: #fff6d9;
+  /* Phụ */
+  --chu-phu: #4b6652;
+  --vien: #e0e8d8;
+  --ot: #d93a1c;          /* cay, lỗi, xoá */
+  --ot-non: #ffe6df;
+  /* Inox của khay */
+  --inox-sang: #f6f9f8;
+  --inox: #d9e2df;
+  --inox-dam: #a9b9b4;
+
+  --chu-bien: 'Dela Gothic One', 'Arial Black', 'Segoe UI Black', sans-serif;
+  --chu: 'Signika', 'Segoe UI', system-ui, sans-serif;
+
+  --nay: cubic-bezier(0.3, 1.5, 0.5, 1);   /* đặt món xuống khay */
+  --em: cubic-bezier(0.2, 0.8, 0.2, 1);    /* mở, trượt */
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--nen);
+  color: var(--la-dam);
+  font-family: var(--chu);
+  font-size: 1rem;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure, fieldset {
+  margin: 0;
+  padding: 0;
+}
+ul, ol { list-style: none; }
+fieldset { border: 0; min-width: 0; }
+img, svg { display: block; max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+a { color: inherit; }
+[hidden] { display: none !important; }
+
+:focus-visible {
+  outline: 3px solid var(--la-dam);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--trang);
+}
+
+.an-chu {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

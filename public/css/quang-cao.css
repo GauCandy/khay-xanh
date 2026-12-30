@@ -1,0 +1,121 @@
+/* Quảng cáo và trang trí ở trang chọn món, phần lớn làm từ ảnh chụp ở căng tin. Phần chung của trang ở cang-tin.css. */
+#cac-nhom { container-type: inline-size; } /* lưới món co giãn theo bề rộng cột thực đơn */
+
+/* ---------- Cây thông ở đầu trang, chỉ mùa Giáng sinh ---------- */
+.cay-thong { position: absolute; bottom: 0; left: 53%; width: 15vw; translate: -50% 19%; pointer-events: none; }
+.cay-thong img { width: 100%; height: auto; }
+body:not([data-trang='thuc-don']) .cay-thong { display: none; }
+.cay-thong i {
+  position: absolute; width: 3px; height: 3px; border-radius: 50%;
+  background: #fff3c4; box-shadow: 0 0 8px 3px #ffd54a;
+  animation: den-nhay 2.8s ease-in-out calc(var(--i) * -0.93s) infinite;
+}
+@keyframes den-nhay { 50% { opacity: 0.35; } }
+/* Màn vừa: cây đứng trước mép vòng gỗ để không che người đứng quầy. Màn rộng: cây đứng cuối quầy, cao gần bằng đầu trang */
+@media (min-width: 1100px) { .cay-thong { left: auto; right: -28px; width: auto; height: 113%; aspect-ratio: 728 / 1408; translate: 0 19%; } }
+
+/* ---------- Cành đào ở đầu trang, từ sau Giáng sinh tới hết Tết ----------
+   Ảnh chụp cụt ở mép phải nên luôn để sát mép phải màn hình */
+.canh-dao { position: absolute; bottom: 0; right: -5vw; width: 20vw; translate: 0 24%; pointer-events: none; } /* lùi ra ngoài để không che chữ trên biển */
+.canh-dao img { width: 100%; height: auto; }
+body:not([data-trang='thuc-don']) .canh-dao { display: none; }
+@media (min-width: 1100px) { .canh-dao { right: 0; width: auto; height: 95%; aspect-ratio: 554 / 780; translate: 0 20%; } }
+
+/* ---------- Khay làm sẵn: một dải gọn ngay dưới các mức suất ---------- */
+.khay-san { display: grid; grid-template-columns: 118px minmax(0, 1fr) auto; align-items: center; gap: 0 18px; min-height: 64px; margin-top: 16px; padding: 6px 12px 6px 8px; border-radius: 14px; background: var(--nen-xanh); }
+.khay-san-hinh { margin-block: -14px -6px; rotate: -3deg; } /* khay nhô khỏi dải một chút, như đang được đưa ra */
+.khay-san p { line-height: 1.3; }
+.khay-san b { display: block; color: var(--la-dam); font-family: var(--chu-bien); font-weight: 800; letter-spacing: -0.015em; font-size: 1.25rem; line-height: 1.25; }
+.khay-san span { color: var(--chu-phu); }
+.khay-san .nut { min-height: 44px; padding-inline: 20px; background-color: var(--trang); }
+.khay-san .nut:hover { background-color: var(--men); color: var(--trang); }
+.khay-san .nut:disabled { background: none; }
+
+/* ---------- Đầu mục nhóm nước: bảng phấn và biển quán, khung gỗ quanh cả hai ---------- */
+.dai-nuoc {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); margin-bottom: 20px; padding: 10px; border-radius: 3px; color: var(--trang);
+  background:
+    url(../img/quang-cao/go-ngang.webp) 0 0 / 420px 10px repeat-x,
+    url(../img/quang-cao/go-ngang.webp) 0 100% / 420px 10px repeat-x,
+    url(../img/quang-cao/go-doc.webp) 0 0 / 10px 420px repeat-y,
+    url(../img/quang-cao/go-doc.webp) 100% 0 / 10px 420px repeat-y,
+    #1b2521;
+}
+.dai-bang {
+  position: relative; display: grid; align-content: center; min-height: 112px; padding: 14px 20px 16px 22px; overflow: hidden;
+  background: radial-gradient(70% 90% at 24% 40%, rgb(255 255 255 / 0.07), #0000), radial-gradient(60% 70% at 82% 78%, rgb(255 255 255 / 0.05), #0000); /* bụi phấn lau chưa sạch */
+}
+.dai-bang h2 { line-height: 1.15; }
+.dai-bang p { margin-top: 4px; color: #d5ddd2; line-height: 1.35; }
+.dai-bang p span { display: block; }
+.dai-ve { position: absolute; right: 14px; bottom: 6px; display: flex; align-items: center; gap: 12px; }
+.dai-ve > img { width: auto; height: 98px; }
+.dai-chuc { display: none; }
+.dai-chuc img { width: 92px; height: auto; }
+.dai-chuc img + img { width: 118px; margin-top: -12px; }
+@container (min-width: 900px) { .dai-chuc { display: block; } }
+
+/* Biển hộp đèn treo trên vách lam. Mảnh vách cao 300, mỗi thanh rộng 28 điểm ảnh, hiện ra còn một nửa */
+.bien {
+  position: relative; display: grid; place-items: center; padding: 26px 24px 18px;
+  background:
+    linear-gradient(90deg, rgb(6 22 12 / 0.7), #0000 14px),
+    linear-gradient(rgb(6 22 12 / 0.5), #0000 26px),
+    radial-gradient(58% 90% at 50% 56%, rgb(244 255 226 / 0.42), #0000),
+    linear-gradient(rgb(10 34 18 / 0.34), rgb(10 34 18 / 0.34)),
+    url(../img/quang-cao/vach-lam.webp) 50% 0 / 196px auto;
+}
+.bien img { position: relative; width: min(100%, 350px); height: auto; filter: drop-shadow(0 7px 9px rgb(4 18 10 / 0.55)); }
+/* Hai thanh treo từ dầm gỗ xuống nóc biển */
+.bien::before {
+  content: ''; position: absolute; top: 0; left: 50%; translate: -50% 0; width: min(100% - 48px, 350px); height: 40%;
+  background:
+    linear-gradient(90deg, #8f938a, #e6e8e0 45%, #7d8179) 11% 0 / 3px 100% no-repeat,
+    linear-gradient(90deg, #8f938a, #e6e8e0 45%, #7d8179) 89% 0 / 3px 100% no-repeat;
+}
+/* Chưa cuộn tới thì biển còn tắt đèn: phủ tối lên vách, biển xám đi */
+.bien::after { content: ''; position: absolute; inset: 0; background: rgb(6 22 12 / 0.5); opacity: 0; transition: opacity 0.3s 0.1s; pointer-events: none; }
+.bien.cho::after { opacity: 1; }
+.bien.bat img { animation: bat-den 0.55s linear; }
+@keyframes bat-den { from { opacity: 0.6; } 22% { opacity: 1; } 34% { opacity: 0.66; } 60% { opacity: 1; } }
+
+/* ---------- Cuối trang: căng tin ở đâu, khách nói gì ---------- */
+.o-dau { border-top: 10px solid var(--nghe); background: var(--nen-xanh); }
+body:not([data-trang='thuc-don']) .o-dau, .cho .o-dau { display: none; }
+.o-dau > .khung { display: grid; gap: 40px 64px; padding-block: 48px 52px; }
+.o-dau h2 { font-family: var(--chu-bien); font-weight: 800; letter-spacing: -0.015em; font-size: 2.125rem; line-height: 1.2; }
+.od-dia-chi { max-width: 44ch; margin-top: 10px; font-size: 1.125rem; line-height: 1.5; text-wrap: pretty; }
+.od-chu .nut { margin-top: 16px; background-color: var(--trang); }
+.od-chu .nut:hover { background-color: var(--men); }
+.od-chu dl { margin-top: 20px; }
+.od-chu dl div { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 0 16px; padding-block: 10px; border-top: 1px solid #cfdfc0; }
+.od-chu dt { font-weight: 600; }
+.od-chu dd { font-variant-numeric: tabular-nums; }
+.od-chu dd span { display: block; color: var(--chu-phu); text-wrap: pretty; }
+/* Ảnh chụp để nguyên khổ 4:3, không cắt ai ra khỏi hình: một ảnh lớn, hai ảnh nhỏ chồng bên cạnh cao vừa bằng */
+.od-anh { --ho: 12px; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--ho); }
+.od-anh img { width: 100%; height: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; }
+.od-anh img:first-child { grid-row: span 2; }
+.od-khen { margin-top: 30px; }
+.od-khen > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; }
+.od-khen h2 { font-size: 1.625rem; }
+.od-diem { color: var(--chu-phu); }
+.od-diem b { color: var(--la-dam); font-size: 1.1875rem; }
+.od-khen ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 20px 28px; margin-top: 16px; }
+.od-khen blockquote { margin: 6px 0 2px; font-size: 1.0625rem; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.od-khen li p { color: var(--chu-phu); }
+.od-sao { display: flex; gap: 2px; margin-left: -2px; }
+.od-sao svg { display: block; width: 20px; height: 20px; fill: none; stroke: #9fb096; stroke-width: 1.4; stroke-linejoin: round; }
+.od-sao .co svg { fill: var(--nghe); stroke: #a67a00; }
+@media (min-width: 960px) {
+  .o-dau > .khung { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+}
+
+/* ---------- Ảnh cạnh biểu mẫu đăng nhập ----------
+   Trong HTML là ảnh có cây thông. Hết mùa thì đổi sang quầy, dịp Tết đổi sang cành đào. Trình duyệt cũ không đổi được thì vẫn còn ảnh gốc */
+body:not(.noel) .vao-anh img { content: url(../img/quang-cao/quay-doc.webp); }
+body.tet .vao-anh img { content: url(../img/quang-cao/dao-doc.webp); }
+
+/* ---------- Dải ảnh nhà ăn phía trên chân trang, ở trang đơn ---------- */
+.nha-an { width: 100%; height: clamp(210px, 30vw, 460px); object-fit: cover; object-position: 35% 60%; border-top: 10px solid var(--nghe); }
+body:is([data-trang='thuc-don'], [data-trang='dat'], [data-trang='dang-nhap']) .nha-an { display: none; }

@@ -1,0 +1,19 @@
+{
+  "name": "khay-xanh",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Đặt cơm căng tin, ship trong trường: trang đặt cơm, trang nhân viên và trang quản trị",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "ban-that": "node server.mjs --ban-that",
+    "trinh-dien": "node may-chu/trinh-dien.mjs",
+    "mau-thu": "node may-chu/mau-thu.mjs",
+    "xoa-mau": "node may-chu/xoa-mau.mjs",
+    "test": "node --test \"kiem-thu/*.test.mjs\"",
+    "art": "node tools/build-art.mjs && node tools/anh-webp.mjs"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

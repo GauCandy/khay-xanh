@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="vi" data-ban="m">
+<head>
+  <meta charset="utf-8">
+  <!-- viewport phải đứng trước thiet-bi.js, nếu không điện thoại sẽ tự nhận là rộng 980px -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <script src="../js/thiet-bi.js"></script>
+  <title>Khay Xanh</title>
+  <meta name="description" content="Đặt đồ ăn trong trường, nhận đúng giờ giải lao.">
+  <meta name="theme-color" content="#f0f8e7">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Khay Xanh">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="../img/khay-xanh.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Signika:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/khay.css">
+  <link rel="stylesheet" href="m.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <noscript><p class="can-js">Khay Xanh cần JavaScript để chạy. Bật JavaScript rồi tải lại trang nhé.</p></noscript>
+
+  <div class="may" id="may">
+    <!-- Bốn màn gốc, mở bằng thanh dưới -->
+    <main class="cac-man" id="cac-man">
+      <section class="man man-goc" id="man-hom-nay" aria-label="Hôm nay" inert></section>
+      <section class="man man-goc" id="man-thuc-don" aria-label="Thực đơn" inert></section>
+      <section class="man man-goc" id="man-khay" aria-label="Khay" inert></section>
+      <section class="man man-goc" id="man-don" aria-label="Đơn của tôi" inert></section>
+    </main>
+
+    <nav class="thanh-tab" id="thanh-tab" aria-label="Chính"></nav>
+
+    <!-- Màn đẩy vào từ bên phải, phủ cả thanh dưới -->
+    <section class="man man-day" id="man-mon" aria-label="Chi tiết món" inert></section>
+    <section class="man man-day" id="man-dat" aria-label="Đặt món" inert></section>
+    <section class="man man-day" id="man-chi-tiet-don" aria-label="Chi tiết đơn" inert></section>
+
+    <div class="bao" id="bao" role="status"></div>
+    <div id="cho-to"></div>
+    <div class="lop-bay" id="lop-bay" aria-hidden="true"></div>
+    <p class="an-chu" id="doc" aria-live="polite"></p>
+  </div>
+</body>
+</html>
