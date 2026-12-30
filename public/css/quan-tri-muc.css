@@ -185,6 +185,7 @@
 
 @media (max-width: 1099px) { .cd-hai { grid-template-columns: minmax(0, 1fr); } }
 @media (min-width: 900px) and (max-width: 1499px) {
+  .cd-hai:has(.cd-gio) { grid-template-columns: minmax(0, 1fr); } /* hai cột thì nút xoá khung giờ tràn ra ngoài */
   .cd { grid-template-columns: 196px minmax(0, 1fr); gap: 20px; }
   .cd-gio .o { grid-template-columns: 78px minmax(0, 1fr); }
   .cd-gio fieldset.o { padding-left: 90px; }

@@ -1,6 +1,6 @@
 // Mục Hôm nay: số đơn hôm nay, từng buổi; bên phải là việc đang chờ và món được chọn nhiều. Khi trang đang hiện thì vài giây hỏi máy chủ một lần, có gì đổi mới lấy lại số.
 import { $, $$, bao, goi, hetPhien, moHop } from '../chung/noi-bo.js';
-import { TEN_CA, TRANG_THAI, congNgay, gio, hoaDau, maNgay, ngayNgan, sach, soGon, tenBuoi, thuNgay, tien } from '../chung/chu.js';
+import { TEN_CA, TRANG_THAI, congNgay, gio, hoaDau, maNgay, ngayNgan, sach, soGon, tenBuoi, thuNgay } from '../chung/chu.js';
 import { cho, thay, vach } from './bang.js';
 import { themHuy } from './don.js';
 import { moDon } from './don-chi-tiet.js';
@@ -62,7 +62,7 @@ function tinhBuoi(b, { luc, tamNgung, dongHomNay, chuaLen }) {
 /** Đơn đã huỷ đứng riêng, mọi số khác đều không tính nó. */
 const demBuoi = (b) => {
   const con = b.don.filter((d) => d.trangThai !== 'huy');
-  return { con, huy: b.don.length - con.length, suat: con.reduce((t, d) => t + d.soKhay, 0), tien: con.reduce((t, d) => t + d.tong, 0) };
+  return { con, huy: b.don.length - con.length, suat: con.reduce((t, d) => t + d.soKhay, 0) };
 };
 function veBuoi(b, kq) {
   const so = demBuoi(b);
@@ -86,7 +86,7 @@ function veSo(kq) {
   const cho = cacBuoi.flatMap((b) => b.don).filter((d) => DANG_CHO.includes(d.trangThai)).length;
   const chia = [homNay.xong && `đã giao <span data-so="xong">${soGon(homNay.xong)}</span> đơn`, cho && `còn <span data-so="cho">${soGon(cho)}</span> đơn đang chờ`, homNay.khongNhan && `${soGon(homNay.khongNhan)} đơn khách không nhận`, themHuy(tong('huy'))].filter(Boolean);
   return `<section class="tam hn-so"><dl class="so-ds"><div class="to"><dt>${ngay === nay ? 'Đơn hôm nay' : `Hôm nay nghỉ. Đơn đặt trước cho ${thuongDau(thuNgay(ngay))}`}</dt><dd data-so="don">${soGon(buoi.reduce((t, b) => t + b.con.length, 0))}</dd></div>
-      <div><dt>Suất cơm</dt><dd data-so="suat">${soGon(tong('suat'))}</dd></div><div><dt>Tiền các đơn</dt><dd data-so="tien">${tien(tong('tien'))}</dd></div></dl>
+      <div><dt>Suất cơm</dt><dd data-so="suat">${soGon(tong('suat'))}</dd></div></dl>
     ${chia.length ? `<p class="hn-chia">${hoaDau(chia.join(', '))}.</p>` : ''}
     ${sau.length ? `<p class="nhac">${sau.map((b) => `${hoaDau(tenBuoi(b, nay))} đã có <a class="lk" href="${lkDon(b)}">${soGon(b.don)} đơn</a>.`).join(' ')}</p>` : ''}</section>`;
 }

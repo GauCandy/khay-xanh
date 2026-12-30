@@ -177,7 +177,7 @@ Mỗi ngày bán có hai buổi. Quản trị sửa được các giờ này tro
 4. Đơn hàng: sửa nơi nhận, huỷ, đặt lại, đánh giá, giới hạn số đơn và số suất.
 5. Trang nhân viên: lên món, bật tắt nước, chép món buổi trước, chụp ảnh món, bếp, giao cơm, khách ra quầy lấy, gỡ bấm nhầm, hai người cùng làm.
 6. Trang quản trị: tìm kiếm, kho món, nước và món gọi thêm, nơi giao, tài khoản, cài đặt.
-7. Con số: tổng tiền từng đơn, tổng tiền khi lọc đơn, số đơn và số suất ở Hôm nay, tệp Excel. Nên có một bạn cộng tay bằng bảng tính để so.
+7. Con số: tổng tiền từng đơn, số đơn và số suất ở Hôm nay, tệp Excel. Nên có một bạn cộng tay bằng bảng tính để so.
 8. Quyền: thử vào những trang mình không được vào, sửa địa chỉ, gọi thẳng `/api`.
 9. Hiển thị: điện thoại nhỏ 360px, điện thoại xoay ngang, máy tính bảng, máy tính; bàn phím; chữ dài; chính tả.
 

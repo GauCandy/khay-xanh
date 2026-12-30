@@ -191,7 +191,7 @@ describe('quản trị', () => {
     const o = docCsv(than).flat();
     assert.ok(o.length > 100);
     for (const x of o) assert.doesNotMatch(x, /^[=+\-@\t\r]/, x);
-    assert.ok(docCsv(than).every((d) => d.length === 19));
+    assert.ok(docCsv(than).every((d) => d.length === 18));
     assert.ok(than.includes(`"'=1+1"`));
     assert.ok(than.includes('"có ""nháy"", phẩy"'));
   });

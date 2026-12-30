@@ -1,4 +1,4 @@
-// Mục Đơn hàng: lọc theo ngày, buổi, trạng thái, chữ tìm; tổng tiền của cả danh sách đang lọc; mở từng phiếu để xem và chuyển bước; tải danh sách về.
+// Mục Đơn hàng: lọc theo ngày, buổi, trạng thái, chữ tìm; số đơn của cả danh sách đang lọc; mở từng phiếu để xem và chuyển bước; tải danh sách về.
 import { $, goi } from '../chung/noi-bo.js';
 import { TEN_CA, TRANG_THAI, buoiNgay, congNgay, hoaDau, maBuoi, ngayNgan, sach, soGon, tenBuoi, thuNgay, tien } from '../chung/chu.js';
 import { bang, cho, thay } from './bang.js';
@@ -52,11 +52,11 @@ const veHang = (ds, nay, motBuoi) => ds.flatMap((d, i) => {
   return motBuoi || (i && maBuoi(ds[i - 1]) === maBuoi(d)) ? [h] : [tenNhom(d, nay), h];
 });
 
-/** Tổng tiền của cả bộ lọc, không riêng trang đang xem. */
+/** Số đơn của cả bộ lọc, không riêng trang đang xem. */
 function veTong(kq) {
   const con = kq.tong - kq.tongHuy;
-  if (!con) return `<p class="don-tong">${soGon(kq.tongHuy)} đơn đã huỷ, không tính tiền.</p>`;
-  return `<dl class="so-ds don-tong"><div class="to"><dt>Tổng tiền</dt><dd data-so="tong">${tien(kq.tongTien)}</dd></div>${oSoDon(con, kq.tongHuy)}</dl>`;
+  if (!con) return `<p class="don-tong">${soGon(kq.tongHuy)} đơn đã huỷ.</p>`;
+  return `<dl class="so-ds don-tong">${oSoDon(con, kq.tongHuy)}</dl>`;
 }
 
 let cx; // ngữ cảnh của lần vẽ mới nhất, vì hàng lọc được giữ lại qua nhiều lần vẽ
