@@ -168,14 +168,14 @@ giaoDich(() => {
       lenMon(khoiDau(null).cacBuoi.find((b) => b.ca === ca), mon); // đơn mẫu đặt vào buổi sắp bán rồi mới lùi ngày, nên buổi đó tạm bán đúng các món này
       for (let k = (trua ? 5 + ngauNhien(6) : 3 + ngauNhien(4)) + (i ? 0 : 5); k > 0; k--) choXong(themDon(ca, ngay), ca, ngay, boc([...Array(27).fill('xong'), 'huy', 'huy', 'khong_nhan']));
       const { suat } = mot("SELECT COALESCE(SUM(so_khay), 0) AS suat FROM don WHERE ngay = ? AND ca = ? AND trang_thai <> 'huy'", ngay, ca);
-      if (suat) ghiChiMau(ngay, 'nguyen_lieu', suat * 19000 + ngauNhien(5) * 1000, trua ? 'Thịt, cá, rau, gạo cho buổi trưa' : 'Thịt, cá, rau mua thêm cho buổi tối', trua ? '14:00' : '18:30');
-      ghiChiMau(ngay, 'nguoi_giao', trua ? 37500 : 25000, trua ? 'Ca trưa, giao 1,5 giờ' : 'Ca tối, giao 1 giờ', trua ? '14:00' : '18:30');
-      // Buổi hôm trước để chưa nộp, có buổi nộp thiếu, còn lại nộp đủ
+      if (suat && !TRINH_DIEN) ghiChiMau(ngay, 'nguyen_lieu', suat * 19000 + ngauNhien(5) * 1000, trua ? 'Thịt, cá, rau, gạo cho buổi trưa' : 'Thịt, cá, rau mua thêm cho buổi tối', trua ? '14:00' : '18:30');
+      if (!TRINH_DIEN) ghiChiMau(ngay, 'nguoi_giao', trua ? 37500 : 25000, trua ? 'Ca trưa, giao 1,5 giờ' : 'Ca tối, giao 1 giờ', trua ? '14:00' : '18:30');
+      // Mục Tiền đã cất nên bản trình bày không cần khoản chi và tiền nộp. Buổi hôm trước để chưa nộp, có buổi nộp thiếu, còn lại nộp đủ
       const ma = maBuoi({ ngay, ca });
-      if (i > 2) for (const n of doiSoat(new URLSearchParams({ buoi: ma })).nguoi) ghiNopTien(quanTri, n.id, { buoi: ma, daNop: n.tienMat - (i === 9 && n.tienMat >= 5000 ? 5000 : 0), ghiChu: i === 9 ? 'Thiếu tiền lẻ, mai bù' : '' });
+      if (i > 2 && !TRINH_DIEN) for (const n of doiSoat(new URLSearchParams({ buoi: ma })).nguoi) ghiNopTien(quanTri, n.id, { buoi: ma, daNop: n.tienMat - (i === 9 && n.tienMat >= 5000 ? 5000 : 0), ghiChu: i === 9 ? 'Thiếu tiền lẻ, mai bù' : '' });
       chay('UPDATE nop_tien SET luc = ? WHERE ngay = ? AND ca = ?', mocGio(ngay, trua ? '13:20' : '18:30'), ngay, ca);
     }
-    if (i && i % 7 === 5 && !themToi) ghiChiMau(ngay, 'hop_dung', 60000, '100 hộp xốp và thìa');
+    if (i && i % 7 === 5 && !themToi && !TRINH_DIEN) ghiChiMau(ngay, 'hop_dung', 60000, '100 hộp xốp và thìa');
   }
   for (const b of khoiDau(null).cacBuoi) if (cacCa.includes(b.ca) || !b.daLen) lenMon(b, MON_LEN_SAN); // chỉ thêm buổi tối thì món nhân viên đã lên cho buổi trưa giữ nguyên
   for (const { ca } of khoiDau(null).cacBuoi) if (cacCa.includes(ca)) for (let i = 0; i < (ca === 'trua' ? 6 : 4) + (TRINH_DIEN ? 4 : 0); i++) try {

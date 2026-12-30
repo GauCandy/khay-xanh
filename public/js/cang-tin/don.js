@@ -140,7 +140,7 @@ export const monGon = (d) => {
 };
 // ---------- Một đơn ----------
 /** Chữ trên dòng tổng tiền của một đơn. */
-export const NHAN_TONG = (d) => ({ xong: d.thanhToan === 'chuyen_khoan' ? 'Đã chuyển khoản' : 'Đã trả tiền mặt', huy: 'Không phải trả', khong_nhan: 'Không phải trả' }[d.trangThai] ?? theoDon(d, 'Trả khi nhận cơm'));
+export const NHAN_TONG = (d) => ({ xong: 'Đã trả tiền', huy: 'Không phải trả', khong_nhan: 'Không phải trả' }[d.trangThai] ?? theoDon(d, 'Trả khi nhận cơm'));
 
 /** Bước thứ mấy, đếm từ 0, và giờ tới từng bước đã qua. Đơn sang ngày khác thì ghi cả ngày. */
 export function cacBuoc(d) {

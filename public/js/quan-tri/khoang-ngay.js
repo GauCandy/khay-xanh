@@ -64,7 +64,6 @@ document.addEventListener('click', (e) => {
 });
 
 // ---------- Khoảng ngày ----------
-const soNgay = (tu, den) => Math.round((Date.parse(den) - Date.parse(tu)) / 864e5) + 1;
 const dauThang = (n) => `${n.slice(0, 7)}-01`;
 const cuoiThang = (n) => congNgay(dauThang(congNgay(dauThang(n), 31)), -1);
 const dauTuan = (n) => congNgay(n, -((new Date(`${n}T00:00:00Z`).getUTCDay() + 6) % 7));
@@ -87,25 +86,8 @@ export function tenKhoang(tu, den) {
   if (tu === dauThang(tu) && den === cuoiThang(tu)) return `Tháng ${Number(tu.slice(5, 7))}/${nam(tu)}`;
   return `${ngayNgan(tu)}${nam(tu) === nam(den) ? '' : `/${nam(tu)}`} đến ${ngayNgan(den)}/${nam(den)}`;
 }
-/** Tên khoảng khi nằm giữa câu: "tháng 12/2026", "thứ Hai 28/12/2026". */
-export const khoangGiuaCau = (tu, den) => tenKhoang(tu, den).replace(/^T(?=h[áứ])/, 't');
 /** Tên một buổi khi nằm giữa câu: "trưa nay", còn ngày khác thì nói đủ "tối thứ Sáu 25/12". */
 export const goiBuoi = (b, nay) => (b.ngay === nay ? tenBuoi(b, nay) : buoiNgay(b).replace(/^T/, 't'));
-
-/**
- * Khoảng dùng để so sánh. Căng tin bán theo thứ trong tuần nên bảy ngày trở lại thì so với đúng những thứ đó của tuần trước,
- * từ đầu tháng thì so với cùng những ngày ấy của tháng trước, còn lại so với ngần ấy ngày liền trước.
- */
-export function kySoSanh(tu, den) {
-  const dai = soNgay(tu, den);
-  if (dai <= 7) return [congNgay(tu, -7), congNgay(den, -7)];
-  if (tu === dauThang(tu) && dauThang(tu) === dauThang(den)) {
-    const [dau, cuoi] = [dauThang(congNgay(tu, -1)), congNgay(tu, -1)];
-    const cung = congNgay(dau, dai - 1);
-    return [dau, den === cuoiThang(den) || cung > cuoi ? cuoi : cung];
-  }
-  return [congNgay(tu, -dai), congNgay(tu, -1)];
-}
 
 let vuaBam = ''; // thứ Hai thì Hôm nay và Tuần này là một khoảng, chỉ nút vừa bấm sáng lên
 const XUONG = '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>';

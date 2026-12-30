@@ -10,7 +10,7 @@ import { ghiNhatKy } from './nhat-ky.mjs';
 export const NHOM_CHI = { nguyen_lieu: 'Nguyên liệu', hop_dung: 'Hộp và đồ dùng', nguoi_giao: 'Trả người giao', dien_nuoc: 'Điện, nước, ga', khac: 'Khác' };
 const TOI_DA_NGAY = 400;
 
-const thuHai = (ngay) => congNgay(ngay, -((new Date(`${ngay}T00:00:00Z`).getUTCDay() + (loi('L17') ? 0 : 6)) % 7));
+const thuHai = (ngay) => congNgay(ngay, -((new Date(`${ngay}T00:00:00Z`).getUTCDay() + 6) % 7));
 const DAU_KY = { ngay: (n) => n, tuan: thuHai, thang: (n) => `${n.slice(0, 7)}-01` };
 const cuoiThang = (n) => congNgay(`${congNgay(`${n.slice(0, 7)}-28`, 4).slice(0, 7)}-01`, -1);
 const CUOI_KY = { ngay: (n) => n, tuan: (n) => congNgay(n, 6), thang: cuoiThang };
@@ -48,7 +48,7 @@ function theoTungNgay(tu, den) {
   for (const d of nhieu('SELECT ngay, SUM(so_tien) AS chi FROM khoan_chi WHERE da_xoa = 0 AND ngay BETWEEN ? AND ? GROUP BY ngay', tu, den)) vao(d.ngay, null, d);
   return { ngay, ca };
 }
-const chot = (s) => ({ ...s, conLai: s.thu - s.chi, tbDon: s.don ? Math.round(s.thu / (s.don + (loi('L18') ? s.donMat : 0))) : 0 });
+const chot = (s) => ({ ...s, conLai: s.thu - s.chi, tbDon: s.don ? Math.round(s.thu / s.don) : 0 });
 
 export function doanhThu(tim) {
   const { tu, den } = docKhoang(tim);

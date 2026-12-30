@@ -200,6 +200,6 @@ function hopMatKhau(t, mk) {
 const VIEC = {
   'Người dùng': ['Đặt cơm, xem và huỷ đơn của mình', 'Nhận cơm ở nơi dành riêng cho giáo viên, khi đã được xác nhận'],
   'Nhân viên làm thêm': ['Xem đơn của buổi, đóng hộp, giao cơm, thu tiền', 'Báo hết món'],
-  'Quản trị làm thêm': ['Mở lại đơn đã giao xong', 'Xem doanh thu, ghi khoản chi, nhận tiền nộp', 'Sửa thực đơn, giá, nơi giao, cài đặt', 'Tạo và khoá tài khoản, đổi quyền'],
+  'Quản trị làm thêm': ['Mở lại đơn đã giao xong', 'Sửa thực đơn, giá, nơi giao, cài đặt', 'Tạo và khoá tài khoản, đổi quyền'],
 };
 const hopQuyen = () => moHop('Quyền nào làm được gì', Object.entries(VIEC).map(([ten, cac]) => `<section class="nd-cac-viec"><h3>${ten}</h3><ul>${cac.map((v) => `<li>${v}</li>`).join('')}</ul></section>`).join(''), 'hop-nho');

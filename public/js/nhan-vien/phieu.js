@@ -1,6 +1,6 @@
 // Những gì cả ba màn cùng cần biết về một phiếu: gom theo khung giờ, tách nơi nhận, chữ của khay, hộp chi tiết.
 import { moHop } from '../chung/noi-bo.js';
-import { docBuoi, gio, hoaDau, maNgay, ngayGio, sach, soGon, tenBuoi, tien, THANH_TOAN, TRANG_THAI } from '../chung/chu.js';
+import { docBuoi, gio, hoaDau, maNgay, ngayGio, sach, soGon, tenBuoi, tien, TRANG_THAI } from '../chung/chu.js';
 import { HINH } from './khung.js';
 import { luc, tt } from './kho.js';
 
@@ -84,7 +84,7 @@ export function hopPhieu(d) {
       ${dong('Giao lúc', `${d.me.tu} đến ${d.me.den}`)}${dong('Nơi nhận', sach(noiCua(d)))}${dong('Người nhận', sach(d.ten))}
       ${dong('Điện thoại', `<a class="lk" href="tel:${sach(d.sdt)}">${sach(d.sdt)}</a>`)}
       ${d.ghiChu ? dong('Lời nhắn', `<b>${sach(d.ghiChu)}</b>`) : ''}
-      ${d.nguoiGiao ? dong('Người giao', sach(d.nguoiGiao.ten)) : ''}${d.thanhToan ? dong('Đã trả', THANH_TOAN[d.thanhToan]) : ''}
+      ${d.nguoiGiao ? dong('Người giao', sach(d.nguoiGiao.ten)) : ''}
       ${dong('Đặt lúc', ngayGio(d.taoLuc))}
     </dl>
     <ul class="ct-mon">${d.dong.map((g) => `<li><span><b>${sach(g.cua ? `${g.ten}, ${g.cua}` : g.ten)}</b>${g.chiTiet ? `<br>${sach(g.chiTiet)}` : ` ${g.sl} ly`}</span><span>${tien(g.gia * g.sl)}</span></li>`).join('')}

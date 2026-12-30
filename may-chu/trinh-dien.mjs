@@ -1,6 +1,6 @@
 // Bật web để trình bày: npm run trinh-dien
 //   Dữ liệu mẫu riêng trong du-lieu-trinh-dien, không đụng dữ liệu thật. Tắt hết lỗi cố ý. Giờ trong web là 14:20 của ngày bán gần nhất:
-//   buổi trưa đã giao xong nên có doanh thu, buổi tối còn đang nhận đơn. Muốn trình bày lúc đang nhận cơm trưa thì thêm --trua (9:00 sáng).
+//   buổi trưa đã giao xong, buổi tối còn đang nhận đơn. Muốn trình bày lúc đang nhận cơm trưa thì thêm --trua (9:00 sáng).
 //   --moi: tạo lại dữ liệu từ đầu, ví dụ sau khi tập dượt.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';

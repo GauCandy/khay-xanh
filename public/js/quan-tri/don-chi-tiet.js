@@ -1,7 +1,7 @@
 // Hộp xem một phiếu cơm: ai, ở đâu, mấy giờ, món gì. Tổng tiền và các nút dính ở chân hộp. Mốc giờ và người đặt nằm trong phần Lịch sử đơn.
-// Mở được từ mục Hôm nay, Đơn hàng, Đánh giá và Tiền nộp.
+// Mở được từ mục Hôm nay, Đơn hàng và Đánh giá.
 import { $, $$, bao, goi, hetPhien, hienLoi, khiGui, moHop, oNhap } from '../chung/noi-bo.js';
-import { LOAI, THANH_TOAN, TRANG_THAI, buoiNgay, gio, maNgay, ngayGio, sach, soGon, tien } from '../chung/chu.js';
+import { LOAI, TRANG_THAI, buoiNgay, gio, maNgay, ngayGio, sach, soGon, tien } from '../chung/chu.js';
 import { thuongDau } from './muc-chung.js';
 
 /** Từ mỗi bước đi được đâu. 'nut' là bước kế tiếp, 'do' là bước khó lấy lại. */
@@ -14,7 +14,7 @@ const BUOC = {
   khong_nhan: [['dang_giao', 'Mở lại đơn']],
   huy: [],
 };
-/** Khách tự ra quầy lấy thì đưa cơm, thu tiền luôn, không qua bước mang đi. */
+/** Khách tự ra quầy lấy thì đưa cơm luôn, không qua bước mang đi. */
 const BUOC_QUAY = { ...BUOC, cho_giao: [['xong', 'Đưa cơm cho khách', 'nut'], ['dang_lam', 'Đóng hộp lại'], ['khong_nhan', 'Khách không lấy', 'do'], ['huy', 'Huỷ đơn', 'do']], xong: [['cho_giao', 'Mở lại đơn']], khong_nhan: [['cho_giao', 'Mở lại đơn']] };
 const buocCua = (d) => (d.kieu === 'quay' ? BUOC_QUAY : BUOC)[d.trangThai];
 /** Bước cần hỏi thêm trước khi gửi: câu nói rõ hậu quả, phần nhập, các nút gửi. */
@@ -22,11 +22,8 @@ const nutGui = (chu, lop = '', them = '') => `<button type="submit" class="nut $
 const oLyDo = (nhan) => oNhap('lyDo', nhan, '', 'type="text" maxlength="200" autocomplete="off"');
 const HOI = {
   huy: () => ['Huỷ rồi không mở lại được. Người đặt sẽ thấy lý do này.', oLyDo('Vì sao huỷ'), nutGui('Huỷ đơn', 'nut-do')],
-  khong_nhan: () => ['Đơn này sẽ không tính vào tổng thu.', oLyDo('Vì sao khách không nhận'), nutGui('Ghi không nhận', 'nut-do')],
-  xong: () => ['Khách trả bằng gì?', '', Object.entries(THANH_TOAN).map(([k, t]) => nutGui(`Thu ${t.toLowerCase()}`, 'nut-vien', ` name="thanhToan" value="${k}"`)).join('')], // bấm cách nào là ghi luôn cách đó
-  moLai: (d) => [d.trangThai === 'xong'
-    ? `Đơn về lại ${d.kieu === 'quay' ? 'Chờ giao' : 'Đang giao'} và tạm ra khỏi tổng thu.${d.thanhToan === 'tien_mat' ? ` Nếu ${d.nguoiGiao?.ten ?? 'người giao'} đã nộp tiền buổi đó thì mục Tiền nộp sẽ báo lệch.` : ''}`
-    : `Đơn về lại ${d.kieu === 'quay' ? 'Chờ giao' : 'Đang giao'} để ghi cho đúng.`, '', nutGui('Mở lại đơn')],
+  khong_nhan: () => ['Người đặt sẽ thấy lý do này.', oLyDo('Vì sao khách không nhận'), nutGui('Ghi không nhận', 'nut-do')],
+  moLai: (d) => [`Đơn về lại ${d.kieu === 'quay' ? 'Chờ giao' : 'Đang giao'} để ghi cho đúng.`, '', nutGui('Mở lại đơn')],
   nhanGiao: () => ['Tên bạn sẽ được ghi là người giao. Nhân viên giao thì để họ tự bấm nhận ở trang Nhân viên.', '', nutGui('Tôi mang đi')],
 };
 
@@ -54,7 +51,7 @@ const veDon = (d) => `<div class="phieu-ai"><h3>${sach(d.ten)}</h3><span class="
     <p>${sach(d.noi)}, ${d.me.tu} đến ${d.me.den}</p>
     ${d.ghiChu || d.lyDo || d.danhGia ? `<p class="phieu-nhan">${[d.ghiChu && `Khách nhắn: ${sach(d.ghiChu)}`, d.lyDo && `Lý do: ${sach(d.lyDo)}`, d.danhGia && `Khách chấm ${d.danhGia.sao} sao${d.danhGia.loi ? `: ${sach(d.danhGia.loi)}` : ''}`].filter(Boolean).join('<br>')}</p>` : ''}
     ${veTien(d)}${veThem(d)}
-    <div class="phieu-chan"><p class="phieu-tong"><span>${d.thanhToan ? `Đã thu ${THANH_TOAN[d.thanhToan].toLowerCase()}` : 'Tổng'}</span><b>${tien(d.tong)}</b></p><div class="phieu-buoc">${veNut(buocCua(d))}</div></div>`;
+    <div class="phieu-chan"><p class="phieu-tong"><span>Tổng</span><b>${tien(d.tong)}</b></p><div class="phieu-buoc">${veNut(buocCua(d))}</div></div>`;
 
 /** Mở phiếu. khiDoi() chạy khi đóng hộp nếu trong lúc mở đã có thay đổi. */
 export async function moDon(id, khiDoi) {
@@ -110,7 +107,7 @@ export async function moDon(id, khiDoi) {
     luc = performance.now();
     o.innerHTML = `<form><p>${sach(chu)}</p>${nhap}<div class="hang-nut">${nut}<button type="button" class="lk" data-thoi>Thôi</button></div></form>`;
     $('form', o).addEventListener('submit', (e) => { if (vuaVe()) { e.preventDefault(); e.stopImmediatePropagation(); } });
-    khiGui($('form', o), (x, bam) => chuyen(den, { ...x, ...(bam?.name && { [bam.name]: bam.value }) }));
+    khiGui($('form', o), (x) => chuyen(den, x));
     $('[data-thoi]', o).addEventListener('click', () => {
       hien(don);
       $(`[data-den="${den}"]`, than).focus();

@@ -1,6 +1,6 @@
-// Mục Đơn hàng: lọc theo ngày, buổi, trạng thái, cách trả tiền, chữ tìm; tổng tiền của cả danh sách đang lọc; mở từng phiếu để xem và chuyển bước; tải danh sách về.
+// Mục Đơn hàng: lọc theo ngày, buổi, trạng thái, chữ tìm; tổng tiền của cả danh sách đang lọc; mở từng phiếu để xem và chuyển bước; tải danh sách về.
 import { $, goi } from '../chung/noi-bo.js';
-import { TEN_CA, THANH_TOAN, TRANG_THAI, buoiNgay, congNgay, hoaDau, maBuoi, ngayNgan, sach, soGon, tenBuoi, thuNgay, tien } from '../chung/chu.js';
+import { TEN_CA, TRANG_THAI, buoiNgay, congNgay, hoaDau, maBuoi, ngayNgan, sach, soGon, tenBuoi, thuNgay, tien } from '../chung/chu.js';
 import { bang, cho, thay } from './bang.js';
 import { moDon } from './don-chi-tiet.js';
 import { ganKhoang, homNay, oKhoang } from './khoang-ngay.js';
@@ -14,10 +14,8 @@ const TU_DAU = '2020-01-01'; // trước ngày căng tin mở bán, nghĩa là m
 const xaNhat = (nay) => congNgay(nay, 60); // máy chủ tìm buổi bán kế tiếp xa nhất cũng 60 ngày, nên đơn đặt trước không vượt quá đây
 
 /** Đang chọn mấy điều kiện sau nút Lọc của điện thoại. Màn rộng thì nút này ẩn, hai ô bày sẵn. */
-const soLoc = (tim) => [tim.get('ca'), tim.get('trangThai') || tim.get('thanhToan')].filter(Boolean).length;
-/** Trạng thái và cách trả tiền chung một ô chọn, vì đã trả tiền tức là đã giao, không bao giờ cần chọn cả hai. */
-const chonLoc = (tim) => { const dang = tim.get('thanhToan') || tim.get('trangThai') || ''; const o = ([k, t]) => `<option value="${k}"${k === dang ? ' selected' : ''}>${t}</option>`; return `<select id="loc-tt" name="loc" aria-label="Trạng thái hoặc cách trả tiền"><option value="">Mọi đơn</option><optgroup label="Trạng thái">${Object.entries(TRANG_THAI).map(o).join('')}</optgroup><optgroup label="Khách đã trả">${Object.entries(THANH_TOAN).map(([k, t]) => o([k, `Trả ${t.toLowerCase()}`])).join('')}</optgroup></select>`; };
-const docLoc = (loc) => ({ trangThai: Object.hasOwn(TRANG_THAI, loc) ? loc : '', thanhToan: Object.hasOwn(THANH_TOAN, loc) ? loc : '' });
+const soLoc = (tim) => [tim.get('ca'), tim.get('trangThai')].filter(Boolean).length;
+const chonLoc = (tim) => `<select id="loc-tt" name="trangThai" aria-label="Trạng thái"><option value="">Mọi đơn</option>${Object.entries(TRANG_THAI).map(([k, t]) => `<option value="${k}"${k === tim.get('trangThai') ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
 const veLoc = (tu, den, nay, tim, mo) => `<form class="loc don-loc" id="f-loc" role="search">
   ${oKhoang(tu, den, nay, ['hom-nay', 'thang-nay', 'thang-truoc'], xaNhat(nay))}
   <button type="button" class="nut nut-vien don-mo-loc${soLoc(tim) ? ' dang' : ''}" id="mo-loc" aria-controls="loc-hai" aria-expanded="${mo}">Lọc${soLoc(tim) ? ` (${soLoc(tim)})` : ''}</button>
@@ -49,20 +47,16 @@ const tenNhom = (d, nay) => (d.ngay === nay ? `${hoaDau(tenBuoi(d, nay))}, ${thu
 /** Số phiếu đếm lại từ 1 ở mỗi buổi nên mỗi buổi một nhóm; đang lọc đúng một buổi thì hàng lọc đã nói rồi. */
 const veHang = (ds, nay, motBuoi) => ds.flatMap((d, i) => {
   const h = [`<button type="button" class="lk" id="don-${d.id}">Số ${d.so}</button>`, `<span>${sach(d.ten)}</span><small>${sach(d.sdt)}</small>`, `<span>${sach(d.noi)}</span><small>${d.me.tu} đến ${d.me.den}</small>`,
-    tien(d.tong), `<span class="tt ${d.trangThai}">${TRANG_THAI[d.trangThai]}</span>${d.thanhToan ? `<small>${THANH_TOAN[d.thanhToan]}</small>` : ''}`];
+    tien(d.tong), `<span class="tt ${d.trangThai}">${TRANG_THAI[d.trangThai]}</span>`];
   h.thuocTinh = `data-id="${d.id}"${d.trangThai === 'huy' ? ' class="da-huy"' : ''}`;
   return motBuoi || (i && maBuoi(ds[i - 1]) === maBuoi(d)) ? [h] : [tenNhom(d, nay), h];
 });
 
-/** Tổng tiền của cả bộ lọc, không riêng trang đang xem. Tiền nằm ở nhiều chỗ thì chia ra bên cạnh; đã thu hết rồi thì chia theo cách trả để dò với sao kê và két. */
+/** Tổng tiền của cả bộ lọc, không riêng trang đang xem. */
 function veTong(kq) {
   const con = kq.tong - kq.tongHuy;
   if (!con) return `<p class="don-tong">${soGon(kq.tongHuy)} đơn đã huỷ, không tính tiền.</p>`;
-  const choThu = kq.tongTien - kq.daThu - kq.matThu;
-  const o = ([ten, so]) => (so ? `<div><dt>${ten}</dt><dd>${tien(so)}</dd></div>` : '');
-  const chia = [['Đã thu', kq.daThu], ['Còn chờ thu', choThu], ['Khách không nhận', kq.matThu]].filter(([, so]) => so);
-  const tra = [['Tiền mặt', kq.tienMat], ['Chuyển khoản', kq.daThu - kq.tienMat]].filter(([, so]) => so);
-  return `<dl class="so-ds don-tong"><div class="to"><dt>Tổng tiền</dt><dd data-so="tong">${tien(kq.tongTien)}</dd></div>${oSoDon(con, kq.tongHuy)}${(chia.length > 1 ? chia : kq.daThu && tra.length > 1 ? tra : []).map(o).join('')}</dl>`;
+  return `<dl class="so-ds don-tong"><div class="to"><dt>Tổng tiền</dt><dd data-so="tong">${tien(kq.tongTien)}</dd></div>${oSoDon(con, kq.tongHuy)}</dl>`;
 }
 
 let cx; // ngữ cảnh của lần vẽ mới nhất, vì hàng lọc được giữ lại qua nhiều lần vẽ
@@ -76,14 +70,14 @@ export async function ve(o, c) {
   // Không chọn gì là hôm nay. Chỉ có ngày đầu (mở từ mục Người dùng) là từ đó tới đơn đặt trước xa nhất
   const [tu, den] = [tim.get('tu') || tim.get('den') || nay, tim.get('den') || (tim.get('tu') ? xaNhat(nay) : nay)];
   const lay = (...khoa) => ({ tu, den, ...Object.fromEntries(khoa.filter((k) => tim.get(k)).map((k) => [k, tim.get(k)])) });
-  const nutDau = (co) => `${tim.get('ve') ? `<a class="lk" href="#/doanh-thu?${sach(tim.get('ve'))}">Về doanh thu</a>` : ''}${co ? `<a class="nut nut-vien" href="/api/qt/don.csv?${sach(new URLSearchParams(lay('ca', 'trangThai', 'thanhToan', 'tim', 'taiKhoan')))}" download>Tải Excel</a>` : ''}`;
+  const nutDau = (co) => `${co ? `<a class="nut nut-vien" href="/api/qt/don.csv?${sach(new URLSearchParams(lay('ca', 'trangThai', 'tim', 'taiKhoan')))}" download>Tải Excel</a>` : ''}`;
   if (!$('.don', o)) {
     o.innerHTML = '<div class="don"><div data-loc></div><div data-than><p class="dang-tai">Đang tải…</p></div></div>';
     c.dau('', nutDau(true));
   }
   const loc = () => {
     const cu = $('#f-loc', o);
-    const khoa = [nay, tu, den, tim.get('ca'), tim.get('trangThai'), tim.get('thanhToan')].join();
+    const khoa = [nay, tu, den, tim.get('ca'), tim.get('trangThai')].join();
     const chu = tim.get('tim') ?? '';
     if (cu?.dataset.khoa === khoa) { // chỉ chữ tìm đổi hoặc tải lại: giữ nguyên ô đang gõ
       const i = cu.elements.tim;
@@ -96,8 +90,8 @@ export async function ve(o, c) {
     const f = $('#f-loc', o);
     Object.assign(f.dataset, { khoa, tim: chu });
     themKhoang(f, tu, den, nay);
-    ganKhoang(f, ({ loc: chon, ...d }) => cx.doiTim({ ...d, ...docLoc(chon), ...(d.tu === nay && d.den === nay && { tu: '', den: '' }), trang: '', ve: '' })); // hôm nay thì không ghi ngày vào địa chỉ, mai mở lại vẫn là hôm nay
-    f.addEventListener('change', (e) => { if (['ca', 'loc'].includes(e.target.name)) f.requestSubmit(); });
+    ganKhoang(f, (d) => cx.doiTim({ ...d, ...(d.tu === nay && d.den === nay && { tu: '', den: '' }), trang: '' })); // hôm nay thì không ghi ngày vào địa chỉ, mai mở lại vẫn là hôm nay
+    f.addEventListener('change', (e) => { if (['ca', 'trangThai'].includes(e.target.name)) f.requestSubmit(); });
     ganTim(f.elements.tim, () => cx, (dang) => $('[data-than]', o).setAttribute('aria-busy', String(dang)));
     $('#mo-loc', f).addEventListener('click', (e) => e.currentTarget.setAttribute('aria-expanded', $('#loc-hai', f).classList.toggle('mo')));
   };
@@ -105,13 +99,13 @@ export async function ve(o, c) {
 
   await cho($('[data-than]', o), c, async () => {
     try {
-      return await goi('GET', `/api/qt/don?${new URLSearchParams(lay('ca', 'trangThai', 'thanhToan', 'tim', 'taiKhoan', 'trang'))}`);
+      return await goi('GET', `/api/qt/don?${new URLSearchParams(lay('ca', 'trangThai', 'tim', 'taiKhoan', 'trang'))}`);
     } catch (e) { if (c.con()) c.dau('', nutDau(false)); throw e; }
   }, (kq) => {
     c.dau('', nutDau(kq.tong));
     vuaVe = performance.now();
     const than = $('[data-than]', o);
-    const dangLoc = ['tim', 'trangThai', 'thanhToan', 'ca'].some((k) => tim.get(k));
+    const dangLoc = ['tim', 'trangThai', 'ca'].some((k) => tim.get(k));
     const rieng = tim.get('taiKhoan') ? `<div class="tam-dau"><h2>Đơn của ${sach(kq.don[0]?.taiKhoan.ten ?? 'một người')}</h2><button type="button" class="lk" id="bo-tk">Xem mọi người</button></div>` : '';
     const nutRong = [tim.get('tim') && tu !== TU_DAU && '<button type="button" class="nut nut-vien" id="tim-het">Tìm trong mọi ngày</button>', dangLoc && '<button type="button" class="nut nut-vien" id="bo-loc">Bỏ lọc</button>',
       !dangLoc && tu === nay && den === nay && '<button type="button" class="nut nut-vien" id="xem-tuan">Xem 7 ngày qua</button>'].filter(Boolean).join(' ');
@@ -122,7 +116,7 @@ export async function ve(o, c) {
     const gan = (id, doi) => $(id, than)?.addEventListener('click', () => c.doiTim({ ...doi, trang: '' }));
     gan('#bo-tk', { taiKhoan: '', tu: '', den: '' });
     gan('#tim-het', { tu: TU_DAU, den: xaNhat(nay) });
-    gan('#bo-loc', { tim: '', trangThai: '', thanhToan: '', ca: '' });
+    gan('#bo-loc', { tim: '', trangThai: '', ca: '' });
     gan('#xem-tuan', { tu: congNgay(nay, -6), den: nay });
     $('.don-bang', than)?.addEventListener('click', (e) => {
       const h = e.target.closest('[data-id]');

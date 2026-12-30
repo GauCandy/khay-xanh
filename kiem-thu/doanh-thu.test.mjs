@@ -222,7 +222,6 @@ describe('doanh thu', () => {
     const m = trong(DAU, CUOI);
     assert.deepEqual([o(cong, 'Ngày giao'), Number(o(cong, 'Đã thu')), Number(o(cong, 'Tổng'))], ['Cộng', m.thu, tongCua(dong.filter((d) => o(d, 'Trạng thái') !== 'Đã huỷ'), (d) => Number(o(d, 'Tổng')))]);
     assert.deepEqual(['Tổng', 'Tiền ship', 'Số suất'].map((t) => tongCua(xong, (d) => Number(o(d, t)))), [m.thu, m.tienShip, m.suat]);
-    assert.equal(tongCua(xong.filter((d) => o(d, 'Thanh toán') === 'Tiền mặt'), (d) => Number(o(d, 'Tổng'))), m.tienMat);
     for (const [ca, ten, thu] of [['trua', 'trưa', m.thuTrua], ['toi', 'tối', m.thuToi]]) {
       const [, ...rieng] = docCsv(thanhCsv(await xuatCsv(P({ tu: DAU, den: CUOI, ca })))).slice(0, -1);
       assert.equal(rieng.length, so.filter((d) => d.ca === ca).length);

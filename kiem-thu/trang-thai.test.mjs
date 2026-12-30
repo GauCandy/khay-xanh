@@ -63,14 +63,17 @@ describe('chuyển trạng thái', () => {
     assert.equal(than.don.nguoiGiao.id, q.ship.id, 'quản trị bấm hộ thì tiền vẫn tính cho người đã giao');
   });
 
-  test('huỷ và khách không nhận phải có lý do, giao xong phải chọn cách trả tiền', async () => {
+  test('huỷ và khách không nhận phải có lý do, giao xong thì không hỏi cách trả tiền', async () => {
     const { id } = await donMoi();
     assert.ok((await q.bep.chuyen(id, 'moi', 'huy', { lyDo: '  ' })).than.cacLoi.lyDo);
     dat(id, 'dang_giao', q.ship.id);
     assert.ok((await q.ship.chuyen(id, 'dang_giao', 'khong_nhan')).than.cacLoi.lyDo);
-    for (const thanhToan of [undefined, '', 'the', ['tien_mat']]) assert.ok((await q.ship.chuyen(id, 'dang_giao', 'xong', { thanhToan })).than.cacLoi.thanhToan);
+    for (const thanhToan of ['', 'the', ['tien_mat']]) assert.ok((await q.ship.chuyen(id, 'dang_giao', 'xong', { thanhToan })).than.cacLoi.thanhToan);
     const { than } = await q.ship.chuyen(id, 'dang_giao', 'khong_nhan', { lyDo: 'Gọi ba lần không nghe', thanhToan: 'tien_mat' });
     assert.deepEqual([than.don.lyDo, than.don.thanhToan], ['Gọi ba lần không nghe', null]);
+    dat(id, 'dang_giao', q.ship.id);
+    const xong = await q.ship.chuyen(id, 'dang_giao', 'xong');
+    assert.deepEqual([xong.ma, xong.than.don.trangThai, xong.than.don.thanhToan, xong.than.don.nguoiGiao.id], [200, 'xong', null, q.ship.id]);
   });
 
   test('mở lại đơn chốt nhầm: xoá cách trả tiền cũ, giữ người giao, ghi vào nhật ký', async () => {

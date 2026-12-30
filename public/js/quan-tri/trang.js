@@ -12,21 +12,19 @@ import { sach } from '../chung/chu.js';
 const HINH = {
   'tong-quan': '<path d="M4 11.2 12 4l8 7.2V20h-5.2v-5.6H9.2V20H4z"/>',
   don: '<path d="M6 3.5h12v17l-3-1.9-3 1.9-3-1.9-3 1.9zM9.2 8.5h5.6M9.2 12.5h5.6"/>',
-  'doanh-thu': '<path d="M3.5 8.2h17v11h-17zM5.5 8.2l10-4v4M16 13.7h1.6"/>',
   'thuc-don': '<path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0zM9 8c0-1.8 1.4-1.8 1.4-3.6M13.6 8c0-1.8 1.4-1.8 1.4-3.6"/>',
   'tai-khoan': '<circle cx="9" cy="8.2" r="3.4"/><path d="M2.8 19.5c.2-3.6 2.8-5.6 6.2-5.6s6 2 6.2 5.6M15.8 5.2a3.4 3.4 0 0 1 0 6M18 14.6c2 .9 3.1 2.6 3.2 4.9"/>',
   'cai-dat': '<path d="M4 7.5h8.4M17.6 7.5H20M4 16.5h2.4M11.6 16.5H20"/><circle cx="15" cy="7.5" r="2.6"/><circle cx="9" cy="16.5" r="2.6"/>',
 };
-// Sáu mục ở cột trái. Mục nào có nhiều trang con thì các trang đó là hàng thẻ dưới tiêu đề, riêng Cài đặt có danh sách của nó
+// Năm mục ở cột trái. Mục nào có nhiều trang con thì các trang đó là hàng thẻ dưới tiêu đề, riêng Cài đặt có danh sách của nó
 const NHOM = [
   ['Hôm nay', [['tong-quan', 'Hôm nay']]],
   ['Đơn hàng', [['don', 'Đơn'], ['danh-gia', 'Đánh giá']]],
-  ['Tiền', [['doanh-thu', 'Doanh thu'], ['chi', 'Khoản chi'], ['doi-soat', 'Tiền nộp']]],
   ['Thực đơn', [['thuc-don', 'Thực đơn']]],
   ['Người dùng', [['tai-khoan', 'Người dùng']]],
   ['Cài đặt', [['cai-dat', 'Giờ bán và cài đặt'], ['noi-giao', 'Nơi giao'], ['nhat-ky', 'Nhật ký']]],
 ];
-const GON = { 'Đơn hàng': 'Đơn', 'Thực đơn': 'Món' }; // sáu mục phải vừa thanh dưới của điện thoại
+const GON = { 'Đơn hàng': 'Đơn', 'Thực đơn': 'Món' }; // năm mục phải vừa thanh dưới của điện thoại
 const TEN = Object.fromEntries(NHOM.flatMap(([, ds]) => ds));
 const nhomCua = (muc) => NHOM.find(([, ds]) => ds.some(([id]) => id === muc));
 const hinh = (id) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${HINH[id]}</svg>`;

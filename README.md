@@ -6,7 +6,7 @@ Web đặt cơm căng tin trường, bán trưa và tối từ thứ Hai tới t
 |---|---|---|
 | Đặt cơm | `/` | Sinh viên, giáo viên |
 | Nhân viên | `/nhan-vien/` | Bếp và người giao cơm, cũng là chỗ lên món mỗi ngày |
-| Quản trị | `/quan-tri/` | Quản lý căng tin: đơn, doanh thu, khoản chi, đối soát, thực đơn, tài khoản, cài đặt |
+| Quản trị | `/quan-tri/` | Quản lý căng tin: đơn, thực đơn, tài khoản, cài đặt |
 
 Lần chạy đầu web có sẵn kho món, giá và tên tòa nhà để khỏi gõ lại từ đầu. Sai chỗ nào thì sửa ngay trong trang Quản trị, không phải sửa mã.
 
@@ -26,14 +26,14 @@ Bản này ghép Khay Xanh với web CTECH Canteen của bạn cùng nhóm. Khun
 
 - Món hết giữa chừng thì gọi khách và ghi món thay ngay trên phiếu, tem và đơn của khách tự đổi theo.
 - Chụp món vừa nấu bằng điện thoại, khách xem được ngay.
-- Bấm nhầm lúc thu tiền thì tự gỡ trong 2 phút, không phải gọi quản trị.
-- Khách ra quầy lấy có nhóm riêng, đưa cơm và thu tiền một lượt.
+- Giao xong bấm một cái. Bấm nhầm thì tự gỡ trong 2 phút, không phải gọi quản trị.
+- Khách ra quầy lấy có nhóm riêng, đưa cơm là xong.
 - Nghỉ nhận đơn hôm nay bằng một nút, sang ngày sau web tự mở lại.
 
 **Quản trị**
 
 - Kho món cho biết món nào đang bán trưa nay, tối nay. Thêm món xong là bán được ngay.
-- Lọc đơn theo tiền mặt hay chuyển khoản để dò với sao kê, tải Excel ở cả ba mục tiền.
+- Lọc đơn theo ngày, buổi, trạng thái rồi tải về Excel.
 
 ## Giá và nơi nhận
 
@@ -41,12 +41,12 @@ Bản này ghép Khay Xanh với web CTECH Canteen của bạn cùng nhóm. Khun
 |---|---|
 | Suất 30.000đ | 3 món mặn, 1 rau, kèm cơm trắng và canh |
 | Suất 35.000đ | 4 món mặn, 1 rau, kèm cơm trắng và canh |
-
-Giá không cố định, quản trị đổi trong mục Thực đơn, thẻ Suất và giá. Web không ghi mỗi món mấy quả, mấy miếng, vì người ở quầy tự múc theo suất.
 | Tự ra quầy lấy | Không mất tiền ship. Quầy ở tầng 1 nhà N05 |
 | Nhận ở sảnh | 3.000đ một suất. Sảnh nhà N01 tới N05, quảng trường Hoa Sen, sân bóng đá |
 | Giao tận phòng | 8.000đ một suất. Nhà N01 tới N04, ký túc xá ở tầng 3 nhà N02, thư viện và văn phòng khoa ở nhà N05 |
 | Nước | 3.000đ tới 27.000đ, gọi thêm trân châu, thạch 5.000đ, kem muối 6.000đ |
+
+Giá không cố định, quản trị đổi trong mục Thực đơn, thẻ Suất và giá. Web không ghi mỗi món mấy quả, mấy miếng, vì người ở quầy tự múc theo suất.
 
 Văn phòng khoa chỉ giao cho giáo viên đã được xác nhận. Giá, tên nhà, danh sách phòng gợi ý đều sửa trong trang Quản trị: suất ở Thực đơn, mục Suất và giá; nước ở Thực đơn, mục Nước; nơi nhận ở Cài đặt, mục Nơi giao.
 
@@ -62,7 +62,7 @@ Căng tin nghỉ Chủ nhật và những ngày lễ đã ghi. Sửa các số n
 
 Hôm nào nghỉ đột xuất thì bấm Nghỉ nhận đơn hôm nay ở màn Lên món, hoặc Thôi nhận đơn ở trang Quản trị. Khách chuyển sang đặt cho ngày bán kế tiếp, đơn đã nhận vẫn phải làm, qua ngày là web tự mở lại.
 
-Mỗi buổi có số phiếu đếm từ 1, món đã lên, món hết, số suất và sổ nộp tiền riêng. Khoản chi thì ghi theo ngày. Trong mã, một buổi viết gọn là `2026-12-28-trua` hay `2026-12-28-toi`, các hàm nằm trong `may-chu/gio.mjs`.
+Mỗi buổi có số phiếu đếm từ 1, món đã lên, món hết và số suất riêng. Trong mã, một buổi viết gọn là `2026-12-28-trua` hay `2026-12-28-toi`, các hàm nằm trong `may-chu/gio.mjs`.
 
 ## Lên món
 
@@ -149,7 +149,7 @@ Mỗi lần chạy đều chép cả dữ liệu vào `du-lieu/sao-luu` trước
 
 ### Lên bản mới
 
-Tắt máy chủ, chép mã mới vào, giữ nguyên thư mục `du-lieu`, rồi chạy lại. Dữ liệu cũ tự nâng cấp ngay lúc bật. Có năm lần nâng cấp, thiếu lần nào web chạy lần đó:
+Tắt máy chủ, chép mã mới vào, giữ nguyên thư mục `du-lieu`, rồi chạy lại. Dữ liệu cũ tự nâng cấp ngay lúc bật. Có sáu lần nâng cấp, thiếu lần nào web chạy lần đó:
 
 1. Tạo các bảng.
 2. Tách buổi trưa và buổi tối. Mọi đơn, thực đơn và tiền nộp cũ thành buổi trưa.
@@ -160,6 +160,7 @@ Tắt máy chủ, chép mã mới vào, giữ nguyên thư mục `du-lieu`, rồ
    - Còn nơi nhận mang tên tạm (Sảnh nhà A, KTX khu 1, Văn phòng thầy cô...) thì cất đi và thêm 15 nơi mang tên nhà thật. Nơi bạn đã tự đặt tên thì giữ nguyên. Đơn cũ vẫn ghi nơi cũ.
 4. Thêm chỗ ghi món thay khi món khách đặt vừa hết, và dấu phiếu đã in tem.
 5. Thêm chỗ ghi lời đánh giá đã ẩn khỏi trang chủ. Câu hỏi của Văn phòng khoa còn nguyên "Phòng nào?" thì đổi thành "Khoa hoặc phòng nào?".
+6. Bỏ chỗ ghi khẩu phần từng món. Giá suất 32.400đ, 37.400đ thành 30.000đ, 35.000đ.
 
 Trước đây web mặc định nghỉ cả thứ Bảy, giờ chỉ nghỉ Chủ nhật. Chưa ai sửa ô này thì lên bản mới xong là web nhận đơn cho thứ Bảy. Không bán thứ Bảy thì bỏ chọn trong Cài đặt, mục Ngày nghỉ.
 
@@ -173,7 +174,7 @@ Muốn quay về bản cũ thì chép lại mã cũ, rồi khôi phục từ b�
 
 1. Đã có khách thật trong web thì dọn dữ liệu mẫu như mục trên rồi chạy `npm run ban-that`. Chưa có ai thì tắt máy chủ, đổi tên thư mục `du-lieu` để giữ lại dữ liệu thử, rồi chạy `npm run ban-that`: web bắt đầu với dữ liệu trống và một tài khoản quản trị mới.
 2. Trong trang Quản trị: sửa món, giá, tên tòa nhà, giờ và số suất của từng buổi, số điện thoại căng tin, tài khoản nhận chuyển khoản.
-3. Tạo tài khoản riêng cho từng nhân viên. Đừng dùng chung một tài khoản, vì tiền phải nộp tính theo từng người giao.
+3. Tạo tài khoản riêng cho từng nhân viên. Đừng dùng chung một tài khoản, vì đơn ghi tên người giao.
 4. Lên món cho buổi trưa và buổi tối đầu tiên, tắt các loại nước chưa tới mùa.
 5. Chép thư mục `du-lieu/sao-luu` sang ổ khác hoặc máy khác mỗi ngày.
 
@@ -202,7 +203,7 @@ $env:PORT = "3100"
 | Xem thực đơn, chọn món | Có | Có | Có | Có |
 | Đặt, xem, sửa nơi nhận, huỷ đơn của mình | | Có | Có | Có |
 | Lên món, chụp ảnh món, bật tắt nước, báo hết, nghỉ nhận đơn hôm nay, đóng hộp, giao cơm | | | Có | Có |
-| Doanh thu, khoản chi, đối soát, thực đơn, tài khoản, cài đặt | | | | Có |
+| Xem và lọc mọi đơn, thực đơn, tài khoản, cài đặt | | | | Có |
 
 Giáo viên tự đăng ký thì chờ quản trị xác nhận mới nhận cơm ở Văn phòng khoa được. Quyền kiểm tra ở máy chủ cho từng địa chỉ, danh sách nằm trong `may-chu/tuyen.mjs`.
 
@@ -211,15 +212,14 @@ Giáo viên tự đăng ký thì chờ quản trị xác nhận mới nhận cơ
 - Giá, tiền ship và tổng tiền luôn tính ở máy chủ. Trình duyệt chỉ gửi lên món đã chọn.
 - Tiền ship = số suất nhân tiền ship của nơi nhận. Tự ra quầy lấy thì bằng 0. Đơn chỉ có nước tính như một suất.
 - Ly nước = giá nước cộng các món gọi thêm. Ví dụ Trà Thái 11.000đ thêm trân châu 5.000đ là 16.000đ một ly.
-- Doanh thu chỉ gồm đơn đã giao xong, ghi vào ngày và buổi giao.
-- Trang Doanh thu tự cộng lại theo 9 đường khác nhau mỗi lần mở, trong đó có thu buổi trưa cộng thu buổi tối. Lệch ở đâu thì báo ngay ở đó.
-- Đối soát: mỗi người giao phải nộp đúng tổng tiền mặt các đơn mình giao trong buổi.
+- Khách trả tiền lúc nhận cơm. Người giao thấy số tiền phải thu trên phiếu, web không ghi khách trả bằng gì.
+- Web không có mục doanh thu, khoản chi hay nộp tiền, để cho gọn. Phần tính ở máy chủ vẫn còn trong `may-chu/doanh-thu.mjs` nhưng không trang nào mở tới.
 
 Luật đầy đủ nằm trong `tai-lieu/cho-tester.md`.
 
 ## Sao lưu
 
-Mỗi giờ, nếu có gì thay đổi, máy chủ chép cơ sở dữ liệu và hình món vào `du-lieu/sao-luu`. Giữ 14 bản mới nhất và bản cuối của 14 ngày gần nhất. Trang Quản trị có nút sao lưu ngay; nên bấm sau khi đối soát xong, trước khi chép sang nơi khác.
+Mỗi giờ, nếu có gì thay đổi, máy chủ chép cơ sở dữ liệu và hình món vào `du-lieu/sao-luu`. Giữ 14 bản mới nhất và bản cuối của 14 ngày gần nhất. Trang Quản trị có nút sao lưu ngay; nên bấm trước khi chép sang nơi khác.
 
 Khôi phục: tắt máy chủ, xoá ba tệp `khay-xanh.db`, `khay-xanh.db-wal`, `khay-xanh.db-shm` trong `du-lieu`, chép bản lưu muốn dùng vào đó và đổi tên thành `khay-xanh.db`, rồi chạy lại. Hình món tự lấy lại từ `sao-luu/anh-mon`. Chuyển sang máy khác thì chép cả thư mục `du-lieu`.
 

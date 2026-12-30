@@ -280,14 +280,14 @@ export function chuyenTrangThai(toi, id, { tu, den, lyDo, thanhToan }) {
     if (d.trang_thai === 'dang_giao' && !lai) throw new Loi(403, `Phiếu số ${d.so} do người khác đang giao.`, { ma: 'khong-quyen' });
     const ly = chuoi(lyDo, 200);
     if (['huy', 'khong_nhan'].includes(den) && !ly) throw loiO({ lyDo: 'Ghi lý do để người đặt và quản trị cùng biết.' });
-    if (den === 'xong' && !['tien_mat', 'chuyen_khoan'].includes(thanhToan)) throw loiO({ thanhToan: 'Chọn khách trả tiền mặt hay chuyển khoản.' });
+    if (den === 'xong' && thanhToan !== undefined && !['tien_mat', 'chuyen_khoan'].includes(thanhToan)) throw loiO({ thanhToan: 'Cách trả tiền không hợp lệ.' }); // không bắt buộc, trang nhân viên không hỏi nữa
     // Bước nào cũng có trong các mốc giờ của đơn. Quản trị chốt, huỷ hay mở lại đơn là động tới tiền nên ghi thêm vào Nhật ký
     if (toi.vai_tro === 'quan_tri' && [d.trang_thai, den].some((t) => ['xong', 'khong_nhan', 'huy'].includes(t))) ghiNhatKy(toi, ['xong', 'khong_nhan'].includes(d.trang_thai) ? 'Mở lại đơn' : 'Chuyển đơn', `Phiếu số ${d.so}, buổi ${tenBuoi(d)}, ${d.tong}đ, từ "${TEN_TRANG_THAI[d.trang_thai]}" sang "${TEN_TRANG_THAI[den]}"${['huy', 'khong_nhan'].includes(den) ? `: ${ly}` : ''}`);
     const chot = (t) => ['xong', 'khong_nhan'].includes(t);
     const quanTri = toi.vai_tro === 'quan_tri';
     ghiTrangThai(id, den, toi, {
       lyDo: ['huy', 'khong_nhan'].includes(den) ? ly : '',
-      thanhToan: den === 'xong' ? thanhToan : null,
+      thanhToan: den === 'xong' ? thanhToan ?? null : null,
       // Đơn quầy: ai bấm đưa cơm thì tiền tính cho người đó. Quản trị mở lại để sửa thì vẫn nhớ người đã thu, chốt lần nữa là tiền về đúng người ấy
       nguoiGiao: chot(den) && d.trang_thai === 'cho_giao' && !quanTri ? toi.id : den === 'dang_giao' || chot(den) ? d.nguoi_giao_id ?? toi.id : den === 'cho_giao' && (loiCoY('L16') || (quanTri && chot(d.trang_thai))) ? d.nguoi_giao_id : null,
     });

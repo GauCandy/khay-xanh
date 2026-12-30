@@ -5,8 +5,7 @@ import { maBuoi } from '../chung/chu.js';
 export const tt = {
   toi: null, man: 'bep',
   ma: '',            // mã buổi đang xem, '' là buổi đang làm để hết trưa thì tự sang tối
-  buoi: null, ca: null, mon: null,
-  caCu: new Map(),   // mã buổi đã qua -> tiền mình đã thu và số phiếu mình còn treo ở buổi đó
+  buoi: null, mon: null,
   chon: new Set(),   // số id các phiếu đang chọn trong Bếp
   lech: 0,           // giờ máy chủ trừ giờ máy này
   duocLuc: 0,        // lần tải được gần nhất, theo giờ máy này
@@ -45,16 +44,15 @@ let tuTheo = ''; // buổi đang làm mà trang đang tự bám theo
 export async function tai() {
   const lan = ++luot;
   const hoi = tt.ma ? `?buoi=${tt.ma}` : '';
-  const { man } = tt;
   try {
     // Màn Bếp cũng cần danh sách món để biết phiếu nào vướng món vừa báo hết
-    const [buoi, them] = await Promise.all([goiCoHan('GET', `/api/nv/buoi${hoi}`), goiCoHan('GET', `/api/nv/${man === 'giao' ? 'ca' : 'mon'}${hoi}`)]);
+    const [buoi, mon] = await Promise.all([goiCoHan('GET', `/api/nv/buoi${hoi}`), goiCoHan('GET', `/api/nv/mon${hoi}`)]);
     if (lan !== luot) return;
     const maCu = tt.buoi?.ma;
     const donCu = maCu === buoi.ma ? tt.buoi.don : [];
     const cu = maCu === buoi.ma ? new Map(donCu.map((d) => [d.id, d.trangThai])) : null;
     tt.buoi = buoi;
-    if (man === 'giao') { tt.ca = them; if (truoc(them.ma, buoi.buoiLam)) tt.caCu.set(them.ma, them); } else tt.mon = them;
+    tt.mon = mon;
     tt.lech = buoi.luc - Date.now();
     tt.duocLuc = Date.now();
     tt.mat = false;
@@ -66,7 +64,6 @@ export async function tai() {
       roi: !tt.ma && maCu === tuTheo && maCu !== buoi.ma ? maCu : '',
     });
     tuTheo = tt.ma ? '' : buoi.ma;
-    timCaCu(buoi);
   } catch (e) {
     if (hetPhien(e)) return;
     if (lan !== luot) return;
@@ -75,18 +72,6 @@ export async function tai() {
     tt.mat = true;
     khiDoi({});
   }
-}
-
-let daTim = '';
-/** Mỗi buổi mới dò lại các buổi trước một lần: phiếu còn treo ở Đang giao thì quản trị chưa nhận được tiền nộp của buổi đó. */
-async function timCaCu({ cacBuoi, buoiLam }) {
-  if (daTim === buoiLam) return;
-  daTim = buoiLam;
-  try {
-    const ca = await Promise.all(cacBuoi.filter((b) => b.don && truoc(b.ma, buoiLam)).map((b) => goiCoHan('GET', `/api/nv/ca?buoi=${b.ma}`)));
-    tt.caCu = new Map(ca.map((c) => [c.ma, c]));
-    khiDoi({});
-  } catch { daTim = ''; } // lần cập nhật sau dò lại
 }
 
 // ---------- Đổi trạng thái ----------
@@ -99,7 +84,7 @@ async function mang(ids, den, viec) {
   }
 }
 
-/** Chuyển một phiếu, ném lỗi nếu không được. them: { lyDo } hoặc { thanhToan }. Đơn trả về có het: tên các món đã hết nằm trong phiếu. */
+/** Chuyển một phiếu, ném lỗi nếu không được. them: { lyDo }. Đơn trả về có het: tên các món đã hết nằm trong phiếu. */
 export async function chuyenMot(d, den, them = {}) {
   try {
     const kq = await mang([d.id], den, () => goiCoHan('POST', `/api/nv/don/${d.id}/trang-thai`, { tu: d.trangThai, den, ...them }));

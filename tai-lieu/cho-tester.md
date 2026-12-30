@@ -39,8 +39,8 @@ Mở `http://localhost:3100`. Với giờ giả như trên thì hai phút sau l�
 | Xem mọi đơn của một buổi, đóng hộp, giao cơm | Không | Không | Không | Có | Có |
 | Lên món cho từng buổi, chụp ảnh món, bật tắt nước, báo hết món | Không | Không | Không | Có | Có |
 | Nghỉ nhận đơn hôm nay, mở lại trong ngày | Không | Không | Không | Có | Có |
-| Gỡ đơn mình vừa giao xong | Không | Không | Không | Trong 2 phút, chưa nộp tiền | Lúc nào cũng được, đơn của ai cũng được |
-| Doanh thu, khoản chi, thực đơn, nơi giao, tài khoản, cài đặt, ẩn lời đánh giá khỏi trang chủ | Không | Không | Không | Không | Có |
+| Gỡ đơn mình vừa giao xong | Không | Không | Không | Trong 2 phút | Lúc nào cũng được, đơn của ai cũng được |
+| Xem và lọc mọi đơn, thực đơn, nơi giao, tài khoản, cài đặt, ẩn lời đánh giá khỏi trang chủ | Không | Không | Không | Không | Có |
 
 ## Luật hoạt động
 
@@ -130,8 +130,8 @@ Mỗi ngày bán có hai buổi. Quản trị sửa được các giờ này tro
 - **N2.** Đi từng bước một, lùi lại được một bước khi bấm nhầm. Không nhảy cóc. Riêng đơn khách tự ra quầy lấy thì từ Chờ giao sang thẳng Đã giao hoặc Không nhận.
 - **N3.** Hai người cùng bấm một đơn thì người bấm sau được báo là đơn vừa đổi.
 - **N4.** Bấm Nhận thì đơn thuộc về người đó. Bấm Không giao được rồi chọn Để lại quầy thì đơn không còn thuộc về ai, người khác nhận là của người khác.
-- **N5.** Giao xong phải chọn khách trả tiền mặt hay chuyển khoản. Không nhận hoặc huỷ thì phải ghi lý do.
-- **N6.** Tiền phải nộp cuối ca của mỗi người = tổng tiền các đơn chính người đó đã giao và thu tiền mặt trong buổi đó. Tiền trưa và tiền tối là hai sổ riêng.
+- **N5.** Bấm Đã giao hay Đưa cơm một cái là xong, web không hỏi khách trả bằng gì. Không nhận hoặc huỷ thì phải ghi lý do.
+- **N6.** Danh sách Tôi đã giao chỉ có đơn chính người đó giao trong buổi đang xem, đơn vừa giao nằm trên cùng.
 - **N7.** Trang nhân viên tự mở buổi đang làm: buổi trưa tới hết giờ giao trưa 12:45, sau đó là buổi tối. Còn đơn trưa chưa xong thì trang ở lại buổi trưa, muộn nhất tới 16:00. Muốn xem buổi khác thì tự chọn.
 - **N8.** Báo hết món chỉ có tác dụng trong buổi đang xem. Món đã cất đi rồi lên lại thì không còn dấu báo hết cũ.
 - **N9.** Ở mục Lên món, bấm món nào thì món đó bán cho đúng buổi đang xem, bấm lần nữa là cất đi. Lên cho buổi trưa thì buổi tối cùng ngày không đổi.
@@ -140,8 +140,8 @@ Mỗi ngày bán có hai buổi. Quản trị sửa được các giờ này tro
 - **N12.** Nút Lấy như buổi trước chép đúng các món ăn của buổi đó: món đang có trên quầy mà buổi đó không bán thì cất đi, món đã xoá hay đang ngừng bán thì bỏ qua. Buổi trưa thì web gợi ý trưa gần nhất đã lên món, buổi tối thì gợi ý tối gần nhất, chưa có thì mới lấy ca kia.
 - **N13.** Buổi của những ngày đã qua chỉ xem lại được, không lên hay cất món.
 - **N14.** Hai người cùng lên món một lúc thì không mất món của ai.
-- **N15.** Vừa bấm Đã giao hay Không nhận mà nhầm thì chính người đó gỡ được trong 2 phút, đơn về lại Đang giao, tiền phải nộp trừ đi ngay. Đơn tự ra quầy thì về Chờ giao. Quá 2 phút, đơn của người khác, hoặc đã nộp tiền buổi đó thì không gỡ được, phải nhờ quản trị.
-- **N16.** Đơn tự ra quầy nằm nhóm riêng ở màn Giao cơm. Ai bấm thu tiền thì tiền đó tính cho người đó.
+- **N15.** Vừa bấm Đã giao hay Không nhận mà nhầm thì chính người đó gỡ được trong 2 phút, đơn về lại Đang giao. Đơn tự ra quầy thì về Chờ giao. Quá 2 phút hoặc đơn của người khác thì không gỡ được, phải nhờ quản trị.
+- **N16.** Đơn tự ra quầy nằm nhóm riêng ở màn Giao cơm. Ai bấm Đưa cơm thì đơn ghi tên người đó.
 - **N17.** Ảnh chụp món thay được bất cứ lúc nào, khách tải lại trang là thấy ảnh mới, dưới ảnh ghi đúng ngày chụp. Bỏ ảnh thì món về hình có sẵn.
 
 - **N18.** Báo hết một món thì phiếu nào chờ món đó cũng nhắc gọi khách. Bấm Đổi món rồi chọn món cùng loại đang bán, ghi là khách không lấy món thay, hoặc ghi là bếp vẫn còn phần. Phiếu, bảng Nấu, tem và đơn của khách đổi theo ngay, máy nào cũng thấy như nhau. Bán lại món cũ thì phiếu đã đổi vẫn giữ món thay.
@@ -150,12 +150,12 @@ Mỗi ngày bán có hai buổi. Quản trị sửa được các giờ này tro
 
 ### Quản trị
 
-- **Q1.** Câu "Đã thu … từ … đơn đã giao" ở mục Hôm nay là của riêng hôm nay, cả tiền lẫn số đơn phải khớp với mục Đơn hàng khi lọc hôm nay và Đã giao.
+- **Q1.** Số đơn đã giao ở mục Hôm nay phải khớp với mục Đơn hàng khi lọc hôm nay và Đã giao. Số suất là số khay cơm thật, đơn chỉ có nước tính 0 suất.
 - **Q2.** Đổi giá không làm đổi các đơn đã đặt.
 - **Q3.** Xoá món thì đơn cũ vẫn còn tên món.
 - **Q4.** Quản trị không tự khoá hay tự hạ quyền mình được.
 - **Q5.** Mật khẩu tạm chỉ hiện một lần.
-- **Q6.** Tệp xuất ra có đúng những đơn đang lọc, có cột Buổi, giờ đặt là giờ Việt Nam. Đơn đã huỷ vẫn có trong tệp nhưng không tính vào dòng Cộng. Cột Đã thu chỉ có số ở đơn đã giao, cộng lại bằng doanh thu.
+- **Q6.** Tệp xuất ra có đúng những đơn đang lọc, có cột Buổi, giờ đặt là giờ Việt Nam. Đơn đã huỷ vẫn có trong tệp nhưng không tính vào dòng Cộng. Cột Đã thu chỉ có số ở đơn đã giao.
 - **Q7.** Tìm kiếm không cần gõ dấu và không phân biệt chữ hoa chữ thường.
 - **Q8.** Mọi thay đổi quản trị làm ở trang Quản trị, cùng việc chốt, huỷ, mở lại đơn và báo hết món, đều có trong Nhật ký. Các bước khác của đơn thì xem ở mốc giờ trong phiếu của đơn đó. Lên và cất món ăn từng buổi thì không ghi, chỉ bật tắt nước là có ghi.
 - **Q9.** Danh sách đơn lọc được theo buổi. Đơn trưa cộng đơn tối phải bằng số đơn của cả hai buổi.
@@ -166,26 +166,8 @@ Mỗi ngày bán có hai buổi. Quản trị sửa được các giờ này tro
 - **Q14.** Bỏ một món gọi thêm hay đổi thứ khách được chọn của ly nước thì đơn đã đặt vẫn ghi như lúc đặt.
 - **Q15.** Nơi nhận kiểu tự ra quầy luôn có tiền ship 0đ, không sửa được. Tắt một nơi thì khách không chọn được nơi đó nữa, đơn đã đặt tới đó vẫn giao. Phải còn ít nhất một nơi đang bật.
 - **Q16.** Hai món cùng nhóm, hai món gọi thêm, hai nơi giao cùng kiểu nhận không được trùng tên. Khác chữ hoa chữ thường hay thừa dấu cách vẫn tính là trùng, khác dấu thì không.
-- **Q17.** Hộp sửa món, suất, nơi giao, khoản chi đang sửa dở mà bấm dấu X, Thôi hay phím Esc thì web hỏi trước khi bỏ. Chưa sửa gì thì đóng luôn.
-- **Q18.** Trang Hôm nay để mở thì tự đổi số trong khoảng 5 giây sau khi có đơn mới, đổi bước hay thu tiền. Đang mở một hộp thì chờ đóng hộp mới đổi.
-
-### Doanh thu, khoản chi, đối soát
-
-- **R1.** Doanh thu chỉ tính đơn đã giao xong. Đơn đang chờ, đã huỷ, khách không nhận đều không tính.
-- **R2.** Doanh thu ghi vào ngày và buổi giao, không phải lúc đặt. Đơn đặt chiều thứ Sáu để giao thứ Hai là tiền của thứ Hai.
-- **R3.** Tổng thu = tiền suất cơm + tiền nước + tiền ship = tiền mặt + chuyển khoản = thu buổi trưa + thu buổi tối.
-- **R4.** Cùng một khoảng ngày thì gộp theo ngày, tuần hay tháng đều ra cùng một tổng. Tuần bắt đầu từ thứ Hai.
-- **R5.** Thu trừ chi = tổng thu trừ mọi khoản chi trong cùng khoảng ngày. Khoản chi đã xoá không tính.
-- **R6.** Số suất là số khay cơm thật. Đơn chỉ có nước tính 0 suất, dù vẫn trả tiền ship như một suất.
-- **R7.** So với kỳ trước, xét lần lượt: từ 7 ngày trở xuống thì so với đúng những thứ đó của tuần trước; trọn một tháng thì so với trọn tháng trước; từ mùng 1 tới giữa tháng thì so với cùng số ngày đầu của tháng trước; còn lại thì so với khoảng liền trước, dài bằng nhau. So bằng tiền thu trung bình mỗi ngày bán, không tính hôm nay khi còn đang bán. Một bên bán quá ít ngày thì web nói số ngày chứ không ghi phần trăm. Trang luôn ghi rõ đang so với khoảng nào.
-- **R8.** Tiền mặt phải nộp của mỗi người giao = tổng các đơn người đó giao xong trong buổi và khách trả tiền mặt. Nộp tiền theo từng buổi, nộp cho buổi trưa thì buổi tối vẫn ghi là chưa nộp. Nộp lệch thì phải ghi lý do. Nộp thiếu thì phần còn thiếu vẫn nằm trong số chưa nộp ở mục Tiền nộp và ở trang Hôm nay, tới khi nhận nốt.
-- **R9.** Quản trị mở lại một đơn đã giao thì doanh thu và số phải nộp giảm đi ngay, dù trước đó đã ghi nhận nộp tiền.
-- **R10.** Thu mỗi đơn = tổng thu chia cho số đơn đã giao.
-- **R11.** Số tiền trên màn hình, trong tệp xuất ra và cộng tay từ danh sách đơn phải giống nhau.
-- **R12.** Khoản chi ghi theo ngày, không tách trưa tối, vì đi chợ một lần thường nấu cho cả hai buổi.
-- **R13.** Số buổi đã bán đếm từng buổi có đơn giao xong. Một ngày giao đủ trưa và tối tính là 2.
-- **R14.** Thẻ Thứ trong tuần và ngày thu cao nhất, thấp nhất không tính hôm nay, vì còn đang bán.
-- **R15.** Từ mùng 1 tới mùng 10, mục Doanh thu mở ra là 30 ngày qua. Các ngày còn lại mở ra là tháng này.
+- **Q17.** Hộp sửa món, suất, nơi giao đang sửa dở mà bấm dấu X, Thôi hay phím Esc thì web hỏi trước khi bỏ. Chưa sửa gì thì đóng luôn.
+- **Q18.** Trang Hôm nay để mở thì tự đổi số trong khoảng 5 giây sau khi có đơn mới hay đơn đổi bước. Đang mở một hộp thì chờ đóng hộp mới đổi.
 
 ## Chia việc cho nhiều người
 
@@ -193,9 +175,9 @@ Mỗi ngày bán có hai buổi. Quản trị sửa được các giờ này tro
 2. Đặt cơm: chọn suất, khay, ly nước đủ kiểu pha, tên khay, Hoàn tác, tính tiền, lúc buổi chưa lên món. Điện thoại và máy tính là hai giao diện khác nhau nên phải thử cả hai.
 3. Giờ giấc: chốt đơn trưa, chốt đơn tối, đổi qua lại hai buổi, Chủ nhật, ngày lễ, nghỉ hôm nay, tắt một buổi (dùng `GIO_GIA`).
 4. Đơn hàng: sửa nơi nhận, huỷ, đặt lại, đánh giá, giới hạn số đơn và số suất.
-5. Trang nhân viên: lên món, bật tắt nước, chép món buổi trước, chụp ảnh món, bếp, giao cơm, khách ra quầy lấy, gỡ bấm nhầm, tiền cuối ca, hai người cùng làm.
+5. Trang nhân viên: lên món, bật tắt nước, chép món buổi trước, chụp ảnh món, bếp, giao cơm, khách ra quầy lấy, gỡ bấm nhầm, hai người cùng làm.
 6. Trang quản trị: tìm kiếm, kho món, nước và món gọi thêm, nơi giao, tài khoản, cài đặt.
-7. Tiền: doanh thu trưa và tối, khoản chi, đối soát từng buổi, xuất tệp. Nên có một bạn cộng tay bằng bảng tính để so.
+7. Con số: tổng tiền từng đơn, tổng tiền khi lọc đơn, số đơn và số suất ở Hôm nay, tệp Excel. Nên có một bạn cộng tay bằng bảng tính để so.
 8. Quyền: thử vào những trang mình không được vào, sửa địa chỉ, gọi thẳng `/api`.
 9. Hiển thị: điện thoại nhỏ 360px, điện thoại xoay ngang, máy tính bảng, máy tính; bàn phím; chữ dài; chính tả.
 

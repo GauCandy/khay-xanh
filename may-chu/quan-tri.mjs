@@ -78,9 +78,9 @@ export function dsDon(tim) {
 /** Ô bắt đầu bằng = + - @ bị Excel hiểu là công thức, nên thêm dấu nháy đơn ở trước. */
 export const thanhCsv = (bang) => `\ufeff${bang.map((h) => h.map(oCsv).join(',')).join('\r\n')}\r\n`;
 const oCsv = (x) => { const s = String(x ?? ''); return `"${(typeof x === 'string' && /^[=+\-@\t\r]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`; };
-/** Đơn đã huỷ vẫn có tên trong tệp nhưng không vào dòng Cộng, để số cuối tệp bằng số trên màn. Cột Đã thu cộng ra đúng doanh thu. */
+/** Đơn đã huỷ vẫn có tên trong tệp nhưng không vào dòng Cộng, để số cuối tệp bằng số trên màn. Cột Đã thu chỉ có số ở đơn đã giao. */
 export async function xuatCsv(tim) {
-  const dau = ['Ngày giao', 'Buổi', 'Số phiếu', 'Đặt lúc', 'Trạng thái', 'Người nhận', 'Số điện thoại', 'Nơi nhận', 'Giờ giao', 'Món', 'Số suất', 'Tiền món', 'Tiền ship', 'Tổng', 'Đã thu', 'Thanh toán', 'Người giao', 'Lời nhắn', 'Lý do'];
+  const dau = ['Ngày giao', 'Buổi', 'Số phiếu', 'Đặt lúc', 'Trạng thái', 'Người nhận', 'Số điện thoại', 'Nơi nhận', 'Giờ giao', 'Món', 'Số suất', 'Tiền món', 'Tiền ship', 'Tổng', 'Đã thu', 'Người giao', 'Lời nhắn', 'Lý do'];
   const bang = [dau];
   const cong = [0, 0, 0, 0, 0];
   for await (const d of moiDon(docLoc(tim))) {
@@ -88,9 +88,9 @@ export async function xuatCsv(tim) {
     if (d.trangThai !== 'huy') so.forEach((n, i) => { cong[i] += Number(n); });
     bang.push([d.ngay, TEN_CA[d.ca], d.so, gioDoc(d.taoLuc - (loi('L07') ? 7 * 3600e3 : 0)), TEN_TRANG_THAI[d.trangThai], d.ten, d.sdt, d.noi, `${d.me.tu} - ${d.me.den}`,
       d.dong.map((g) => (g.loai === 'suat' ? `${g.ten}${g.cua ? ` của ${g.cua}` : ''} ${tien(g.gia)}: ${g.chiTiet}` : `${g.sl} ${g.ten}`)).join('; '), ...so,
-      { tien_mat: 'Tiền mặt', chuyen_khoan: 'Chuyển khoản' }[d.thanhToan] ?? '', d.nguoiGiao?.ten ?? '', d.ghiChu, d.lyDo]);
+      d.nguoiGiao?.ten ?? '', d.ghiChu, d.lyDo]);
   }
-  bang.push(['Cộng', '', '', '', 'Không tính đơn đã huỷ', '', '', '', '', '', ...cong, '', '', '', '']);
+  bang.push(['Cộng', '', '', '', 'Không tính đơn đã huỷ', '', '', '', '', '', ...cong, '', '', '']);
   return bang;
 }
 

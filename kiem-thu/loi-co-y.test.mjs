@@ -29,15 +29,13 @@ for (const bat of [true, false]) {
     test('trang khách biết đang ở chế độ nào', async () => muon((await xem(q.bep, '/api/khoi-dau')).thu, 1, 0));
     test('L01 nhận 11 cốc nước', async () => { const c = await khach(); muon((await c.dat({ nuoc: { 'tra-da': 11 } })).ma, 201, 400); assert.equal((await c.dat({ nuoc: { 'tra-da': 12 } })).ma, 400); });
     test('L02 nhận số điện thoại 11 chữ số', async () => { const c = await khach(); muon((await c.goi('PATCH', '/api/toi', { sdt: '09123456789' })).ma, 200, 400); });
-    test('L03 sửa đánh giá chỉ đổi sao, và L18 trung bình một đơn chia cả đơn không nhận', async () => {
+    test('L03 sửa đánh giá chỉ đổi sao', async () => {
       const c = await khach();
       const [a, b] = [(await c.dat()).than.don, (await c.dat()).than.don];
       await giaoXong(q.bep, q.ship, a.id);
       for (const [tu, den] of [['moi', 'dang_lam'], ['dang_lam', 'cho_giao'], ['cho_giao', 'dang_giao'], ['dang_giao', 'khong_nhan']]) await q.ship.chuyen(b.id, tu, den, { lyDo: 'không nghe máy' });
       for (const d of [{ sao: 3, loi: 'cũ' }, { sao: 5, loi: 'mới' }]) await c.goi('POST', `/api/don/${a.id}/danh-gia`, d);
       muon((await xem(c, `/api/don/${a.id}`)).don.danhGia, { sao: 5, loi: 'cũ' }, { sao: 5, loi: 'mới' });
-      const { tong } = await xem(q.quanTri, `/api/qt/doanh-thu?tu=${THU_HAI}&den=${THU_HAI}`);
-      muon(tong.tbDon, Math.round(tong.thu / (tong.don + tong.donMat)), Math.round(tong.thu / tong.don));
     });
     test('L06 tổng quan đếm đơn khách không nhận vào số đơn đã giao', async () => {
       const { don } = await xem(q.quanTri, `/api/qt/don?tu=${THU_HAI}&den=${THU_HAI}`);
@@ -77,11 +75,6 @@ for (const bat of [true, false]) {
       const { id } = (await (await khach()).dat()).than.don;
       for (const [tu, den] of [['moi', 'dang_lam'], ['dang_lam', 'cho_giao'], ['cho_giao', 'dang_giao'], ['dang_giao', 'cho_giao']]) await q.ship.chuyen(id, tu, den);
       muon((await q.bep.chuyen(id, 'cho_giao', 'dang_giao')).than.don.nguoiGiao.id, q.ship.id, q.bep.id);
-    });
-    test('L17 gộp theo tuần bắt đầu từ Chủ nhật, tổng vẫn khớp', async () => {
-      const r = await xem(q.quanTri, '/api/qt/doanh-thu?tu=2026-12-21&den=2026-12-31&nhom=tuan');
-      muon(r.ky.map((k) => k.tu), ['2026-12-21', '2026-12-27'], ['2026-12-21', '2026-12-28']);
-      assert.ok(r.doiChieu.khop);
     });
     test('L14 còn một suất mà vẫn nhận đơn hai khay', async () => {
       for (const [ca, khoa] of [['trua', 'suatToiDa'], ['toi', 'suatToiDaToi']]) {

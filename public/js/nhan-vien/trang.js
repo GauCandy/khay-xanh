@@ -85,9 +85,9 @@ function veDau() {
   if (tt.man === 'bep' && buoi.ma === buoi.buoiLam && !tt.mat && chuaChonTieng()) tren.push(['tieng', `<p class="dai dai-tieng"><span>Đang tắt tiếng báo phiếu mới</span><button type="button" class="nut" data-viec="bat-tieng">Bật</button><button type="button" class="dau-nut" data-viec="thoi-tieng" aria-label="Cứ để tắt, đừng nhắc nữa">${HINH.dong}</button></p>`]);
   const chua = buoi.cacBuoi.filter((b) => b.nhan && !b.daLen);
   if (chua.length && tt.man !== 'mon') tren.push(['len', `<p class="dai dai-len">Chưa lên món cho ${chua.map((b) => goiBuoi(b)).join(' và ')}, khách chưa đặt được. <a href="${toiBuoi(chua[0].ma, 'mon')}">Lên món</a></p>`]);
-  // Phiếu mình còn mang thì nhắc riêng, vì chưa bấm Đã giao là chưa nộp được tiền
+  // Phiếu mình còn mang thì nhắc riêng, vì chỉ mình bấm Đã giao được
   const sot = buoi.cacBuoi.filter((b) => b.conDo && truoc(b.ma, buoi.buoiLam) && b.ma !== buoi.ma);
-  const cuaMinh = (b) => tt.caCu.get(b.ma)?.dangGiao.don;
+  const cuaMinh = (b) => b.toiMang;
   for (const b of sot.filter(cuaMinh)) tren.push([`sot-${b.ma}`, `<p class="dai">Bạn còn ${cuaMinh(b)} phiếu ${goiBuoi(b)} chưa bấm Đã giao. <a href="${diaChi('giao', b.ma)}">Mở ${goiBuoi(b)}</a></p>`]);
   const khac = sot.filter((b) => !cuaMinh(b));
   if (khac.length) tren.push(['do', `<p class="dai">Chưa giao xong: ${khac.map((b) => `<a href="${diaChi(tt.man === 'giao' ? 'giao' : 'bep', b.ma)}">${b.conDo} phiếu ${goiBuoi(b)}</a>`).join(', ')}</p>`]);
@@ -301,7 +301,7 @@ const VIEC = {
   ...mon.VIEC,
 };
 async function inVaNho(ds) { inTem(ds); await ghiTem(ds.map((d) => ({ id: d.id, dau: dauTem(d) }))); }
-const DOI_CHO = new Set(['buoc', 'nhieu', 'nhan', 'de-lai']); // bấm xong phiếu dồn chỗ, chạm liền hai cái dễ trúng nhầm phiếu kế bên
+const DOI_CHO = new Set(['buoc', 'nhieu', 'nhan', 'da-giao', 'de-lai']); // bấm xong phiếu dồn chỗ, chạm liền hai cái dễ trúng nhầm phiếu kế bên
 let khoaToi = 0;
 
 async function bam(e) {

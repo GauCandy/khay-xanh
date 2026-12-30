@@ -42,4 +42,3 @@ export const TRANG_THAI = {
 };
 export const VAI_TRO = { quan_tri: 'Quản trị', nhan_vien: 'Nhân viên', nguoi_dung: 'Người dùng' };
 export const LOAI = { sinh_vien: 'Sinh viên', giao_vien: 'Giáo viên' };
-export const THANH_TOAN = { tien_mat: 'Tiền mặt', chuyen_khoan: 'Chuyển khoản' };
