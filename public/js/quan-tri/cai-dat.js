@@ -154,7 +154,7 @@ const ngayNghi = {
   },
 };
 
-const CAC_GIOI_HAN = [['Căng tin nhận tối đa', [['suatToiDa', 'Suất buổi trưa'], ['suatToiDaToi', 'Suất buổi tối']], 'Ghi 0 là không giới hạn.'], ['Mỗi người đặt tối đa', [['donToiDa', 'Đơn trong một buổi'], ['toiDaKhay', 'Khay trong một đơn'], ['toiDaNuoc', 'Cốc nước trong một đơn']], '']];
+const CAC_GIOI_HAN = [['Căng tin nhận tối đa', [['suatToiDa', 'Suất buổi trưa'], ['suatToiDaToi', 'Suất buổi tối']], 'Ghi 0 là không giới hạn.'], ['Mỗi người đặt tối đa', [['donToiDa', 'Đơn trong một buổi'], ['toiDaKhay', 'Khay trong một đơn'], ['toiDaCom', 'Phần cơm trong một khay'], ['toiDaNuoc', 'Cốc nước trong một đơn']], '']];
 const gioiHan = {
   id: 'gioi-han', ten: 'Giới hạn',
   ve: (cd) => `<div class="cd-hai">${CAC_GIOI_HAN.map(([ten, cac, nhac]) => tam(ten, cac.map(([k, nhan]) => oSo(k, nhan, cd[k])).join('') + (nhac && `<p class="nhac">${nhac}</p>`), '', 'cd-hang')).join('')}</div>`,

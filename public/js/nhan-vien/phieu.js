@@ -59,12 +59,12 @@ export const dauGio = (g, phai) => {
   return `<div class="gio" data-moc><h2>${g.tu} đến ${g.den}</h2>${chu ? `<p class="${gap ? 'gap' : ''}">${chu}</p>` : ''}<p class="gio-phai">${phai}</p></div>`;
 };
 
-/** Món của một khay, món mặn trước vì đó là thứ người đứng bếp tìm. Cơm trắng khay nào cũng có nên không ghi. */
+/** Món của một khay, món mặn trước vì đó là thứ người đứng bếp tìm. Một phần cơm là như thường nên không ghi, chỉ ghi khi khách lấy nhiều hơn. */
 export function monKhay(g) {
   const lay = (loai) => g.mon.filter((m) => m.loai === loai);
-  return [...lay('man'), ...lay('rau'), ...lay('canh')];
+  return [...lay('man'), ...lay('com').filter((m) => m.sl > 1), ...lay('rau'), ...lay('canh')];
 }
-/** Tên những thứ khay này không có: khách không chọn canh, hoặc món vừa hết mà khách thôi lấy. */
+/** Tên những thứ khay này không có: khách không chọn canh, không lấy cơm, hoặc món vừa hết mà khách thôi lấy. */
 export const khongLay = (g) => { const bo = g.bo ?? []; return [...([...g.mon, ...bo].some((m) => m.loai === 'canh') ? [] : ['canh']), ...bo.map((m) => thuong(m.ten))]; };
 
 /** Trên máy bàn không gọi được từ trình duyệt nên nút ghi luôn số để bấm điện thoại. */

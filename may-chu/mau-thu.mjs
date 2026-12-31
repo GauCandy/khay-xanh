@@ -108,7 +108,7 @@ function themDon(ca, ngay = '', kieu = '') {
   const nhieu = ngauNhien(5) === 0 || kieu === 'phong';
   const khay = Array.from({ length: nhieu ? 2 : 1 }, (_, i) => {
     const muc = boc(kd.mucSuat);
-    return { muc: muc.id, cua: nhieu ? [toi.ten.split(' ').at(-1), boc(['Minh', 'Nga', 'Tú', 'Phúc'])][i] : '', mon: [...Array.from({ length: muc.man }, () => boc(theo('man')).id), ...Array.from({ length: muc.rau }, () => boc(theo('rau')).id)], canh: boc(theo('canh')).id };
+    return { muc: muc.id, cua: nhieu ? [toi.ten.split(' ').at(-1), boc(['Minh', 'Nga', 'Tú', 'Phúc'])][i] : '', mon: [...Array.from({ length: muc.man }, () => boc(theo('man')).id), ...Array.from({ length: muc.rau }, () => boc(theo('rau')).id)], canh: boc(theo('canh')).id, com: (soDon + i) % 4 === 0 ? 2 : 1 };
   });
   const nuoc = {};
   let tienNuoc = 0;

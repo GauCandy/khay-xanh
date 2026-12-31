@@ -39,8 +39,10 @@ Bản này ghép Khay Xanh với web CTECH Canteen của bạn cùng nhóm. Khun
 
 | | |
 |---|---|
-| Suất 30.000đ | 3 món mặn, 1 rau, kèm cơm trắng và canh |
-| Suất 35.000đ | 4 món mặn, 1 rau, kèm cơm trắng và canh |
+| Suất 30.000đ | 3 món mặn, 1 rau, kèm cơm và canh |
+| Suất 35.000đ | 4 món mặn, 1 rau, kèm cơm và canh |
+| Cơm trắng | Khách chọn 1 hay 2 phần, hoặc không lấy, không tính thêm tiền |
+| Canh | Khách tự chọn một loại, để trống là không lấy |
 | Tự ra quầy lấy | Không mất tiền ship. Quầy ở tầng 1 nhà N05 |
 | Nhận ở sảnh | 3.000đ một suất. Sảnh nhà N01 tới N05, quảng trường Hoa Sen, sân bóng đá |
 | Giao tận phòng | 8.000đ một suất. Nhà N01 tới N04, ký túc xá ở tầng 3 nhà N02, thư viện và văn phòng khoa ở nhà N05 |
@@ -200,8 +202,8 @@ $env:PORT = "3100"
 
 | | Khách | Sinh viên, giáo viên | Nhân viên | Quản trị |
 |---|---|---|---|---|
-| Xem thực đơn, chọn món | Có | Có | Có | Có |
-| Đặt, xem, sửa nơi nhận, huỷ đơn của mình | | Có | Có | Có |
+| Xem thực đơn | Có | Có | Có | Có |
+| Chọn món, đặt, xem, sửa nơi nhận, huỷ đơn của mình | | Có | Có | Có |
 | Lên món, chụp ảnh món, bật tắt nước, báo hết, nghỉ nhận đơn hôm nay, đóng hộp, giao cơm | | | Có | Có |
 | Xem và lọc mọi đơn, thực đơn, tài khoản, cài đặt | | | | Có |
 

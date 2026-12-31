@@ -50,13 +50,13 @@ function taCacDon(ds, noiBo) {
 }
 function taDon(d, noiBo, kem) {
   const dong = (kem.dong.get(d.id) ?? []).filter((g) => g.sl).map((g) => { // 0 ly là nước đã hết mà khách thôi lấy
-    // Món hết sau lúc đặt: goc là món khách đặt lúc đầu, bo là những món khách thôi lấy
+    // Món hết sau lúc đặt: goc là món khách đặt lúc đầu, bo là những món khách thôi lấy, kể cả cơm khi khách chọn không lấy cơm
     const tat = (kem.mon.get(g.id) ?? []).map(({ truoc, vt, du, ...m }) => { const cu = truoc ? JSON.parse(truoc)[0].ten : m.ten; return { ...m, ...(cu !== m.ten && { goc: cu }), ...(noiBo && { vt, du: Boolean(du) }) }; });
     const mon = tat.filter((m) => m.sl);
     const bo = tat.filter((m) => !m.sl).map((m) => ({ ten: m.goc ?? m.ten, loai: m.loai }));
     return {
       ...(noiBo && { id: g.id }), ...(bo.length && { bo }), loai: g.loai, mucId: g.muc_id, ten: g.tuy_chu ? `${g.ten} (${thuongDau(g.tuy_chu)})` : g.ten, tenGon: g.ten, gia: g.gia, sl: g.sl, tuy: g.tuy, tuyChu: g.tuy_chu, cua: g.cua_ai, mon,
-      chiTiet: g.loai === 'suat' ? [...mon.map((m, i) => `${m.sl > 1 ? `${m.sl} phần ` : ''}${i ? thuongDau(m.ten) : m.ten}${m.goc ? ` (thay ${thuongDau(m.goc)})` : ''}`), ...bo.map((m) => `không lấy ${thuongDau(m.ten)}`)].join(', ') : '',
+      chiTiet: g.loai === 'suat' ? [...mon.map((m, i) => `${m.sl > 1 ? `${m.sl} phần ` : ''}${i || m.sl > 1 ? thuongDau(m.ten) : m.ten}${m.goc ? ` (thay ${thuongDau(m.goc)})` : ''}`), ...bo.map((m) => `không lấy ${thuongDau(m.ten)}`)].join(', ') : '',
     };
   });
   return {
@@ -134,12 +134,14 @@ function dungDong(yc, cd, buoi) {
     if (!mon.length) throw new Loi(400, `Khay ${i + 1} chưa có món nào.`);
     for (const [loai, ten] of [['man', 'món mặn'], ['rau', 'rau']]) if (mon.filter((m) => m.loai === loai).length > muc[loai]) throw new Loi(400, `Khay ${i + 1} nhiều ${ten} hơn mức suất đã chọn.`);
     const canh = k.canh ? lay(k.canh, ['canh']) : null;
+    const com = k.com ?? 1; // trang mở từ trước khi có chỗ chọn cơm thì không gửi ô này
+    if (!soNguyen(com, 0, cd.toiDaCom)) throw new Loi(400, `Mỗi khay lấy nhiều nhất ${cd.toiDaCom} phần cơm.`);
     dung.push(...mon, ...(canh ? [canh] : []));
     const gom = new Map();
     for (const m of mon) gom.set(m.id, { id: m.id, ten: m.ten, loai: m.loai, sl: (gom.get(m.id)?.sl ?? 0) + 1 });
     return {
       loai: 'suat', mucId: muc.id, ten: yc.khay.length > 1 ? `Khay ${i + 1}` : 'Khay cơm', gia: muc.gia, sl: 1, cua: chuoi(k.cua, 30),
-      mon: [{ id: 'com-trang', ten: 'Cơm trắng', loai: 'com', sl: 1 }, ...(canh ? [{ id: canh.id, ten: canh.ten, loai: 'canh', sl: 1 }] : []), ...gom.values()],
+      mon: [{ id: 'com-trang', ten: 'Cơm trắng', loai: 'com', sl: com }, ...(canh ? [{ id: canh.id, ten: canh.ten, loai: 'canh', sl: 1 }] : []), ...gom.values()],
     };
   });
   let coc = 0;

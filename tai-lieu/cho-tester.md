@@ -6,7 +6,7 @@ Tài liệu này ghi web **phải** chạy thế nào. Thấy web làm khác đi
 
 | Trang | Địa chỉ | Ai vào được |
 |---|---|---|
-| Đặt cơm | `/` | Mọi người. Bấm đặt mới cần đăng nhập |
+| Đặt cơm | `/` | Mọi người xem được. Chọn món, đặt cơm thì phải đăng nhập |
 | Nhân viên | `/nhan-vien/` | Nhân viên, Quản trị |
 | Quản trị | `/quan-tri/` | Quản trị |
 
@@ -33,8 +33,8 @@ Mở `http://localhost:3100`. Với giờ giả như trên thì hai phút sau l�
 
 | Việc | Khách chưa đăng nhập | Sinh viên | Giáo viên | Nhân viên | Quản trị |
 |---|---|---|---|---|---|
-| Xem thực đơn, chọn món | Có | Có | Có | Có | Có |
-| Đặt cơm, xem, sửa nơi nhận, huỷ đơn của mình | Không | Có | Có | Có | Có |
+| Xem thực đơn | Có | Có | Có | Có | Có |
+| Chọn món, đặt cơm, xem, sửa nơi nhận, huỷ đơn của mình | Không | Có | Có | Có | Có |
 | Nhận cơm ở Văn phòng khoa | Không | Không | Khi đã được xác nhận | Có | Có |
 | Xem mọi đơn của một buổi, đóng hộp, giao cơm | Không | Không | Không | Có | Có |
 | Lên món cho từng buổi, chụp ảnh món, bật tắt nước, báo hết món | Không | Không | Không | Có | Có |
@@ -61,7 +61,7 @@ Ghi mã luật vào báo cáo lỗi, ví dụ "sai luật D4".
 
 ### Khay cơm và tiền
 
-- **K1.** Mỗi khay là một suất. Suất 30.000đ có 3 món mặn và 1 rau, suất 35.000đ có 4 món mặn và 1 rau. Cơm trắng và một loại canh có sẵn, không lấy canh cũng được. Quản trị thêm bớt suất thì trang đặt cơm đổi theo. Web không ghi mỗi món mấy quả, mấy miếng, vì người ở quầy tự múc theo suất; thấy chỗ nào còn ghi là lỗi.
+- **K1.** Mỗi khay là một suất. Suất 30.000đ có 3 món mặn và 1 rau, suất 35.000đ có 4 món mặn và 1 rau. Cơm và canh theo luật K16. Quản trị thêm bớt suất thì trang đặt cơm đổi theo. Web không ghi mỗi món mấy quả, mấy miếng, vì người ở quầy tự múc theo suất; thấy chỗ nào còn ghi là lỗi.
 - **K2.** Chọn quá số món của suất thì web không thêm, mà gợi ý lên suất cao hơn hoặc thêm khay. Hạ suất thì bỏ các món chọn sau cùng và nói rõ đã bỏ món nào.
 - **K3.** Khay chưa chọn đủ món thì lúc bấm đặt web hỏi một câu. Chọn nốt thì được đưa tới chỗ món còn thiếu, Đặt vậy luôn thì đặt được, giá vẫn là giá suất. Số món đang có vừa một suất rẻ hơn thì web mời đổi xuống suất đó. Khay trống trơn không tính vào đơn.
 - **K4.** Một đơn có nhiều nhất 5 khay và nhiều nhất 10 ly nước, cộng mọi loại nước.
@@ -76,6 +76,8 @@ Ghi mã luật vào báo cáo lỗi, ví dụ "sai luật D4".
 - **K13.** Hai ly cùng loại mà pha khác nhau thì nằm hai dòng, pha giống nhau thì gộp một dòng. Cách pha phải hiện giống nhau ở phiếu, trang đơn, phiếu bếp, tem và trang quản trị. Nước pha như thường thì không ghi gì thêm.
 - **K14.** Đơn từ 2 khay thì ghi được tên người ăn từng khay, dài nhất 30 ký tự, không bắt buộc. Tên phải theo khay sang trang đơn, phiếu bếp và tệp xuất ra. Đơn 1 khay thì không hỏi.
 - **K15.** Bỏ món, bỏ ly nước hay bỏ khay thì web báo kèm nút Hoàn tác, bấm vào là phiếu về đúng như trước.
+- **K16.** Mỗi khay chọn sẵn 1 phần cơm, lấy được tới 2 phần hoặc bỏ hẳn, giá suất không đổi. Quản trị sửa mức nhiều nhất trong Cài đặt, mục Giới hạn. Canh mặc định chưa chọn, chọn được một loại, bấm lại là thôi. Khách lấy 2 phần cơm hay không lấy cơm, không lấy canh thì phiếu bếp và tem đều phải ghi.
+- **K17.** Chưa đăng nhập thì chỉ xem thực đơn. Bấm lấy món thì sang trang đăng nhập, đăng nhập xong về lại đúng chỗ đang xem.
 
 ### Giờ nhận đơn
 

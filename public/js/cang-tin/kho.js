@@ -1,7 +1,7 @@
 // Các khay cơm đang chọn, nơi nhận đang điền, cách tính tiền và giờ của buổi đang chọn món.
 // Phần đang chọn lưu trong localStorage của máy đang dùng. Đơn đã đặt và tài khoản nằm ở máy chủ (don.js, tai-khoan.js).
 import {
-  NHOM, MUC_SUAT, COM, KHAY_GOI_Y, KIEU_GIAO, ME_GIAO, TOI_DA_KHAY, TOI_DA_NUOC, BUOI, CAC_BUOI, DON_TOI_DA, NOI_GAN_DAY, THEM_NUOC, TOI, TAM_NGUNG, DONG_NGAY, THU, bayGio, khiTai,
+  NHOM, MUC_SUAT, COM, KHAY_GOI_Y, KIEU_GIAO, ME_GIAO, TOI_DA_KHAY, TOI_DA_COM, TOI_DA_NUOC, BUOI, CAC_BUOI, DON_TOI_DA, NOI_GAN_DAY, THEM_NUOC, TOI, TAM_NGUNG, DONG_NGAY, THU, bayGio, khiTai,
 } from './du-lieu.js';
 import { docMa, ghepMa, idCuaMa } from '../chung/do-uong.js';
 import { hoaDau, maBuoi, maNgay as ngayCua, ngayNgan, sach, tenBuoi as tenTheoNgay, tien } from '../chung/chu.js';
@@ -21,9 +21,9 @@ export const vuongMon = (m) => (m.nghi ? 'Buổi này không bán' : m.het ? 'H�
 const KHONG_MUC = { id: '', gia: 0, man: 0, rau: 0 };
 export function layMuc(id) { return MUC_SUAT.find((m) => m.id === id) ?? MUC_SUAT[0] ?? KHONG_MUC; }
 
-// Một khay là một suất: muc là mức giá, mon là các phần theo thứ tự chọn (lấy hai phần thì có mặt hai lần), canh trống là không lấy canh.
-const canhSan = () => NHOM.find((n) => n.id === 'canh')?.mon.find((m) => !m.het)?.id ?? '';
-const khayMoi = (muc = layMuc().id) => ({ muc, mon: [], canh: canhSan(), cua: '' });
+// Một khay là một suất: muc là mức giá, mon là các phần theo thứ tự chọn (lấy hai phần thì có mặt hai lần), com là số phần cơm, canh trống là không lấy canh.
+const khayMoi = (muc = layMuc().id) => ({ muc, mon: [], com: 1, canh: '', cua: '' });
+const vuaCom = (n) => Math.min(Math.max(Number.isInteger(n) ? n : 1, 0), TOI_DA_COM);
 /** Mã gửi đơn mới. daGui: đơn mang mã này đã gửi đi mà chưa rõ máy chủ nhận chưa. */
 const maMoi = () => ({ khoa: Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join(''), daGui: false });
 
@@ -35,7 +35,7 @@ function vuaSuat(mon, muc) {
   return mon.filter((id) => con[MON.get(id).loai]-- > 0);
 }
 
-/** Đọc bản lưu trong máy. Máy khác hay người dùng có thể đã sửa nên ô nào sai kiểu thì bỏ. */
+/** Đọc bản lưu trong máy. Máy khác hay người dùng có thể đã sửa nên ô nào sai kiểu thì bỏ. Khay trống lưu từ hồi web chọn hộ canh thì bỏ canh đó. */
 function doc() {
   const moi = { khay: [], dang: 0, nuoc: {}, buoi: '', kieuId: '', diemId: '', phong: '', meId: '', ten: '', sdt: '', ghiChu: '', cua: 0, ...maMoi(), nho: {} };
   let cu;
@@ -44,7 +44,7 @@ function doc() {
   for (const k of ['buoi', 'kieuId', 'diemId', 'phong', 'meId', 'ten', 'sdt', 'ghiChu']) if (typeof cu[k] === 'string') moi[k] = cu[k];
   if (/^[0-9a-f]{32}$/.test(cu.khoa)) { moi.khoa = cu.khoa; moi.daGui = cu.daGui === true; }
   for (const m of Object.values(cu.nho ?? {})) if (m && ['id', 'ten', 'loai', 'anh'].every((k) => typeof m[k] === 'string') && /^[\w.-]{1,80}$/.test(m.id)) moi.nho[m.id] = { id: m.id, ten: m.ten, loai: m.loai, anh: m.anh, gia: Number(m.gia) || 0 };
-  if (Array.isArray(cu.khay)) moi.khay = cu.khay.filter((k) => Array.isArray(k?.mon)).map((k) => ({ muc: String(k.muc), mon: k.mon.map(String), canh: String(k.canh ?? ''), cua: typeof k.cua === 'string' ? k.cua.slice(0, 30) : '' }));
+  if (Array.isArray(cu.khay)) moi.khay = cu.khay.filter((k) => Array.isArray(k?.mon)).map((k) => ({ muc: String(k.muc), mon: k.mon.map(String), com: vuaCom(k.com), canh: 'com' in k || k.mon.length ? String(k.canh ?? '') : '', cua: typeof k.cua === 'string' ? k.cua.slice(0, 30) : '' }));
   for (const k of ['dang', 'cua']) if (Number.isInteger(cu[k])) moi[k] = cu[k];
   for (const [id, sl] of Object.entries(cu.nuoc ?? {})) if (Number.isInteger(sl) && sl > 0) moi.nuoc[id] = sl;
   return moi;
@@ -66,6 +66,7 @@ const cacCach = () => KIEU_GIAO.filter((k) => k.diem.length);
 /** Khớp khay đang chọn với thực đơn hiện có. Món vừa nghỉ bán vẫn nằm lại trong khay để người đặt tự đổi. */
 function khop(cu) {
   MON.clear();
+  MON.set(COM.id, COM);
   for (const n of NHOM) for (const m of n.mon) MON.set(m.id, m);
   for (const m of Object.values(cu.nho)) if (!MON.has(m.id)) MON.set(m.id, { ...m, nghi: true });
   const la = (id, ...loai) => loai.includes(MON.get(id)?.loai);
@@ -74,7 +75,7 @@ function khop(cu) {
     const mon = k.mon.filter((id) => la(id, 'man', 'rau'));
     const muc = MUC_SUAT.find((m) => m.id === k.muc) ?? hopSuat(mon);
     const canh = la(k.canh, 'canh') ? k.canh : '';
-    return { cua: k.cua ?? '', muc: muc.id, mon: vuaSuat(mon, muc), canh: k.canh && (!canh || (!mon.length && vuongMon(MON.get(canh)))) ? canhSan() : canh };
+    return { cua: k.cua ?? '', muc: muc.id, mon: vuaSuat(mon, muc), com: vuaCom(k.com), canh: canh && !mon.length && vuongMon(MON.get(canh)) ? '' : canh };
   });
   khay = khay.slice(0, TOI_DA_KHAY);
   if (!khay.length) khay = [khayMoi()];
@@ -166,6 +167,7 @@ export function conChon(khay = layKhay()) {
 export function soLuong(id) {
   const loai = monCua(id)?.loai;
   if (loai === 'nuoc') return id.includes('~') ? kho.nuoc[id] ?? 0 : Object.entries(kho.nuoc).reduce((t, [ma, sl]) => t + (idCuaMa(ma) === id ? sl : 0), 0);
+  if (loai === 'com') return layKhay().com;
   if (loai === 'canh') return Number(layKhay().canh === id);
   return layKhay().mon.filter((x) => x === id).length;
 }
@@ -190,8 +192,9 @@ export function themMon(id) {
     lyVua[m.id] = id;
     return null;
   }
-  const { mon } = layKhay();
-  if (loai === 'canh') suaKhay({ canh: id });
+  const { mon, com } = layKhay();
+  if (loai === 'com') { if (com >= TOI_DA_COM) return { du: loai }; suaKhay({ com: com + 1 }); }
+  else if (loai === 'canh') suaKhay({ canh: id });
   else if (conChon()[loai] > 0) suaKhay({ mon: [...mon, id] });
   else {
     const can = [...mon, id];
@@ -218,7 +221,8 @@ export function botMon(id) {
   if (loai === 'nuoc') {
     const { [id]: sl = 0, ...nuoc } = kho.nuoc;
     ghi({ nuoc: sl > 1 ? { ...kho.nuoc, [id]: sl - 1 } : nuoc });
-  } else if (loai === 'canh') suaKhay({ canh: '' });
+  } else if (loai === 'com') suaKhay({ com: Math.max(0, layKhay().com - 1) });
+  else if (loai === 'canh') suaKhay({ canh: '' });
   else {
     const { mon } = layKhay();
     const cuoi = mon.lastIndexOf(id);
@@ -264,7 +268,7 @@ export function vuongGoiY() {
   if (!BUOI?.daLen || !ds.length || ds.some((m) => !m || m.nghi) || !MUC_SUAT.some((m) => m.id === g.muc)) return 'thieu';
   return ds.some((m) => m.het) ? 'het' : '';
 }
-export const layGoiY = () => chuyenKhay(-1, { muc: KHAY_GOI_Y.muc, mon: [...KHAY_GOI_Y.mon], canh: KHAY_GOI_Y.canh, cua: '' });
+export const layGoiY = () => chuyenKhay(-1, { muc: KHAY_GOI_Y.muc, mon: [...KHAY_GOI_Y.mon], com: 1, canh: KHAY_GOI_Y.canh, cua: '' });
 export function boKhay() {
   const khay = kho.khay.filter((_, i) => i !== kho.dang);
   ghi({ khay: khay.length ? khay : [khayMoi()], dang: Math.max(0, kho.dang - 1) });
@@ -307,7 +311,7 @@ export function layLaiDon(don, thay = false) {
     if (muc.id !== d.mucId) doi.add(muc.gia);
     const vua = vuaSuat(mon, muc);
     for (const id of mon) if (mon.filter((x) => x === id).length > vua.filter((x) => x === id).length) bo.add(MON.get(id).ten);
-    khay.push({ cua: d.cua ?? '', muc: muc.id, mon: vua, canh: canh ? (con(canh.id, canh.ten) ? canh.id : canhSan()) : '' });
+    khay.push({ cua: d.cua ?? '', muc: muc.id, mon: vua, com: vuaCom(d.mon.find((m) => m.loai === 'com')?.sl ?? 0), canh: canh && con(canh.id, canh.ten) ? canh.id : '' });
   }
   const cu = thay ? [] : kho.khay.filter((k) => k.mon.length);
   if (cu.length + khay.length > TOI_DA_KHAY) return null;
@@ -334,20 +338,21 @@ export function boMonVuong() {
   const ds = vuongPhieu();
   const bo = new Set(ds.map((v) => v.mon.id));
   ghi({
-    khay: kho.khay.map((k) => ({ ...k, mon: k.mon.filter((id) => !bo.has(id)), canh: bo.has(k.canh) ? canhSan() : k.canh })),
+    khay: kho.khay.map((k) => ({ ...k, mon: k.mon.filter((id) => !bo.has(id)), canh: bo.has(k.canh) ? '' : k.canh })),
     nuoc: Object.fromEntries(Object.entries(kho.nuoc).filter(([ma]) => !bo.has(idCuaMa(ma)))),
   });
   return { ten: [...new Set(ds.map((v) => v.mon.ten))], khay: ds.find((v) => v.khay >= 0 && v.mon.loai !== 'canh')?.khay ?? -1 };
 }
 
 const thuongDau = (s) => s.charAt(0).toLowerCase() + s.slice(1);
-/** "Cơm trắng, canh trứng cà chua, trứng cút kho, 2 phần chả cá rán" */
-function taKhay({ mon, canh }) {
+/** "2 phần cơm trắng, canh trứng cà chua, trứng cút kho, 2 phần chả cá rán, không lấy canh": ghi như máy chủ, thêm canh nếu khách không lấy. */
+function taKhay({ mon, com, canh }) {
   const phan = [...new Set(mon)].map((id) => {
     const sl = mon.filter((x) => x === id).length;
     return `${sl > 1 ? `${sl} phần ` : ''}${thuongDau(MON.get(id).ten)}`;
   });
-  return [COM.ten, ...(canh ? [thuongDau(MON.get(canh).ten)] : []), ...phan].join(', ');
+  const thoi = [!com && `không lấy ${thuongDau(COM.ten)}`, !canh && NHOM.some((n) => n.id === 'canh' && n.mon.length) && 'không lấy canh'].filter(Boolean);
+  return hoaDau([...(com ? [com > 1 ? `${com} phần ${thuongDau(COM.ten)}` : COM.ten] : []), ...(canh ? [thuongDau(MON.get(canh).ten)] : []), ...phan, ...thoi].join(', '));
 }
 
 /** Giá một ly, tính cả món gọi thêm. */
@@ -458,11 +463,11 @@ export function donGui(buoi) {
     diemId: diem.id, phong: diem.hoi ? gon(kho.phong) : '', meId: kho.meId, ten: gon(kho.ten), sdt: chuanSdt(kho.sdt), ghiChu: gon(kho.ghiChu), tong: tinhTien().tong,
   };
 }
-const tomTat = (khay, nuoc) => JSON.stringify([khay.map((k) => [k.muc, k.canh, ...[...k.mon].sort()]), Object.entries(nuoc).sort(([a], [b]) => (a < b ? -1 : 1))]);
+const tomTat = (khay, nuoc) => JSON.stringify([khay.map((k) => [k.muc, k.com, k.canh, ...[...k.mon].sort()]), Object.entries(nuoc).sort(([a], [b]) => (a < b ? -1 : 1))]);
 /** Đơn máy chủ trả về có đúng là đơn vừa gửi không. Không đúng nghĩa là lần gửi trước, tưởng mất mạng, thật ra đã tới nơi. */
 export function khopDon(don, gui) {
   const suat = don.dong.filter((d) => d.loai === 'suat').map((d) => ({
-    muc: d.mucId, canh: d.mon.find((m) => m.loai === 'canh')?.id ?? '', mon: d.mon.filter((m) => ['man', 'rau'].includes(m.loai)).flatMap((m) => Array(m.sl).fill(m.id)),
+    muc: d.mucId, com: d.mon.find((m) => m.loai === 'com')?.sl ?? 0, canh: d.mon.find((m) => m.loai === 'canh')?.id ?? '', mon: d.mon.filter((m) => ['man', 'rau'].includes(m.loai)).flatMap((m) => Array(m.sl).fill(m.id)),
   }));
   const nuoc = Object.fromEntries(don.dong.filter((d) => d.loai === 'nuoc').map((d) => [d.tuy ? `${d.mon[0].id}~${d.tuy}` : d.mon[0].id, d.sl]));
   const ghiChu = THU ? gui.ghiChu.slice(0, don.ghiChu.length) : gui.ghiChu;

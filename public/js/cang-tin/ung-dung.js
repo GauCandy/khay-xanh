@@ -3,7 +3,7 @@
 import { coChauDay } from '../chung/chau-day.js';
 import { TEN_CA, chuAnhChup, maNgay } from '../chung/chu.js';
 import { coTuy } from '../chung/do-uong.js';
-import { NHOM, MUC_SUAT, COM, KHAY_GOI_Y, THEM_NUOC, TOI_DA_KHAY, SDT_CANG_TIN, LOI_NHAN, TOI, CAC_BUOI, DIA_CHI, KHEN_CHE, KIEU_GIAO, bayGio } from './du-lieu.js';
+import { NHOM, MUC_SUAT, COM, KHAY_GOI_Y, THEM_NUOC, TOI_DA_COM, TOI_DA_KHAY, SDT_CANG_TIN, LOI_NHAN, TOI, CAC_BUOI, DIA_CHI, KHEN_CHE, KIEU_GIAO, bayGio } from './du-lieu.js';
 import { MON, layKho, tien, sach, hoaDau, tinhTien, vuongMon, vuongKhay, vuongPhieu, layMuc, layKhay, conChon, soLuong, vuongGoiY, dongPhieu, cacBuoiLuc, tenBuoi, ngayDu, vuongDat, chanGon, chuPhi, datTenKhay } from './kho.js';
 import { anh, hinhChau, mieng, nhanGiay, veKhay } from './khay-mon.js';
 import { O_ANH, veDaiNuoc, veKhaySan, batDen } from './quang-cao.js';
@@ -84,9 +84,8 @@ function veChau(m, nut, phu = '', kieu = '') {
 }
 /** Món nào nhân viên đã chụp ở quầy thì cho xem ảnh thật. */
 const nutXemAnh = (m) => `<button type="button" class="xem-anh" data-viec="xem-anh ${m.id}" title="Xem ảnh chụp" aria-label="Xem ảnh chụp ${sach(m.ten)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7H8l1.5-2.5h5L16 7h2.5A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.8" r="3.4"/></svg></button>`;
-/** Canh chỉ lấy một loại nên là nút chọn. Bấm lại canh đang chọn thì không mất canh, muốn bỏ thì chọn "Không lấy canh". */
+/** Canh chỉ lấy một loại nên là nút chọn. Bấm lại canh đang chọn là thôi lấy canh. */
 const tichCanh = (m) => `<button type="button" class="tich" data-chon-canh="${m.id}" data-canh="${m.id}" aria-pressed="false" aria-label="Lấy ${sach(m.ten)}">${DAU.cong}${DAU.tich}</button><span class="dem-het" hidden>Hết</span>`;
-const veKhongCanh = () => `<li class="chau khong-canh" id="khong-canh"><div class="chau-anh"><button type="button" class="tich" aria-pressed="false" aria-label="Không lấy canh">${DAU.cong}${DAU.tich}</button></div><h3>Không lấy canh</h3></li>`;
 /** Một loại nước: ảnh chụp ly thật, tên, giá. Bấm vào thẻ là mở hộp chọn đá, đường. */
 const veLy = (m) => `<li class="chau ly" data-chau="${m.id}">
   <div class="chau-anh"><img${anhNuoc(m) ? '' : ' class="ve"'} src="${anhNuoc(m, true) || anh(m.anh)}" width="360" height="360" alt="" loading="lazy" decoding="async">${dem(m)}</div>
@@ -94,12 +93,12 @@ const veLy = (m) => `<li class="chau ly" data-chau="${m.id}">
 
 function veNhom(n) {
   if (n.id === 'nuoc') return `<ul class="quay">${n.mon.map(veLy).join('')}</ul>`;
-  if (n.id === 'canh') return `<ul class="quay">${veChau(COM, '', 'Có sẵn', 'bat')}${n.mon.map((m) => veChau(m, tichCanh(m), '', 'bat')).join('')}${n.mon.length ? veKhongCanh() : ''}</ul>`;
+  if (n.id === 'canh') return `<ul class="quay">${veChau(COM, dem(COM), '', 'bat')}${n.mon.map((m) => veChau(m, tichCanh(m), '', 'bat')).join('')}</ul>`;
   return `<ul class="quay">${n.mon.map((m) => veChau(m, dem(m))).join('')}</ul>`;
 }
 const tenNhom = (n) => `<h2 id="nhom-${n.id}" tabindex="-1">${n.ten}</h2>`;
 /** Đầu mục của một nhóm. Nhóm đứng đầu nằm ngay dưới thanh nhóm món nên không viết tên thêm lần nữa, máy đọc màn hình vẫn đọc. */
-const dauNhom = (n, i) => (n.id === 'nuoc' ? veDaiNuoc(`${tenNhom(n)}<p><span>Đá, đường theo ý bạn.</span> <span>Tính tiền riêng.</span></p>`) : `<div class="nhom-dau${i ? '' : ' an-chu'}">${tenNhom(n)}<p data-con="${n.id}">${n.id === 'canh' && n.mon.length > 1 ? 'Chọn một loại canh' : ''}</p></div>`);
+const dauNhom = (n, i) => (n.id === 'nuoc' ? veDaiNuoc(`${tenNhom(n)}<p><span>Đá, đường theo ý bạn.</span> <span>Tính tiền riêng.</span></p>`) : `<div class="nhom-dau${i ? '' : ' an-chu'}">${tenNhom(n)}<p data-con="${n.id}">${n.id === 'canh' ? `Cơm tới ${TOI_DA_COM} phần, canh một loại, không tính thêm tiền` : ''}</p></div>`);
 /** Nhóm nào buổi này không có món thì không bày. Cơm luôn có nên nhóm cơm canh luôn còn. */
 const nhomBay = () => NHOM.filter((n) => n.mon.length || n.id === 'canh');
 
@@ -115,7 +114,7 @@ function sangNhom(id) {
 function dungThucDon() {
   const { buoi } = S;
   veODau();
-  const moi = JSON.stringify([MUC_SUAT, KHAY_GOI_Y, vuongGoiY() === 'thieu', buoi?.daLen, NHOM.map((n) => n.mon.map(({ het, ...m }) => m)), Boolean(buoi)]);
+  const moi = JSON.stringify([MUC_SUAT, KHAY_GOI_Y, vuongGoiY() === 'thieu', buoi?.daLen, Boolean(TOI), TOI_DA_COM, NHOM.map((n) => n.mon.map(({ het, ...m }) => m)), Boolean(buoi)]);
   if (moi === dauQuay) return;
   dauQuay = moi;
   document.body.classList.toggle('nghi', !buoi);
@@ -129,7 +128,7 @@ function dungThucDon() {
   }
 
   if (!buoi.daLen) veLai($('suat'), `<h2 id="suat-ten">Món căng tin hay có</h2><p>Hôm nào có món gì thì căng tin lên món đó. Có món cho ${tenBuoi(buoi)} là bạn đặt được ngay.</p>`);
-  else veLai($('suat'), `<div class="suat-dau"><h2 id="suat-ten"></h2><p>Suất nào cũng có sẵn cơm trắng và canh.</p></div>
+  else veLai($('suat'), `<div class="suat-dau"><h2 id="suat-ten"></h2><p>${TOI ? 'Cơm và canh chọn ở dưới, không tính thêm tiền.' : '<a class="lk" href="#/dang-nhap">Đăng nhập</a> để chọn món.'}</p></div>
     <div class="suat-ds" role="radiogroup" aria-labelledby="suat-ten">${MUC_SUAT.map((m) => `<label class="ve"><input type="radio" name="muc" value="${m.id}"><span><b>${tien(m.gia)}</b>${[m.man && `${m.man}\u00a0món\u00a0mặn`, m.rau && `${m.rau}\u00a0rau`].filter(Boolean).join(', ')}</span></label>`).join('')}</div>${vuongGoiY() === 'thieu' ? '' : veKhaySan()}`);
   const cac = nhomBay();
   $('nhom-lk').innerHTML = cac.map((n, i) => `<button type="button" data-toi="${n.id}"${i ? '' : ' aria-current="true"'}>${n.ten}<span class="nac" data-nac="${n.id}"></span></button>`).join('') + '<button type="button" class="toi-phieu" data-viec="toi-phieu">Tới phiếu cơm</button>';
@@ -179,16 +178,8 @@ function veQuay() {
     const het = Boolean(vuongMon(MON.get(id)));
     const lay = Boolean(soLuong(id));
     o.setAttribute('aria-pressed', lay);
-    if (lay) o.removeAttribute('data-canh'); else o.dataset.canh = id; // đang chọn rồi thì bấm nữa cũng không mất canh
     o.hidden = het;
     o.nextElementSibling.hidden = !het;
-  }
-  const { canh } = layKhay();
-  const khong = $('khong-canh');
-  if (khong) {
-    khong.querySelector('button').setAttribute('aria-pressed', !canh);
-    khong.classList.toggle('co', !canh);
-    if (canh) khong.dataset.viec = `bo-mon ${canh}`; else khong.removeAttribute('data-viec');
   }
   for (const o of $('cac-nhom').querySelectorAll('[data-chau]')) {
     o.classList.toggle('co', soLuong(o.dataset.chau) > 0);
@@ -230,13 +221,16 @@ function veQuay() {
 // ---------- Phiếu cơm và thanh dưới ----------
 const dauPhieu = (chiNuoc, nut) => `<div class="phieu-dau"><h2 tabindex="-1">${chiNuoc ? 'Phiếu nước' : 'Phiếu cơm'}</h2><p class="phieu-buoi">${S.buoi ? hoaDau(ngayDu(S.buoi)) : 'Căng tin đang nghỉ'}</p>${nut}</div>`;
 const chuVuong = (m) => `<span class="thieu">${vuongMon(m) === 'Hết' ? 'Vừa hết' : vuongMon(m)}</span>`;
+/** Cơm luôn có một dòng trên phiếu để thêm bớt ngay tại đó. */
+const dongCom = ({ com }) => `<li class="l-com"><p class="ten${com ? '' : ' khong'}">${com ? COM.ten : 'Không lấy cơm'}</p>${dem(COM)}</li>`;
 const dongMon = (m) => `<li class="l-${m.loai}${vuongMon(m) ? ' het' : ''}"><p class="ten">${sach(m.ten)}${vuongMon(m) ? chuVuong(m) : ''}</p>${dem(m)}</li>`;
-/** Canh đi kèm suất, nhưng phải thấy trên phiếu là có hay không. */
+/** Canh đi kèm suất nhưng khách tự chọn, nên phải thấy trên phiếu là đã chọn hay chưa. */
 function dongCanh({ canh }) {
   const m = MON.get(canh);
   if (m) return `<li class="${vuongMon(m) ? 'het' : ''}"><p class="ten">${sach(m.ten)}${vuongMon(m) ? chuVuong(m) : ''}</p><button type="button" class="bo-canh" data-viec="bo-mon ${canh}" aria-label="Bỏ ${sach(m.ten)}">${DAU.tru}</button></li>`;
-  const con = NHOM.find((n) => n.id === 'canh')?.mon.find((x) => !vuongMon(x));
-  return `<li><p class="ten khong">Không lấy canh</p>${con ? `<button type="button" class="lk" data-canh="${con.id}" aria-label="Lấy ${sach(con.ten)}">Lấy canh</button>` : ''}</li>`;
+  const con = (NHOM.find((n) => n.id === 'canh')?.mon ?? []).filter((x) => !vuongMon(x));
+  if (!con.length) return '';
+  return `<li><p class="ten khong">Chưa chọn canh</p><button type="button" class="lk" ${con.length > 1 ? 'data-viec="toi-canh"' : `data-canh="${con[0].id}" aria-label="Lấy ${sach(con[0].ten)}"`}>${con.length > 1 ? 'Chọn canh' : 'Lấy canh'}</button></li>`;
 }
 /** Một loại ly trên phiếu: bấm vào tên là mở lại hộp chọn. Nước không có gì để chọn thì không có chữ Sửa. */
 function dongLy(d) {
@@ -287,14 +281,15 @@ function phieuChon(nutDau = '') {
   const chan = vuongDat();
   const con = conChon(k);
   const mon = [...new Set(k.mon)];
+  const coKe = coMon || Boolean(k.canh) || k.com !== 1; // mới lấy canh hay đổi số phần cơm cũng phải thấy trên phiếu
   const them = !nhieu && !coMon || TOI_DA_KHAY < 2 ? '' : khay.length >= TOI_DA_KHAY ? `<p class="nhac-khay">Mỗi đơn tối đa ${TOI_DA_KHAY} khay.</p>` : coMon ? '<button type="button" class="lk them-khay" data-viec="them-khay">Thêm khay</button>' : '';
-  const chiNuoc = nuoc.length > 0 && !coMon && !nhieu;
+  const chiNuoc = nuoc.length > 0 && !coKe && !nhieu;
   return `${dauPhieu(chiNuoc, nutDau)}
     ${nhieu ? `<div class="khay-lk" role="group" aria-label="Chọn khay">${khay.map((x, i) => `<button type="button" data-khay="${i}"${i === dang ? ' aria-current="true"' : ''}>${khay.length > 3 ? '<span class="an-chu">Khay </span>' : ''}<span data-ten-khay="${i}"></span>${chamKhay(x)}</button>`).join('')}</div>
     <div class="ten-khay"><label><span class="an-chu">Khay này của ai?</span><input type="text" maxlength="30" autocomplete="off" placeholder="Khay này của ai?"></label><button type="button" class="lk" data-viec="bo-khay" aria-label="Bỏ khay ${dang + 1}">Bỏ khay</button></div>` : ''}
     ${chiNuoc ? '<p class="chi-nuoc">Phiếu mới có nước uống. Muốn ăn cơm thì chọn thêm món ở quầy.</p>' : `<div class="phieu-khay">${khayBamDuoc(k)}</div>
-    <div class="phieu-suat"><p>${S.buoi.daLen ? `<b>Suất ${tien(layMuc(k.muc).gia)}</b> ${coMon && vuongKhay(k).length ? 'Có món phải đổi' : chuCon(k)}.` : 'Chưa có món để chọn.'}</p>${them}</div>`}
-    ${coMon || nuoc.length ? `<div class="phieu-giua" tabindex="-1">${coMon ? `<ul class="phieu-mon${con.man ? '' : ' du-man'}${con.rau ? '' : ' du-rau'}">${mon.map((id) => dongMon(MON.get(id))).join('')}${dongCanh(k)}</ul>` : ''}
+    <div class="phieu-suat"><p>${S.buoi.daLen ? `<b>Suất ${tien(layMuc(k.muc).gia)}</b> ${coMon && vuongKhay(k).length ? 'Có món phải đổi' : TOI || coMon ? chuCon(k) : 'Đăng nhập rồi chọn món nhé'}.` : 'Chưa có món để chọn.'}</p>${them}</div>`}${!TOI && !dong.length && S.buoi.daLen ? '<a class="nut phieu-vao" href="#/dang-nhap">Đăng nhập để chọn món</a>' : ''}
+    ${coKe || nuoc.length ? `<div class="phieu-giua" tabindex="-1">${coKe && !chiNuoc ? `<ul class="phieu-mon${con.man ? '' : ' du-man'}${con.rau ? '' : ' du-rau'}">${mon.map((id) => dongMon(MON.get(id))).join('')}${dongCom(k)}${dongCanh(k)}</ul>` : ''}
     ${nuoc.length ? `${nhieu ? '<h3>Nước của cả đơn</h3>' : ''}<ul class="phieu-mon phieu-nuoc" aria-label="Nước uống">${nuoc.map(dongLy).join('')}</ul>` : ''}${chiaTien(com, nuoc)}</div>` : ''}
     ${dong.length ? `<div class="phieu-chan">${vuong || chan ? `<p class="vuong">${vuong || sach(chan)}</p>` : ''}<dl class="phieu-tien"><div class="gop"><dt>Tiền món${com.length > 1 && !nuoc.length ? `, ${com.length} khay` : ''}</dt><dd>${tien(tinhTien(dong).tienMon)}</dd></div></dl>${vuong ? '<button type="button" class="nut" data-viec="doi-mon">Bỏ ra, chọn món khác</button>' : chan ? nutKhiChan() : nutDi()}</div>` : ''}`;
 }

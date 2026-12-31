@@ -2,7 +2,7 @@
 // Muốn sửa món, giá, giờ chốt thì sửa ở trang Quản trị, không sửa ở đây.
 import { goi, LoiGoi } from '../chung/goi.js';
 
-export const COM = { ten: 'Cơm trắng', anh: 'com-trang', bat: 'bat-com' };
+export const COM = { id: 'com-trang', ten: 'Cơm trắng', loai: 'com', gia: 0, anh: 'com-trang', bat: 'bat-com' };
 
 // Các tên dưới đây đổi giá trị mỗi lần tải lại. Nơi import luôn thấy bản mới nhất, miễn là đọc lúc dùng chứ không chép ra sẵn.
 export let NHOM = [];
@@ -11,6 +11,7 @@ export let KIEU_GIAO = [];
 export let ME_GIAO = [];
 export let CHOT_DON = '';
 export let TOI_DA_KHAY = 1;
+export let TOI_DA_COM = 1; // số phần cơm lấy được trong một khay
 export let TOI_DA_NUOC = 0;
 export let KHAY_GOI_Y = null;
 export let THEM_NUOC = []; // món gọi thêm cho ly nước: [{ id, ten, gia }]
@@ -67,6 +68,7 @@ let lanToi = 0; // tăng khi vừa đăng nhập hay đăng xuất, để kết 
 function gan(kd, lan) {
   const cd = kd.caiDat;
   TOI_DA_KHAY = cd.toiDaKhay;
+  TOI_DA_COM = cd.toiDaCom;
   TOI_DA_NUOC = cd.toiDaNuoc;
   KHAY_GOI_Y = cd.goiY;
   THEM_NUOC = cd.themNuoc;

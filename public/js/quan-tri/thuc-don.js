@@ -279,7 +279,7 @@ function khaySuat(dl, { man, rau }) {
 }
 
 function veSuat(than, dl, { c, caiDat, lai }) {
-  $('button', c.dau('Suất nào cũng kèm cơm trắng và canh', '<button type="button" class="nut" data-them>Thêm suất</button>')).onclick = () => hopSuat(null, dl, caiDat, lai);
+  $('button', c.dau('Suất nào cũng kèm cơm và canh, khách tự chọn', '<button type="button" class="nut" data-them>Thêm suất</button>')).onclick = () => hopSuat(null, dl, caiDat, lai);
   than.innerHTML = `<ul class="td-ve">${banTruoc(dl.mucSuat).map((m) => `<li data-id="${sach(m.id)}" class="${m.dangBan ? '' : 'nghi'}"><button type="button" data-sua="${sach(m.id)}">${khaySuat(dl, m)}<span class="an-chu">Sửa suất </span><b><span class="td-but">${tien(m.gia)}</span></b><span>${taSuat(m)}${m.dangBan ? '' : ', đang ngừng bán'}</span></button></li>`).join('')}</ul>`;
   const tim = (id) => dl.mucSuat.find((m) => m.id === id);
   than.addEventListener('click', (e) => { const n = e.target.closest('[data-sua]'); if (n) hopSuat(tim(n.dataset.sua), dl, caiDat, lai); });

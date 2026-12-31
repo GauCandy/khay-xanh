@@ -59,7 +59,7 @@ function veDanhSach(o) {
 function hinhKhay({ mon }) {
   const an = mon.filter((m) => m.loai !== 'com');
   if (!an.length || an.some((m) => !MON.has(m.id))) return '';
-  return veKhay({ mon: an.filter((m) => m.loai !== 'canh').flatMap((m) => Array(m.sl).fill(m.id)), canh: an.find((m) => m.loai === 'canh')?.id ?? '' });
+  return veKhay({ mon: an.filter((m) => m.loai !== 'canh').flatMap((m) => Array(m.sl).fill(m.id)), canh: an.find((m) => m.loai === 'canh')?.id ?? '', com: mon.find((m) => m.loai === 'com')?.sl ?? 0 });
 }
 function dongPhieuXong(g) {
   const gia = `<p class="px-gia">${tien(g.gia * g.sl)}</p>`;

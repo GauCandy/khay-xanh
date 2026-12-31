@@ -329,7 +329,7 @@ export async function datLaiMatKhau(toi, id) {
 
 // ---------- Cài đặt, đánh giá, nhật ký ----------
 const TEN_CAI_DAT = {
-  caBan: 'buổi nhận đơn', chotDon: 'giờ chốt đơn buổi trưa', chotDonToi: 'giờ chốt đơn buổi tối', meGiao: 'khung giờ giao buổi trưa', meGiaoToi: 'khung giờ giao buổi tối', nghiTuan: 'ngày nghỉ trong tuần', nghiLe: 'ngày nghỉ lễ', phi: 'tiền ship', toiDaKhay: 'số khay mỗi đơn', toiDaNuoc: 'số ly nước mỗi đơn',
+  caBan: 'buổi nhận đơn', chotDon: 'giờ chốt đơn buổi trưa', chotDonToi: 'giờ chốt đơn buổi tối', meGiao: 'khung giờ giao buổi trưa', meGiaoToi: 'khung giờ giao buổi tối', nghiTuan: 'ngày nghỉ trong tuần', nghiLe: 'ngày nghỉ lễ', phi: 'tiền ship', toiDaKhay: 'số khay mỗi đơn', toiDaCom: 'số phần cơm mỗi khay', toiDaNuoc: 'số ly nước mỗi đơn',
   suatToiDa: 'số suất buổi trưa', suatToiDaToi: 'số suất buổi tối', donToiDa: 'số đơn mỗi người', tamNgung: 'tạm ngừng nhận đơn', dongNgay: 'ngày nghỉ đột xuất', themNuoc: 'món gọi thêm cho nước', diaChi: 'địa chỉ căng tin', loiNhan: 'thông báo đầu trang', sdtCangTin: 'số điện thoại căng tin', tenMienEmail: 'tên miền email',
   googleClientId: 'Google Client ID', nganHang: 'tài khoản nhận chuyển khoản', noelDen: 'ngày tắt trang trí', goiY: 'khay gợi ý',
 };

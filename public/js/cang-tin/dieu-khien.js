@@ -4,7 +4,7 @@
 // Hai trang HTML phải cùng có các mã: tieu-de, suat, form-dat, bao, doc-len, to-khay, doc-to, v-thuc-don, v-dat, v-vao, v-don.
 import { goi } from '../chung/goi.js';
 import { docBuoi, gio, maBuoi, maNgay, TEN_CA } from '../chung/chu.js';
-import { CHOT_DON, MAT_MANG, TAM_NGUNG, TOI, TOI_DA_KHAY, TOI_DA_NUOC, bayGio, buoiDaChon, chonBuoi, daTaiLau, hen, khiMang, khiTai, taiLai } from './du-lieu.js';
+import { CHOT_DON, MAT_MANG, TAM_NGUNG, TOI, TOI_DA_COM, TOI_DA_KHAY, TOI_DA_NUOC, bayGio, buoiDaChon, chonBuoi, daTaiLau, hen, khiMang, khiTai, taiLai } from './du-lieu.js';
 import {
   MON, monCua, layKho, khiDoi, luuThongTin, chonKieu, layDiem, dienTheo, tien, sach, hoaDau, tinhTien, vuongMon, vuongKhay, vuongPhieu, boMonVuong, layMuc, layKhay, conChon, soLuong, soLy, lyCuoi, xemKhay,
   chupPhieu, traPhieu, khayThieu, khayTrong, haMuc, layLyDoi, layNoiMat, nghiNay, layLaiDon, chonNoi, hetLuot, buoiDatDuoc, buoiKhac, themMon, botMon, boLy, chonMuc, moKhay, themKhay, layGoiY, boKhay, donKhayTrong, dongPhieu, cacDiem, layKieu, buoiLuc, cacBuoiLuc, tenBuoi, ngayDu, vuongDat, kiemPhieu, donGui, khopDon, danhDauGui, doiKhoa, donPhieu,
@@ -337,8 +337,18 @@ export function toiNhom(id) {
 }
 
 // ---------- Chọn món ----------
+/** Chưa đăng nhập thì chỉ xem thực đơn. Bấm lấy món là sang trang đăng nhập, xong thì về lại đúng chỗ đang xem. */
+function moiDangNhap() {
+  if (TOI || !S.buoi?.daLen) return false;
+  nhoSau('');
+  baoSauKhiChuyen('Bạn đăng nhập rồi chọn món nhé.');
+  $('to-khay').close();
+  location.hash = '#/dang-nhap';
+  return true;
+}
 /** Thêm một phần vào khay đang chọn. tu là nơi vừa bấm, để món bay từ đó vào khay. */
 function them(id, tu) {
+  if (moiDangNhap()) return;
   const m = monCua(id);
   // Ly nước có tuỳ chọn thì mở hộp chọn. Nút + trên phiếu đã biết pha kiểu nào (mã có dấu ~ hoặc nằm trong phiếu) thì thêm thẳng
   if (m.loai === 'nuoc' && S.buoi?.daLen && !vuongMon(m) && !tu?.closest?.('.phieu, .to-khay') && moHopLy(m, { tu })) return;
@@ -346,6 +356,7 @@ function them(id, tu) {
   if (vuong) {
     if (vuong.du === 'chua-len') bao(`Căng tin chưa lên món cho ${tenBuoi(S.buoi)}, bạn chưa chọn được.`);
     else if (vuong.du === 'het') bao(`${m.ten} vừa hết, bạn chọn món khác nhé.`);
+    else if (vuong.du === 'com') bao(`Mỗi khay lấy nhiều nhất ${TOI_DA_COM} phần cơm.`);
     else if (vuong.du === 'nuoc') bao(`Mỗi đơn tối đa ${TOI_DA_NUOC} ly nước.`);
     else {
       const muc = layMuc(layKhay().muc);
@@ -364,7 +375,7 @@ function them(id, tu) {
   doc(`Đã thêm ${m.ten}. ${m.loai === 'nuoc' ? '' : `${chuCon()}.`}`);
   if (tu?.closest?.('.phieu, .to-khay')) return;
   const hinh = tu?.querySelector('.chau-anh img') ?? tu;
-  const cho = m.loai === 'nuoc' ? '' : ` [data-cho="${m.loai}-${m.loai === 'canh' ? 0 : layKhay().mon.filter((x) => MON.get(x).loai === m.loai).length - 1}"]`;
+  const cho = m.loai === 'nuoc' ? '' : ` [data-cho="${m.loai}-${m.loai === 'canh' ? 0 : m.loai === 'com' ? layKhay().com - 1 : layKhay().mon.filter((x) => MON.get(x).loai === m.loai).length - 1}"]`;
   if (hinh) bay(hinh, dangHien(`.td-khay${cho}, .phieu-khay${cho}`), m);
 }
 
@@ -400,6 +411,7 @@ export function doiMuc(muc, layLai = true) {
 /** Nút −. Dòng nào mất hẳn thì lấy lại được, vì ly nước mất cả đá, đường, món thêm đã chọn. Bấm ở quầy mà loại nước đó có nhiều kiểu pha thì nói rõ vừa bớt ly nào. */
 function bot(ma, oQuay) {
   const m = monCua(ma);
+  if (m.loai === 'com' && moiDangNhap()) return; // khay nào cũng chọn sẵn một phần cơm nên khách chưa đăng nhập cũng thấy nút này
   const cac = m.loai === 'nuoc' ? dongPhieu().filter((d) => d.id === m.id) : [];
   const ly = oQuay && cac.find((d) => d.ma === lyCuoi(m.id));
   const dung = ly ? ly.ma : ma;
@@ -441,6 +453,7 @@ const VIEC = {
     $('to-khay').scrollTop = 0; // thấy lại hàng khay còn lại, và ngón tay không còn nằm trên nút bỏ khay kế tiếp
   },
   'goi-y': () => {
+    if (moiDangNhap()) return;
     const cu = chupPhieu();
     if (!layGoiY()) { bao(`Mỗi đơn tối đa ${TOI_DA_KHAY} khay.`); return; }
     choHoanTac = cu;
@@ -454,6 +467,7 @@ const VIEC = {
     traPhieu(cu);
     bao('Đã trả lại như cũ.');
   },
+  'toi-canh': () => { $('to-khay').close(); toiNhom('canh'); },
   // Bấm vào món đang nằm trong ngăn khay là bỏ món đó ra
   'bo-mon': (id) => { const m = monCua(id); lamCoLui(() => { botMon(id); return `Đã bỏ ${m.ten} ra khỏi khay.`; }); },
   /** Tới chỗ còn thiếu của khay đầu tiên chưa đủ món. */

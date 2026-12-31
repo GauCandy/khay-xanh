@@ -161,7 +161,7 @@ export function ve(o) {
   veBang(o, lam, het);
 
   // Bấm Đóng hộp thì phiếu vẫn ở nguyên chỗ, nên chỉ xếp theo số. Phiếu dính món hết lên trước, đổi món xong cũng không tụt xuống
-  const dinhHet = (d) => d.dong.some((g) => g.bo || g.mon.some((m) => m.goc || het.has(m.id)));
+  const dinhHet = (d) => d.dong.some((g) => g.bo?.some((m) => m.loai !== 'com') || g.mon.some((m) => m.goc || het.has(m.id)));
   const ds = [];
   for (const g of theoGio(lam)) {
     ds.push([`gio-${g.k}`, veGio(g, het)]);

@@ -61,7 +61,7 @@ export function khoiDau(toi) {
       const mon = daLen ? monCuaBuoi(b) : trongKho();
       return { ma: maBuoi(b), ...b, daLen, chotDon, meGiao, conSuat: conSuat(b), daDat: toi ? soDonCua(toi.id, b) : 0, nhom: Object.entries(TEN_NHOM).map(([id, ten]) => ({ id, ten, mon: mon.filter((m) => m.loai === id) })) };
     }),
-    caiDat: Object.fromEntries(['nghiTuan', 'nghiLe', 'toiDaKhay', 'toiDaNuoc', 'donToiDa', 'tamNgung', 'loiNhan', 'sdtCangTin', 'diaChi', 'dongNgay', 'googleClientId', 'noelDen', 'goiY', 'themNuoc'].map((k) => [k, cd[k]])),
+    caiDat: Object.fromEntries(['nghiTuan', 'nghiLe', 'toiDaKhay', 'toiDaCom', 'toiDaNuoc', 'donToiDa', 'tamNgung', 'loiNhan', 'sdtCangTin', 'diaChi', 'dongNgay', 'googleClientId', 'noelDen', 'goiY', 'themNuoc'].map((k) => [k, cd[k]])),
     mucSuat: nhieu('SELECT * FROM muc_suat WHERE dang_ban = 1 ORDER BY gia').map(taMuc),
     noiNhan: [
       { id: 'quay', ten: 'Tự ra quầy lấy', phi: 0, diem: diem.filter((d) => d.kieu === 'quay') },

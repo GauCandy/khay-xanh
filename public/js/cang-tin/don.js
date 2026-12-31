@@ -204,7 +204,7 @@ document.addEventListener('submit', async (e) => {
 /** Hình các khay của đơn. Món không còn trong thực đơn thì không có hình nên bỏ qua. */
 export function veCacKhay(d) {
   return d.dong.filter((g) => g.loai === 'suat').map((g) => ({
-    mon: g.mon.filter((m) => ['man', 'rau'].includes(m.loai) && MON.has(m.id)).flatMap((m) => Array(m.sl).fill(m.id)), canh: g.mon.find((m) => m.loai === 'canh' && MON.has(m.id))?.id ?? '',
+    mon: g.mon.filter((m) => ['man', 'rau'].includes(m.loai) && MON.has(m.id)).flatMap((m) => Array(m.sl).fill(m.id)), canh: g.mon.find((m) => m.loai === 'canh' && MON.has(m.id))?.id ?? '', com: g.mon.find((m) => m.loai === 'com')?.sl ?? 0,
   })).filter((k) => k.mon.length).map(veKhay);
 }
 

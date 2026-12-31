@@ -195,11 +195,11 @@ body:not([data-trang='thuc-don']) .han { margin-top: 8px; font-size: 1.125rem; }
 .chau { min-width: 0; text-align: center; user-select: none; }
 .chau-anh { position: relative; aspect-ratio: 12 / 10; display: grid; background: url(../img/phan/chau.webp?v=1) center / 100% 100% no-repeat; }
 .chau-anh > img { grid-area: 1 / 1; place-self: center; width: 80%; height: auto; max-height: 96%; object-fit: contain; translate: 0 1.5%; transition: scale 0.25s var(--em), opacity 0.25s; }
-.chau[data-chau], .khong-canh { cursor: pointer; }
+.chau[data-chau] { cursor: pointer; }
 .chau.het, .chua-len .chau { cursor: default; }
 /* Rê vào đâu trên chậu cũng được đáp lại: chậu nhấc nhẹ, dấu + xanh lên */
 .chau .chau-anh { transition: translate 0.2s var(--em); }
-@media (hover: hover) { .chau[data-chau]:not(.het):hover .chau-anh, .khong-canh:hover .chau-anh { translate: 0 -3px; } .chua-len .chau:hover .chau-anh { translate: none !important; } }
+@media (hover: hover) { .chau[data-chau]:not(.het):hover .chau-anh { translate: 0 -3px; } .chua-len .chau:hover .chau-anh { translate: none !important; } }
 .chau[data-chau]:not(.het):active .chau-anh { translate: 0 1px; }
 /* Món đã lấy: vành chậu viền vàng */
 .chau-anh::before { content: ''; position: absolute; inset: 7.9% 3.4% 8.9%; border-radius: 20% / 22.5%; box-shadow: 0 0 0 0 var(--nghe); transition: box-shadow 0.15s; }
@@ -233,9 +233,6 @@ body:not([data-trang='thuc-don']) .han { margin-top: 8px; font-size: 1.125rem; }
 .hop-anh img { width: auto; min-width: min(480px, 100vw - 48px); max-width: 100%; max-height: calc(100dvh - 130px); object-fit: contain; background: var(--men); }
 .hop-anh figcaption { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px 22px 16px; line-height: 1.35; }
 .hop-anh b { display: block; font-family: var(--chu-bien); font-weight: 800; letter-spacing: -0.015em; font-size: 1.5rem; line-height: 1.25; }
-/* Không lấy canh: một chậu trống */
-.khong-canh .chau-anh { opacity: 0.8; }
-.khong-canh.co .chau-anh { opacity: 1; }
 /* Món hết: vẫn nằm trên quầy nhưng mờ, chữ "Hết" thay cho dấu + */
 .chau.het .chau-anh > img { opacity: 0.32; cursor: default; scale: none; }
 .chau.het .chau-anh > .day, .chau.het .xep img { opacity: 0; } /* hết thì chậu trống trơn như ngoài quầy */
@@ -247,7 +244,7 @@ body:not([data-trang='thuc-don']) .han { margin-top: 8px; font-size: 1.125rem; }
 .chau .dem.het:not(.co):hover { color: inherit; }
 .chau .dem.het:not(.co):hover::before { background: var(--trang); }
 /* Buổi chưa lên món: quầy chỉ để xem, chưa chọn được */
-.chua-len :is(.chau .dem, .tich, .khong-canh, .xem-anh, .nhom-dau p) { display: none; }
+.chua-len :is(.chau .dem, .tich, .xem-anh, .nhom-dau p) { display: none; }
 .chua-len .chau-anh > * { opacity: 0.62; }
 
 /* Cơm canh chưa có hình cả chậu thì đựng bát */
@@ -326,6 +323,7 @@ i.cham.do { background: #b32a10; }
 .phieu-suat p { text-wrap: pretty; }
 .phieu-suat b { display: block; font-size: 1.125rem; }
 .phieu .them-khay { flex: none; }
+.phieu-vao { width: 100%; margin-top: 16px; }
 .nhac-khay { flex: 0 1 9em; text-align: right; font-size: 0.9375rem; color: #5c4700; }
 .chi-nuoc { margin-top: 10px; }
 .chi-nuoc + .phieu-giua .phieu-nuoc { margin-top: 12px; }

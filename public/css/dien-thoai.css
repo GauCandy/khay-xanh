@@ -169,7 +169,7 @@ body:not([data-trang='thuc-don']) :is(.cay-thong, .canh-dao) { display: none; }
 .cong, .so, .het-chu { position: absolute; display: grid; place-items: center; height: 28px; border-radius: 14px; background: #fff; box-shadow: 0 1px 5px rgb(11 61 32 / 0.4); }
 .cong { right: 2%; bottom: 3%; width: 28px; }
 .cong svg, .bot svg, .so svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-.chau.co .cong { display: none; }
+.chau.co:not(.l-com) .cong, .l-com.du .cong { display: none; } /* cơm có sẵn một phần, phải thấy dấu + mới biết lấy thêm được */
 .chau.du .cong { color: rgb(11 61 32 / 0.4); box-shadow: 0 1px 3px rgb(11 61 32 / 0.22); }
 .so, .het-chu { pointer-events: none; font-size: 0.9375rem; font-weight: 700; }
 .so { right: 0; top: 0; min-width: 28px; background: var(--nghe); font-variant-numeric: tabular-nums; }
@@ -182,7 +182,6 @@ body:not([data-trang='thuc-don']) :is(.cay-thong, .canh-dao) { display: none; }
 .chau.het .chau-anh > :is(.day, .xep) { opacity: 0; } /* hết thì chậu trống trơn như ngoài quầy */
 .chau.het :is(.ten, .phu) { color: var(--chu-phu); }
 .het-chu { left: 50%; top: 24px; translate: -50% 0; padding-inline: 14px; }
-.san .cong { display: none; }
 .chua-len .cong { display: none; }
 .chua-len .chau-anh > * { opacity: 0.62; }
 /* Ảnh bếp chụp hôm nay: nút máy ảnh ở góc dưới trái chậu, chậu cao bằng 10 phần 12 bề ngang */

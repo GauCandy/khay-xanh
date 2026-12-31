@@ -16,6 +16,7 @@ export const MAC_DINH = {
   phi: { sanh: 3000, phong: 8000 }, // tiền ship cho một suất cơm. Tự ra quầy lấy thì không mất tiền ship
   themNuoc: [{ id: 'tran-chau', ten: 'Trân châu đen', gia: 5000 }, { id: 'thach', ten: 'Thạch trái cây', gia: 5000 }, { id: 'kem-muoi', ten: 'Kem muối', gia: 6000 }], // món gọi thêm cho ly nước
   toiDaKhay: 5,
+  toiDaCom: 2, // số phần cơm trắng lấy được trong một khay, không tính thêm tiền
   toiDaNuoc: 10,
   suatToiDa: 120, // số suất nhận cho mỗi buổi trưa, 0 là không giới hạn
   suatToiDaToi: 120, // như trên, cho mỗi buổi tối
@@ -100,6 +101,7 @@ const KIEM = {
     });
   },
   toiDaKhay: (x) => { if (!soNguyen(x, 1, 20)) throw 'Số khay tối đa trong một đơn từ 1 đến 20.'; return x; },
+  toiDaCom: (x) => { if (!soNguyen(x, 1, 5)) throw 'Số phần cơm trong một khay từ 1 đến 5.'; return x; },
   toiDaNuoc: (x) => { if (!soNguyen(x, 0, 50)) throw 'Số ly nước tối đa trong một đơn từ 0 đến 50.'; return x; },
   suatToiDa: kiemSuat,
   suatToiDaToi: kiemSuat,

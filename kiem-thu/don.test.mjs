@@ -75,6 +75,23 @@ describe('đặt cơm', () => {
     assert.equal((await ai.dat({ khay: [khay('s25', ['thit-kho'], '')] })).ma, 201, 'không lấy canh vẫn được');
   });
 
+  test('cơm chọn 0, 1 hay 2 phần, giá suất không đổi; trang cũ không gửi số phần thì tính 1', async () => {
+    const ai = await taoNguoi(q.may, 'com@truong.edu.vn');
+    const mot = async (them) => (await ai.dat({ khay: [{ ...khay(), ...them }] }));
+    const [cu, hai] = [await mot({}), await mot({ com: 2 })];
+    assert.deepEqual([cu.ma, hai.ma, hai.than.don.tong], [201, 201, cu.than.don.tong]);
+    const com = (r) => r.than.don.dong[0].mon.find((m) => m.loai === 'com')?.sl;
+    assert.deepEqual([com(cu), com(hai)], [1, 2]);
+    assert.match(cu.than.don.dong[0].chiTiet, /^Cơm trắng, /);
+    assert.match(hai.than.don.dong[0].chiTiet, /^2 phần cơm trắng, /);
+    const khong = await mot({ com: 0, canh: '' });
+    assert.deepEqual([khong.ma, com(khong)], [201, undefined]);
+    assert.match(khong.than.don.dong[0].chiTiet, /, không lấy cơm trắng$/);
+    const { tongMon } = (await q.bep.goi('GET', `/api/nv/buoi?buoi=${khong.than.don.ngay}-${khong.than.don.ca}`)).than;
+    assert.ok(tongMon.find((m) => m.id === 'com-trang').sl >= 3);
+    const khac = await taoNguoi(q.may, 'com2@truong.edu.vn');
+    for (const x of [3, -1, 1.5, '2', true, [1]]) assert.equal((await khac.dat({ khay: [{ ...khay(), com: x }] })).ma, 400, JSON.stringify(x));
+  });
   test('chưa khai sinh viên hay giáo viên thì được nhắc khai trước', async () => {
     const ai = await nguoiMoi();
     q.may.db().prepare('UPDATE tai_khoan SET loai = NULL WHERE id = ?').run(ai.id); // như người mới vào bằng Google

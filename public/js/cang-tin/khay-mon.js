@@ -31,17 +31,17 @@ const NGAN = {
   man: [[phan(7.85, -4.1, 1.08), phan(6.22, -2.7, 0.8)], [phan(-8.75, 5.55, 0.9), phan(-10.0, 6.3, 0.72)], [phan(9.38, -5.1, 0.8)], [phan(-7.4, 4.8, 0.7)]],
   rau: [[phan(0.45, 5.55, 0.9), phan(-0.8, 6.3, 0.72)], [phan(1.75, 4.8, 0.7)]],
 };
-const COM_CANH = { com: cho(-5.5, -3.7, 15, 0.94), canh: cho(9.2, 5.2, 8, 0, -0.4) };
+const COM_CANH = { com: [cho(-5.5, -3.7, 15, 0.94), cho(-5.5, -3.4, 13, 0.94, 0)], canh: cho(9.2, 5.2, 8, 0, -0.4) }; // phần cơm thứ hai xới chồng lên phần đầu
 
 /** Cơm ở ngăn lớn, canh ở ngăn tròn, rau một ngăn, món mặn hai ngăn. Phần thứ ba, thứ tư nằm chung ngăn với phần trước. */
-export function veKhay({ mon, canh }) {
+export function veKhay({ mon, com = 1, canh }) {
   const hinh = (ten, ma, kieu, m) => `<img class="khay-mon${m && vuongMon(m) ? ' het' : ''}" data-cho="${ma}" src="${ten || !m ? anh(ten) : nhanGiay(m.ten)}" alt="" style="${kieu}">`;
   const cac = (loai, moiNgan) => {
     const ds = mon.map((id) => MON.get(id)).filter((m) => m.loai === loai);
     return ds.slice(0, NGAN[loai].length).map((m, i) => hinh(m.anh, `${loai}-${i}`, NGAN[loai][i][ds.length > i + moiNgan ? 1 : 0], m));
   };
   return `<div class="khay" aria-hidden="true"><img src="${anh('khay')}" width="900" height="590" alt="">${[
-    ...cac('man', 2), ...cac('rau', 1), hinh(COM.anh, 'com-0', COM_CANH.com), canh ? hinh(MON.get(canh).anh, 'canh-0', COM_CANH.canh, MON.get(canh)) : '',
+    ...cac('man', 2), ...cac('rau', 1), ...COM_CANH.com.slice(0, com).map((kieu, i) => hinh(COM.anh, `com-${i}`, kieu)), canh ? hinh(MON.get(canh).anh, 'canh-0', COM_CANH.canh, MON.get(canh)) : '',
   ].join('')}</div>`;
 }
 
@@ -62,7 +62,7 @@ export function mieng({ clientX: x, clientY: y }) {
 
 // ---------- Từ chậu ở quầy sang khay ----------
 /** Hình một phần ăn rộng mấy cm, theo khung hình trong tools/mon-3d/dung.py. */
-const rongPhan = (ten) => (ten.startsWith('canh-') ? 8 : ten === 'trung-ran' ? 11.2 : 9.6);
+const rongPhan = (ten) => (ten === 'com-trang' ? 15 : ten.startsWith('canh-') ? 8 : ten === 'trung-ran' ? 11.2 : 9.6);
 /** Hình trong chậu ở quầy: đầy ắp món, chưa có hình gì thì tấm nhãn giấy. */
 export const hinhChau = (m) => (m.anh ? chauDay(m.anh, anh(m.anh)) : `<img src="${nhanGiay(m.ten)}" alt="">`);
 /** Tải sẵn hình các miếng lẻ lúc máy rảnh, để lần bấm đầu tiên món nhảy ngay. */
