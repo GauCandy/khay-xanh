@@ -85,7 +85,7 @@ function theoLoai(f) {
 // ---------- Google ----------
 /** Không dùng được Google ở đây thì ẩn cả cụm, khách không cần biết vì sao. */
 const oGoogle = () => (!duocGoogle() ? '' : `<div class="vao-google"><div class="nut-google" id="nut-google"><p class="nhac">Đang tải nút đăng nhập Google</p></div>
-  <p class="loi" id="loi-google" hidden></p></div><p class="hoac"><span>hoặc dùng email</span></p>`);
+  <p class="loi" id="loi-google" hidden></p></div><p class="hoac"><span>hoặc dùng mật khẩu</span></p>`);
 async function dungGoogle() {
   const o = $('nut-google');
   if (!o) return;
