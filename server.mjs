@@ -20,6 +20,7 @@ import { gieoLanDau } from './may-chu/mau.mjs';
 import { GIO_GIA } from './may-chu/gio.mjs';
 import { loi } from './may-chu/loi-co-y.mjs';
 import { xuLyApi } from './may-chu/tuyen.mjs';
+import { batGuiThu } from './may-chu/thu.mjs';
 
 if (process.argv.includes('--ban-that')) process.env.LOI_CO_Y = 'tat';
 
@@ -247,6 +248,7 @@ const luuNeuCan = async () => {
   if (doi === daLuu) return;
   try { await saoLuu(); daLuu = doi; } catch (e) { console.error('Không sao lưu được dữ liệu:', e.message); }
 };
+batGuiThu();
 setTimeout(luuNeuCan, 5000).unref();
 setInterval(luuNeuCan, 3600e3).unref();
 

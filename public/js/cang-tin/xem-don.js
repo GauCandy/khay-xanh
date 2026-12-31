@@ -3,7 +3,7 @@ import { maBuoi } from '../chung/chu.js';
 import { CAC_BUOI, TOI } from './du-lieu.js';
 import { MON, hetLuot, hoaDau, ngayDu, sach, tenBuoi, tien } from './kho.js';
 import { $, doc, veLai } from './manh.js';
-import { NHAN_TONG, tenTT, theoDon, bangTien, cacBuoc, dangCho, goiCangTin, layDs, layHong, layMot, monGon, nutTel, phuLy, quenCham, veCham, veDung } from './don.js';
+import { NHAN_TONG, dongHoaDon, tenTT, theoDon, bangTien, cacBuoc, dangCho, goiCangTin, layDs, layHong, layMot, monGon, nutTel, phuLy, quenCham, veCham, veDung } from './don.js';
 import { anhNuoc } from './hop-ly.js';
 import { anh, veKhay } from './khay-mon.js';
 import { buoiChot } from './dieu-khien.js';
@@ -74,7 +74,7 @@ const veBuoc = (d) => `<ol class="buoc">${cacBuoc(d).map((b) => `<li${b.qua ? ` 
 /** Đơn còn đang chờ: tới lúc đó người đặt phải làm gì. */
 function lamGi(d) {
   const lay = `đọc số phiếu <b>${d.so}</b> để lấy cơm.`;
-  if (d.kieu !== 'quay') return theoDon(d, `Bạn ship sẽ gọi số ${sach(d.sdt)} khi tới nơi. Bạn ${lay}`);
+  if (d.kieu !== 'quay') return theoDon(d, `${d.sdt ? `Bạn ship sẽ gọi số ${sach(d.sdt)} khi tới nơi.` : `Khoảng ${d.me.tu} đến ${d.me.den} bạn ra chỗ nhận nhé, bạn ship không có số của bạn để gọi.`} Bạn ${lay}`);
   return theoDon(d, d.trangThai === 'cho_giao' ? `Ra quầy, ${lay}` : `Khoảng ${d.me.tu} đến ${d.me.den} bạn ra quầy, ${lay}`);
 }
 
@@ -100,7 +100,7 @@ function veMotDon(o, d) {
   veLai(o, `<div class="don-hai${moi ? ' moi' : ''}">
     <article class="phieu phieu-xong${dung ? ' da-huy' : ''}" aria-label="${ten} ${d.so}">
       <div class="px-hang"><div><h2>${ten}</h2><p class="phieu-so">${d.so}</p></div>
-        <p class="phieu-noi">${sach(d.noi).replace(/ (?=\S{1,3}$)/, '\u00a0')}<span>${hoaDau(ngayDu(d))}</span><span>Khoảng ${d.me.tu} đến ${d.me.den}</span><span>${sach(d.ten)}</span><span>${sach(d.sdt)}</span></p></div>
+        <p class="phieu-noi">${sach(d.noi).replace(/ (?=\S{1,3}$)/, '\u00a0')}<span>${hoaDau(ngayDu(d))}</span><span>Khoảng ${d.me.tu} đến ${d.me.den}</span><span>${sach(d.ten)}</span>${d.sdt && `<span>${sach(d.sdt)}</span>`}</p></div>
       <ul class="px-ds">${d.dong.map(dongPhieuXong).join('')}</ul>
       ${d.ghiChu ? `<p class="phieu-nhan">Lời nhắn: ${sach(d.ghiChu)}</p>` : ''}
       ${bangTien(d, NHAN_TONG(d), d.soKhay > 0)}
@@ -108,7 +108,7 @@ function veMotDon(o, d) {
     <div class="don-ben">
       ${dung ? `<div class="don-truoc">${veDung(d)}</div>` : d.trangThai === 'xong' ? `<div class="don-truoc">${veCham(d)}</div>` : ''}
       ${giao ? `<div class="nguoi-giao"><p><b>${sach(giao.ten)}</b>${theoDon(d, 'đang mang cơm tới cho bạn.')}</p>${giao.sdt ? nutTel(giao.sdt, `Gọi ${sach(soDep(giao.sdt))}`) : ''}</div>` : ''}
-      ${cho ? `<p class="don-tin">${lamGi(d)}</p>` : ''}
+      ${cho ? `<p class="don-tin">${lamGi(d)}</p>` : ''}${dongHoaDon(d)}
       ${dung ? '' : veBuoc(d)}
       <div class="don-viec">${d.huyDuoc ? `<button type="button" class="nut nut-vien" data-viec="sua-noi ${d.id}">Sửa thông tin nhận</button>` : ''}
         ${cho && duLuot(d) ? '' : `<button type="button" class="nut${cho || (d.trangThai === 'xong' && !d.danhGia) ? ' nut-vien' : ''}" data-viec="dat-lai ${d.id}">${cho ? 'Đặt thêm đơn như này' : 'Đặt lại món này'}</button>`}

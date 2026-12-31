@@ -5,7 +5,7 @@ import { gio, hoaDau, maNgay, sach, soGon, TRANG_THAI } from '../chung/chu.js';
 import { hep, HINH, nho, va } from './khung.js';
 import { dauTem } from './in-tem.js';
 import { chuaXong, don, luc, monHet, monVuong, truoc, tt } from './kho.js';
-import { conLau, demKhay, goiBuoi, khongLay, khungGio, monKhay, noiCua, tenKhay, theoGio, thuong } from './phieu.js';
+import { conLau, demKhay, goiBuoi, khongLay, khungGio, lienHe, monKhay, noiCua, tenKhay, theoGio, thuong } from './phieu.js';
 
 const DU = [0, 5, 10, 15];
 export const KHUNG = `<div class="bep">
@@ -130,10 +130,10 @@ function vePhieu(d, het) {
   const dangLam = d.trangThai === 'dang_lam'; // đang đóng dở thì hộp có khi đã có món đó rồi, nên vẫn đóng xong được
   const doi = `<button type="button" class="nut nut-vien" data-viec="doi-mon" data-id="${d.id}" aria-label="Đổi món phiếu số ${d.so}">Đổi món</button>`;
   const buoc = `<button type="button" class="${lop}" data-viec="buoc" data-id="${d.id}" aria-label="${chu} phiếu số ${d.so}">${chu}</button>`;
-  const viec = !vuong.length ? buoc : dangLam ? buoc + doi : `<a class="nut nut-hoi" href="tel:${sach(d.sdt)}" aria-label="Gọi khách ${sach(d.ten)}, ${sach(d.sdt)}">${HINH.goi}Gọi khách</a>${doi}`;
+  const viec = !vuong.length ? buoc : dangLam ? buoc + doi : `<a class="nut nut-hoi" href="${d.sdt ? 'tel' : 'mailto'}:${sach(lienHe(d))}" aria-label="${d.sdt ? 'Gọi' : 'Gửi email cho'} khách ${sach(d.ten)}, ${sach(lienHe(d))}">${d.sdt ? `${HINH.goi}Gọi khách` : 'Gửi email'}</a>${doi}`;
   return `<article class="ph ${beRong(khay.length)} ${vuong.length ? 'vuong' : ''} ${dangLam ? 'dang-lam' : ''}" data-moc data-phieu="${d.id}" aria-label="Phiếu số ${d.so}, ${sach(noiCua(d))}, ${TRANG_THAI[d.trangThai].toLowerCase()}"><div class="giay">
     <label class="ph-dau"><span class="ph-so">${d.so}</span><span class="ph-noi">${sach(noiCua(d))}${!d.tem ? '' : d.tem === dauTem(d) ? '<small>Đã in tem</small>' : '<small class="lech">Phiếu đã đổi, in lại tem</small>'}</span><input type="checkbox" data-chon="${d.id}" data-id="${d.id}" aria-label="Chọn phiếu số ${d.so}"></label>
-    ${vuong.length ? `<p class="ph-can">Hết ${kemTen(vuong)}${dangLam ? '. Trong hộp chưa có thì' : ','} gọi ${sach(d.ten)}<span class="chi-rong"> ${sach(d.sdt)}</span></p>` : ''}
+    ${vuong.length ? `<p class="ph-can">Hết ${kemTen(vuong)}${dangLam ? '. Trong hộp chưa có thì' : ','} ${d.sdt ? 'gọi' : 'gửi email cho'} ${sach(d.ten)}<span class="chi-rong"> ${sach(lienHe(d))}</span></p>` : ''}
     ${d.ghiChu ? `<p class="ph-nhan"><span class="an-chu">Lời nhắn: </span>${sach(d.ghiChu)}</p>` : ''}
     <div class="ph-mon ${khay.length > 1 ? 'nhieu' : ''}">${khay.map((g, i) => veKhay(g, i, khay.length > 1, het)).join('')}${nuoc.length ? `<div class="ph-nuoc">${khay.length ? '<h4>Nước</h4>' : ''}<ul>${nuoc.map((g) => veMon({ ...g.mon[0], ten: g.tenGon, sl: g.sl }, het, g.tuyChu)).join('')}</ul></div>` : ''}</div>
     <div class="ph-nut">${viec}<button type="button" class="nut-tron" data-viec="chi-tiet" data-id="${d.id}" aria-label="Chi tiết, in tem hoặc huỷ phiếu số ${d.so}" title="Chi tiết, in tem, huỷ đơn">${HINH.khac}</button></div>

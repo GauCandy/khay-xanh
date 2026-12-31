@@ -1,7 +1,7 @@
 // Hộp sửa nơi nhận của một đơn đang chờ: đổi cách nhận, chỗ, giờ, người nhận, lời nhắn mà không phải huỷ rồi đặt lại.
 // Máy tính và điện thoại dùng chung, bố cục từng bên ở css/sua-noi.css. Luật tính tiền ship ở may-chu/don-hang.mjs, hàm suaNoiNhan.
 import { maBuoi } from '../chung/chu.js';
-import { CAC_BUOI, KIEU_GIAO, khiTai, taiLai } from './du-lieu.js';
+import { CAC_BUOI, KIEU_GIAO, TOI, khiTai, taiLai } from './du-lieu.js';
 import { MON, cacDiem, chonNoi, chuPhi, hoaDau, kiemNoi, layKho, sach, tenBuoi, tien } from './kho.js';
 import { $, bao, dangHien, doc, hienLoi, hoi, oNhap, oNhapDai, toiOLoi } from './manh.js';
 import { buoiChot } from './dieu-khien.js';
@@ -85,7 +85,7 @@ export function moSuaNoi(d) {
       <fieldset class="sn-noi" aria-describedby="sn-loi-diem"><legend></legend><p class="loi" id="sn-loi-diem" data-loi="diem" hidden></p><div class="sn-o sn-diem"></div><div class="sn-phong"></div></fieldset>
       <fieldset aria-describedby="sn-loi-me"><legend>Nhận lúc nào?</legend><p class="loi" id="sn-loi-me" data-loi="me" hidden></p><div class="sn-o sn-gio">${gioNhan.map((m) => o('meId', m.id, `${m.tu} đến ${m.den}`)).join('')}</div></fieldset>
       <fieldset><legend class="sn-goi-ai"></legend><div class="sn-hai">${oNhap('ten', 'Tên', 'type="text" autocomplete="name" maxlength="40" enterkeyhint="next"', d.ten)}
-        ${oNhap('sdt', 'Số điện thoại', 'type="tel" inputmode="tel" autocomplete="tel" maxlength="16" enterkeyhint="done"', d.sdt)}</div>
+        ${oNhap('sdt', TOI?.khach ? 'Số điện thoại, không bắt buộc' : 'Số điện thoại', 'type="tel" inputmode="tel" autocomplete="tel" maxlength="16" enterkeyhint="done"', d.sdt)}</div>
         ${oNhapDai('ghiChu', 'Lời nhắn cho căng tin, không bắt buộc', 'rows="2" maxlength="120" placeholder="Ví dụ: ít cơm, không hành"', d.ghiChu)}</fieldset>
     </div>
     <div class="sn-tien">

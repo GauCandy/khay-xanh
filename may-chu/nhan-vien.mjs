@@ -102,8 +102,9 @@ export function doiMonPhieu(toi, id, { cac }) {
     }
     // Cơm bán theo suất nên đổi món không đổi tiền, chỉ ly nước là tính lại
     const { tien, con } = mot('SELECT SUM(gia * sl) AS tien, SUM(sl) AS con FROM don_dong WHERE don_id = ?', id);
-    if (!con) throw new Loi(409, `Phiếu số ${d.so} chỉ có món này. Khách thôi lấy thì huỷ đơn.`);
-    chay('UPDATE don SET tien_mon = ?, tong = ?, sua_luc = ? WHERE id = ?', tien, tien + d.tien_ship, bayGio(), id);
+    const rong = mot("SELECT 1 FROM don_dong g WHERE g.don_id = ? AND g.loai = 'suat' AND NOT EXISTS (SELECT 1 FROM don_mon m WHERE m.dong_id = g.id AND m.sl > 0)", id);
+    if (!con || rong) throw new Loi(409, `${con ? 'Khay này' : `Phiếu số ${d.so}`} chỉ có món này. Khách thôi lấy thì huỷ đơn, hoặc đổi sang món khác.`);
+    chay('UPDATE don SET tien_mon = ?, tong = ?, sua_luc = ?, thu_luc = NULL WHERE id = ?', tien, tien + d.tien_ship, bayGio(), id);
     if (tien !== d.tien_mon) ghiNhatKy(toi, 'Đổi nước trong đơn', `Phiếu số ${d.so}, buổi ${tenBuoi(d)}, tổng từ ${d.tong}đ thành ${tien + d.tien_ship}đ`);
     return { don: motDon(id, true) };
   });

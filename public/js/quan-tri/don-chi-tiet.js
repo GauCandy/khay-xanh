@@ -36,7 +36,7 @@ function veThem(d) {
   const tk = d.taiKhoan;
   return `<details class="phieu-them"><summary>Lịch sử đơn</summary>${veMoc(d)}
     <dl class="phieu-mo">${hang('Người giao', d.nguoiGiao && sach(d.nguoiGiao.ten))}
-      ${hang('Người đặt', `${sach(tk.ten)}${tk.loai ? `, ${LOAI[tk.loai].toLowerCase()}` : ''}${tk.maSo ? ` ${sach(tk.maSo)}` : ''}<br>${sach(tk.email)}<br><a class="lk" href="#/don?taiKhoan=${tk.id}&tu=2020-01-01">Xem các đơn của người này</a>`)}</dl></details>`;
+      ${hang('Người đặt', `${tk.khach ? 'Khách không có tài khoản' : sach(tk.ten)}${tk.loai ? `, ${LOAI[tk.loai].toLowerCase()}` : ''}${tk.maSo ? ` ${sach(tk.maSo)}` : ''}<br>${sach(tk.email)}<br><a class="lk" href="#/don?taiKhoan=${tk.id}&tu=2020-01-01">Xem các đơn của người này</a>`)}</dl></details>`;
 }
 /** Bước kế tiếp là nút lớn, các bước còn lại là hàng chữ dưới nó. Đơn đã xong thì chỉ còn một việc nên thành nút viền. */
 function veNut(cac) {
@@ -47,7 +47,7 @@ function veNut(cac) {
 }
 
 const veDon = (d) => `<div class="phieu-ai"><h3>${sach(d.ten)}</h3><span class="tt ${d.trangThai}">${TRANG_THAI[d.trangThai]}</span></div>
-    <p><a class="lk" href="tel:${sach(d.sdt)}">${sach(d.sdt)}</a></p>
+    <p>${[d.sdt && `<a class="lk" href="tel:${sach(d.sdt)}">${sach(d.sdt)}</a>`, d.email && `<a class="lk" href="mailto:${sach(d.email)}">${sach(d.email)}</a>`].filter(Boolean).join('<br>')}</p>
     <p>${sach(d.noi)}, ${d.me.tu} đến ${d.me.den}</p>
     ${d.ghiChu || d.lyDo || d.danhGia ? `<p class="phieu-nhan">${[d.ghiChu && `Khách nhắn: ${sach(d.ghiChu)}`, d.lyDo && `Lý do: ${sach(d.lyDo)}`, d.danhGia && `Khách chấm ${d.danhGia.sao} sao${d.danhGia.loi ? `: ${sach(d.danhGia.loi)}` : ''}`].filter(Boolean).join('<br>')}</p>` : ''}
     ${veTien(d)}${veThem(d)}

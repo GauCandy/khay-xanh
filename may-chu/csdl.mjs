@@ -242,6 +242,11 @@ const NANG_CAP = [`
   -- Hai mức giá lẻ lấy lúc gộp web thì làm tròn. Quản trị đã tự đổi giá thì để yên.
   UPDATE muc_suat SET gia = 30000 WHERE id = 's32' AND gia = 32400;
   UPDATE muc_suat SET gia = 35000 WHERE id = 's37' AND gia = 37400;
+`, `
+  -- Khách đặt không cần tài khoản: chỉ có email nhận hóa đơn. Mỗi trình duyệt một dòng riêng, cột email mang mã 'khach:...' nên không đụng tài khoản thật cùng email.
+  ALTER TABLE tai_khoan ADD COLUMN email_khach TEXT NOT NULL DEFAULT '';
+  ALTER TABLE don ADD COLUMN email TEXT NOT NULL DEFAULT '';        -- nơi gửi hóa đơn, trống là đơn của người có tài khoản
+  ALTER TABLE don ADD COLUMN thu_luc INTEGER;                       -- đã gửi hóa đơn lúc nào, trống là chưa gửi
 `];
 
 const lenh = new Map();

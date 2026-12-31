@@ -69,7 +69,7 @@ describe('nâng cấp dữ liệu bản chỉ bán buổi trưa', () => {
     t.after(() => xoaThuMuc(duLieu));
     const cu = taoBanCu(duLieu);
     assert.ok(['don', 'don_dong', 'don_mon', 'don_su_kien', 'danh_gia', 'het_mon', 'lich_mon', 'nop_tien', 'khoan_chi', 'nhat_ky', 'phien'].every((b) => cu[b].length), 'bản cũ có đủ mọi loại dữ liệu');
-    const COT_MOI = { don: { kieu: 'sanh', tem: '' }, don_dong: { tuy: '', tuy_chu: '', cua: '' }, don_mon: { truoc: '', du: 0 }, diem_giao: { phong_san: '' }, mon: { mo_ta: '', tuy: '', anh_lon: '' }, danh_gia: { an: 0 } }; // từ lần 3 thêm các cột này
+    const COT_MOI = { tai_khoan: { email_khach: '' }, don: { kieu: 'sanh', tem: '', email: '', thu_luc: null }, don_dong: { tuy: '', tuy_chu: '', cua: '' }, don_mon: { truoc: '', du: 0 }, diem_giao: { phong_san: '' }, mon: { mo_ta: '', tuy: '', anh_lon: '' }, danh_gia: { an: 0 } }; // từ lần 3 thêm các cột này
     const mong = Object.fromEntries(Object.entries(cu).map(([b, ds]) => [b, ds.map((d) => ({ ...d, ...(CO_BUOI.includes(b) && { ca: 'trua' }), ...COT_MOI[b] }))]));
     for (const m of mong.mon) delete m.phan; // lần 6 bỏ cột khẩu phần
     Object.assign(mong.mon.find((m) => m.id === 'tra-da'), { mo_ta: 'Trà pha loãng, uống mát.', tuy: 'da', anh_lon: 'tra-da' });
@@ -81,7 +81,7 @@ describe('nâng cấp dữ liệu bản chỉ bán buổi trưa', () => {
     assert.equal(phien.length, 3, 'người đang đăng nhập không bị thoát');
     assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), []);
     assert.equal(db.prepare('PRAGMA integrity_check').get().integrity_check, 'ok');
-    assert.equal(db.prepare('PRAGMA user_version').get().user_version, 6);
+    assert.equal(db.prepare('PRAGMA user_version').get().user_version, 7);
     assert.deepEqual(db.prepare("SELECT name FROM sqlite_master WHERE sql LIKE '%\\_moi%' ESCAPE '\\' OR name LIKE '%\\_moi' ESCAPE '\\'").all(), [], 'không còn dấu vết của bảng tạm');
     assert.ok(db.prepare("SELECT 1 FROM sqlite_master WHERE name = 'don_tk'").get());
 

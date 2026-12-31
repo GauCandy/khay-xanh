@@ -4,7 +4,7 @@ import { MON, cacBuoiLuc, hetLuot, hoaDau, ngayDu, sach, tenBuoi, tien } from '.
 import { maBuoi } from '../chung/chu.js';
 import { anhNuoc } from '../cang-tin/hop-ly.js';
 import { $, doc, veLai } from '../cang-tin/manh.js';
-import { NHAN_TONG, tenTT, bangTien, cacBuoc, dangCho, dongDon, goiCangTin, layDs, layHong, layMot, monGon, nutTel, quenCham, theoDon, veCacKhay, veCham, veDung } from '../cang-tin/don.js';
+import { NHAN_TONG, dongHoaDon, tenTT, bangTien, cacBuoc, dangCho, dongDon, goiCangTin, layDs, layHong, layMot, monGon, nutTel, quenCham, theoDon, veCacKhay, veCham, veDung } from '../cang-tin/don.js';
 import { S, buoiChot, buoiDatLai } from '../cang-tin/dieu-khien.js';
 
 const tenBuoc = (d) => tenTT(d).replace('Đơn đã', 'Đã');
@@ -53,7 +53,7 @@ function veTienDo(d) {
 }
 /** Mấy giờ và phải làm gì để lấy được cơm. Nơi nhận đã ghi trên phiếu ngay dưới. */
 const veHen = (d) => `<section class="md-tien">${dangCho(d) ? `<p>${hoaDau(tenBuoi(d))} ${theoDon(d, d.kieu === 'quay' ? 'ra lấy cơm khoảng' : 'có cơm khoảng')} <b>${d.me.tu} đến ${d.me.den}</b></p>` : `<p>Đã nhận lúc <b>${cacBuoc(d).find((b) => b.dang).luc}</b></p>`}
-    ${dangCho(d) ? `<p class="md-dan">${d.kieu === 'quay' ? 'Ra quầy, đọc' : 'Bạn ship gọi khi tới nơi.<br>Đọc'} <strong>số phiếu ${d.so}</strong> để lấy ${theoDon(d, 'cơm')}.</p>` : ''}</section>`;
+    ${dangCho(d) ? `<p class="md-dan">${d.kieu === 'quay' ? 'Ra quầy, đọc' : `${d.sdt ? 'Bạn ship gọi khi tới nơi.' : 'Bạn ship không có số của bạn, đúng giờ bạn ra chỗ nhận nhé.'}<br>Đọc`} <strong>số phiếu ${d.so}</strong> để lấy ${theoDon(d, 'cơm')}.</p>` : ''}</section>`;
 
 /** Hình ở đầu phiếu: tối đa hai khay gối nhau, đơn chỉ có nước thì ảnh ly. */
 function veHinh(d) {
@@ -95,9 +95,10 @@ function veMotDon(o, d) {
     ${dung ? `<section class="md-dung">${veDung(d)}</section>` : dangCho(d) ? veTienDo(d) : ''}
     ${giao ? `<section class="md-giao"><p><b>${sach(giao.ten)}</b>${theoDon(d, 'đang mang cơm tới cho bạn')}</p>${giao.sdt ? nutTel(giao.sdt, 'Gọi') : ''}</section>` : ''}
     ${dung ? '' : veHen(d)}${d.trangThai === 'xong' ? veCham(d) : ''}
+    ${dongHoaDon(d)}
     <article class="phieu${dung ? ' da-huy' : ''}${d.trangThai === 'huy' ? ' khoi-tra' : ''}" aria-label="Phiếu số ${d.so}">
       <div class="px-dau"><p>${theoDon(d, 'Phiếu cơm số')}<b>${d.so}</b></p>${veHinh(d)}</div>
-      <div class="px-ai"><p><b>${sach(d.noi)}</b>${hoaDau(ngayDu(d))}, ${d.me.tu} đến ${d.me.den}<br>${sach(d.ten)}, ${sach(d.sdt)}</p>${d.huyDuoc ? `<button type="button" data-viec="sua-noi ${d.id}">Sửa thông tin nhận</button>` : ''}</div>
+      <div class="px-ai"><p><b>${sach(d.noi)}</b>${hoaDau(ngayDu(d))}, ${d.me.tu} đến ${d.me.den}<br>${sach([d.ten, d.sdt].filter(Boolean).join(', '))}</p>${d.huyDuoc ? `<button type="button" data-viec="sua-noi ${d.id}">Sửa thông tin nhận</button>` : ''}</div>
       ${dongDon(dong)}
       ${d.ghiChu ? `<p class="phieu-nhan"><b>Lời nhắn</b>${sach(d.ghiChu)}</p>` : ''}
       ${bangTien(d, NHAN_TONG(d), d.soKhay > 0)}</article>

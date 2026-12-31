@@ -25,6 +25,7 @@ export const MAC_DINH = {
   loiNhan: '', // dòng thông báo ở đầu trang
   sdtCangTin: '',
   diaChi: 'Tầng 1 nhà N05, Trường Cao đẳng Kỹ thuật Công nghệ Bách Khoa, 60 Quốc lộ 1A, Thường Tín, Hà Nội',
+  choKhach: true, // cho đặt không cần tài khoản, chỉ nhập email nhận hóa đơn
   tenMienEmail: [], // chỉ nhận email của trường, ví dụ ['ctech.edu.vn']; trống là nhận hết
   googleClientId: process.env.GOOGLE_CLIENT_ID ?? '', // trống thì ẩn nút đăng nhập Google. Quản trị ghi trong Cài đặt thì lấy theo Cài đặt
   nganHang: { ma: '', soTaiKhoan: '', chuTaiKhoan: '' }, // có đủ thì người giao mở được mã VietQR
@@ -106,6 +107,7 @@ const KIEM = {
   suatToiDa: kiemSuat,
   suatToiDaToi: kiemSuat,
   donToiDa: (x) => { if (!soNguyen(x, 1, 50)) throw 'Số đơn mỗi người từ 1 đến 50.'; return x; },
+  choKhach: (x) => { if (typeof x !== 'boolean') throw 'Chế độ khách chỉ có bật hoặc tắt.'; return x; },
   tamNgung: (x) => { if (typeof x !== 'boolean') throw 'Tạm ngừng nhận đơn chỉ có bật hoặc tắt.'; return x; },
   loiNhan: (x) => chuoi(x, 200),
   diaChi: (x) => chuoi(x, 200),

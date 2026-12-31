@@ -1,10 +1,11 @@
 // Cài đặt: một danh sách mục bên trái, mỗi lần chỉ hiện một phần. Mỗi phần là một biểu mẫu lưu riêng; chuyển sang phần khác thì chỗ đang sửa dở vẫn còn.
-// Nơi giao và Nhật ký cũng nằm trong danh sách này, hai phần đó tự vẽ lấy ở tệp riêng.
+// Nơi giao, Hóa đơn và Nhật ký cũng nằm trong danh sách này, ba phần đó tự vẽ lấy ở tệp riêng.
 import { $, $$, bao, goi, hoi, khiGui, oNhap } from '../chung/noi-bo.js';
 import { TEN_CA, congNgay, hoaDau, maNgay, ngayNgan, sach, thu, thuNgay, tien } from '../chung/chu.js';
 import { veKhay } from './hinh-mon.js';
 import { docONgay, oLich, oNgay } from './khoang-ngay.js';
 import { congTac, docGio, docSo, doiCongTac, lam, oSo, thuongDau, veLai } from './muc-chung.js';
+import * as hoaDon from './hoa-don.js';
 import * as nhatKy from './nhat-ky.js';
 import * as noiGiao from './noi-giao.js';
 import { hoiNgung } from './tong-quan.js';
@@ -294,8 +295,8 @@ const goiY = {
     return false;
   },
 };
-// Hai phần này không phải biểu mẫu: mo(o, c) tự lấy dữ liệu rồi vẽ mỗi lần mở
-const CAC_PHAN = [gioBan, ngayNghi, gioiHan, { id: 'noi-giao', ten: 'Nơi giao', mo: (o, c) => veLai(noiGiao.mo, o, c) }, lienHe, goiY, chuyenKhoan, trangTri, dangNhap, { id: 'nhat-ky', ten: 'Nhật ký', mo: nhatKy.mo }];
+// Những phần có mo không phải biểu mẫu: mo(o, c) tự lấy dữ liệu rồi vẽ mỗi lần mở
+const CAC_PHAN = [gioBan, ngayNghi, gioiHan, { id: 'noi-giao', ten: 'Nơi giao', mo: (o, c) => veLai(noiGiao.mo, o, c) }, lienHe, goiY, chuyenKhoan, { id: 'hoa-don', ten: 'Khách và hóa đơn', tom: (cd, { coGuiThu }) => (coGuiThu ? '' : 'Chưa có hộp thư'), mo: hoaDon.mo }, trangTri, dangNhap, { id: 'nhat-ky', ten: 'Nhật ký', mo: nhatKy.mo }];
 
 // ---------- Khung ----------
 let khung = null; // { o, cd, phu, phan: Map(mã -> { n, f, dau }) } của lần vẽ đang mở
@@ -303,7 +304,7 @@ const doiChua = ({ n, f, dau }) => !n.mo && (JSON.stringify(n.doc(f)) !== dau ||
 export const roi = () => {
   if (!khung?.o.isConnected) return '';
   const ds = [...khung.phan.values()].filter(doiChua);
-  return ds.length ? `Phần ${ds.map(({ n }) => n.ten).join(', ')} chưa được lưu.` : noiGiao.roi();
+  return ds.length ? `Phần ${ds.map(({ n }) => n.ten).join(', ')} chưa được lưu.` : noiGiao.roi() || hoaDon.roi();
 };
 
 /** Dựng biểu mẫu của một phần từ cài đặt đang có. Bấm Bỏ thay đổi thì dựng lại cái mới thay vào. */
@@ -346,7 +347,7 @@ function dungPhan(n) {
   });
   return f;
 }
-const veTom = () => { for (const n of CAC_PHAN) $(`[data-tom="${n.id}"]`, khung.o).textContent = n.tom?.(khung.cd) ?? ''; };
+const veTom = () => { for (const n of CAC_PHAN) $(`[data-tom="${n.id}"]`, khung.o).textContent = n.tom?.(khung.cd, khung.phu) ?? ''; };
 /** Hiện một phần. Điện thoại chưa chọn phần nào thì chỉ thấy danh sách, còn màn rộng thì mở sẵn Giờ bán. */
 function chon(id) {
   khung.o.dataset.dang = id;
@@ -387,11 +388,11 @@ export async function ve(o, c) {
   // Chỉ chuyển phần thì không vẽ lại, để chỗ đang sửa dở ở phần khác còn nguyên
   const cu = khung && o.contains(khung.o);
   if (!cu) {
-    const [{ caiDat: cd }, td, { luc }] = await Promise.all([goi('GET', '/api/qt/cai-dat'), goi('GET', '/api/qt/thuc-don'), goi('GET', '/api/khoi-dau')]);
+    const [{ caiDat: cd, coGuiThu }, td, { luc }] = await Promise.all([goi('GET', '/api/qt/cai-dat'), goi('GET', '/api/qt/thuc-don'), goi('GET', '/api/khoi-dau')]);
     if (!c.con()) return;
     o.innerHTML = `<div class="cd-ngung" role="status" hidden><p class="tt dang_lam"></p><button type="button" class="nut nut-vien">Nhận đơn lại</button></div>
       <div class="cd"><nav aria-label="Các phần cài đặt"><ul>${CAC_PHAN.map((n) => `<li><a href="#/cai-dat?phan=${n.id}" data-phan="${n.id}">${n.ten}<i class="tt moi" data-chua="${n.id}" hidden><span class="an-chu">chưa lưu</span></i><span class="cd-tom" data-tom="${n.id}"></span></a></li>`).join('')}</ul></nav><div class="cd-than"></div></div>`;
-    khung = { o: $('.cd', o), cd, phu: { td, luc }, phan: new Map() };
+    khung = { o: $('.cd', o), cd, phu: { td, luc, coGuiThu }, phan: new Map() };
     $('.cd-than', o).append(...CAC_PHAN.map(dungPhan));
     veTom();
   }

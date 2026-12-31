@@ -9,7 +9,7 @@ import { hopDoiMon } from './doi-mon.js';
 import { dauTem, inTem } from './in-tem.js';
 import { doiChoNhan, dungLai, giuCho, hep, HINH, hopLyDo, matCho, nhan, nho, va } from './khung.js';
 import { chuyenMot, chuyenNhieu, cuaToi, don, ghiTem, luc, monVuong, nghe, tai, truoc, tt } from './kho.js';
-import { dsSo, goiBuoi, hopPhieu, thuong } from './phieu.js';
+import { dsSo, goiBuoi, hopPhieu, lienHe, thuong } from './phieu.js';
 import { chuaChonTieng, coTieng, doiTieng, tinh } from './tieng.js';
 
 const MAN = { bep: ['Bếp', bep], giao: ['Giao cơm', giao], mon: ['Lên món', mon] };
@@ -261,7 +261,7 @@ const VIEC = {
   lui: async (nut, d) => { nut.closest('dialog').close(); await lui([{ ...d, trangThai: nut.dataset.tu }]); },
   huy(nut, d) {
     nut.closest('dialog')?.close();
-    hopLyDo(`Huỷ phiếu số ${d.so} ${goiBuoi(d)}`, `${d.ten}, ${d.sdt}. Huỷ rồi không lấy lại được, người đặt sẽ thấy lý do này.`,
+    hopLyDo(`Huỷ phiếu số ${d.so} ${goiBuoi(d)}`, `${d.ten}, ${lienHe(d)}. Huỷ rồi không lấy lại được, người đặt sẽ thấy lý do này.`,
       ['Khách gọi xin huỷ', 'Hết món, khách không đổi món khác', 'Khách đặt trùng'], 'Huỷ đơn', async (lyDo) => {
         if (await chuyenMot(don(d.id) ?? d, 'huy', { lyDo })) nhan(`Đã huỷ phiếu số ${d.so}.`);
       });

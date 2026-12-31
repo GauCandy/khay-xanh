@@ -6,7 +6,7 @@ Tài liệu này ghi web **phải** chạy thế nào. Thấy web làm khác đi
 
 | Trang | Địa chỉ | Ai vào được |
 |---|---|---|
-| Đặt cơm | `/` | Mọi người xem được. Chọn món, đặt cơm thì phải đăng nhập |
+| Đặt cơm | `/` | Mọi người xem được. Chọn món, đặt cơm thì phải nhập email hoặc đăng nhập |
 | Nhân viên | `/nhan-vien/` | Nhân viên, Quản trị |
 | Quản trị | `/quan-tri/` | Quản trị |
 
@@ -31,10 +31,10 @@ Mở `http://localhost:3100`. Với giờ giả như trên thì hai phút sau l�
 
 ## Ai làm được gì
 
-| Việc | Khách chưa đăng nhập | Sinh viên | Giáo viên | Nhân viên | Quản trị |
+| Việc | Khách | Sinh viên | Giáo viên | Nhân viên | Quản trị |
 |---|---|---|---|---|---|
 | Xem thực đơn | Có | Có | Có | Có | Có |
-| Chọn món, đặt cơm, xem, sửa nơi nhận, huỷ đơn của mình | Không | Có | Có | Có | Có |
+| Chọn món, đặt cơm, xem, sửa nơi nhận, huỷ đơn của mình | Sau khi nhập email | Có | Có | Có | Có |
 | Nhận cơm ở Văn phòng khoa | Không | Không | Khi đã được xác nhận | Có | Có |
 | Xem mọi đơn của một buổi, đóng hộp, giao cơm | Không | Không | Không | Có | Có |
 | Lên món cho từng buổi, chụp ảnh món, bật tắt nước, báo hết món | Không | Không | Không | Có | Có |
@@ -57,7 +57,12 @@ Ghi mã luật vào báo cáo lỗi, ví dụ "sai luật D4".
 - **T7.** Tài khoản do quản trị tạo hoặc vừa được đặt lại mật khẩu thì phải đổi mật khẩu trước khi làm việc khác.
 - **T8.** Đổi mật khẩu xong thì các máy khác bị đăng xuất, máy đang dùng thì không.
 - **T9.** Đăng nhập Google lần đầu thì web hỏi là sinh viên hay giáo viên trước khi cho đặt cơm.
-- **T10.** Quên mật khẩu thì đăng nhập bằng Google cùng email, hoặc nhờ quản trị đặt lại, nhận mật khẩu tạm rồi theo luật T7. Web không gửi email.
+- **T10.** Quên mật khẩu thì đăng nhập bằng Google cùng email, hoặc nhờ quản trị đặt lại, nhận mật khẩu tạm rồi theo luật T7. Web không gửi email đặt lại mật khẩu.
+- **T11.** Không có tài khoản thì nhập email là chọn món và đặt được. Chỉ email là bắt buộc: tên để trống thì lấy phần trước chữ @, số điện thoại để trống được, có ghi thì phải đúng theo T3.
+- **T12.** Khách nhập trùng email của người có tài khoản thì vẫn chỉ là khách, không thấy tài khoản hay đơn của người đó. Hai trình duyệt nhập cùng một email cũng không thấy đơn của nhau, nhưng số đơn theo luật D4 thì tính chung.
+- **T13.** Khách tạo tài khoản hoặc đăng nhập tài khoản người đặt thì các đơn vừa đặt trên máy đó theo về tài khoản.
+- **T14.** Khách đặt xong thì có hóa đơn gửi về email: số phiếu, buổi, nơi nhận, món, tiền ship, tổng tiền. Sửa nơi nhận hoặc bếp đổi món thì có thư mới. Đơn của người có tài khoản thì không gửi thư. Căng tin chưa điền hộp thư gửi thì trang đơn nói rõ là chưa gửi được. Mỗi địa chỉ nhận nhiều nhất 12 thư một ngày.
+- **T15.** Quản trị tắt chế độ khách thì ai cũng phải đăng nhập mới đặt được, kể cả khách đã nhập email từ trước. Khách không nằm trong mục Người dùng, đơn của khách thì có trong mục Đơn hàng.
 
 ### Khay cơm và tiền
 
@@ -77,7 +82,7 @@ Ghi mã luật vào báo cáo lỗi, ví dụ "sai luật D4".
 - **K14.** Đơn từ 2 khay thì ghi được tên người ăn từng khay, dài nhất 30 ký tự, không bắt buộc. Tên phải theo khay sang trang đơn, phiếu bếp và tệp xuất ra. Đơn 1 khay thì không hỏi.
 - **K15.** Bỏ món, bỏ ly nước hay bỏ khay thì web báo kèm nút Hoàn tác, bấm vào là phiếu về đúng như trước.
 - **K16.** Mỗi khay chọn sẵn 1 phần cơm, lấy được tới 2 phần hoặc bỏ hẳn, giá suất không đổi. Quản trị sửa mức nhiều nhất trong Cài đặt, mục Giới hạn. Canh mặc định chưa chọn, chọn được một loại, bấm lại là thôi. Khách lấy 2 phần cơm hay không lấy cơm, không lấy canh thì phiếu bếp và tem đều phải ghi.
-- **K17.** Chưa đăng nhập thì chỉ xem thực đơn. Bấm lấy món thì sang trang đăng nhập, đăng nhập xong về lại đúng chỗ đang xem.
+- **K17.** Chưa nhập email, chưa đăng nhập thì chỉ xem thực đơn. Bấm lấy món thì sang trang nhập email hoặc đăng nhập, xong về lại đúng chỗ đang xem.
 
 ### Giờ nhận đơn
 
@@ -114,7 +119,7 @@ Mỗi ngày bán có hai buổi. Quản trị sửa được các giờ này tro
 
 - **D2.** Số phiếu đếm từ 1 cho mỗi buổi, không trùng trong cùng một buổi. Trưa và tối đếm riêng nên một ngày có hai phiếu số 3 là đúng.
 - **D3.** Bấm Đặt cơm nhiều lần liền nhau, hoặc mất mạng rồi bấm lại, chỉ ra một đơn.
-- **D4.** Mỗi người có nhiều nhất 3 đơn cho một buổi. Đơn đã huỷ không tính. Đủ 3 đơn trưa rồi vẫn đặt được 3 đơn tối.
+- **D4.** Mỗi người có nhiều nhất 3 đơn cho một buổi, khách thì tính theo email. Đơn đã huỷ không tính. Đủ 3 đơn trưa rồi vẫn đặt được 3 đơn tối.
 - **D5.** Người đặt tự huỷ được khi đơn còn ở bước Đã đặt và chưa tới giờ chốt của buổi đó: 10:30 ngày giao với đơn trưa, 16:00 ngày giao với đơn tối. Quá mức đó thì muốn huỷ phải gọi căng tin.
 - **D6.** Mỗi buổi nhận nhiều nhất 120 suất, trưa và tối đếm riêng, sửa riêng trong Cài đặt. Đơn làm vượt số này thì không nhận, và web nói còn bao nhiêu suất.
 - **D7.** Đơn đã giao thì chấm được từ 1 đến 5 sao kèm lời nhắn, sửa lại được cả sao lẫn lời.

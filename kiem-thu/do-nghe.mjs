@@ -28,7 +28,7 @@ after(() => { for (const con of dangChay) con.kill(); }); // bài thử hỏng g
 export function batTienTrinh({ duLieu, cong, gio, env = {}, goc = GOC }) {
   const con = spawn(process.execPath, ['--import', NGHE_TIN, 'server.mjs'], {
     cwd: goc, stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
-    env: { ...process.env, NODE_TEST_CONTEXT: '', HOST: '::1', PORT: String(cong), DU_LIEU: duLieu, GIO_GIA: gio ?? '', ...env },
+    env: { ...process.env, NODE_TEST_CONTEXT: '', SMTP_HOST: '127.0.0.1', SMTP_PORT: '1', HOST: '::1', PORT: String(cong), DU_LIEU: duLieu, GIO_GIA: gio ?? '', ...env },
   });
   dangChay.add(con);
   const tt = { con, nhatKy: '' };

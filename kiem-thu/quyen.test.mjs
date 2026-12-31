@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
 import { TUYEN, moQuan } from './do-nghe.mjs';
 
-const CONG_KHAI = ['GET /api/suc-khoe', 'GET /api/khoi-dau', 'POST /api/dang-ky', 'POST /api/dang-nhap', 'POST /api/dang-nhap/google', 'POST /api/dang-xuat', 'GET /api/toi'];
+const CONG_KHAI = ['GET /api/suc-khoe', 'GET /api/khoi-dau', 'POST /api/dang-ky', 'POST /api/dang-nhap', 'POST /api/dang-nhap/google', 'POST /api/khach', 'POST /api/dang-xuat', 'GET /api/toi'];
 const CAN_DANG_NHAP = ['PATCH /api/toi', 'POST /api/toi/mat-khau', 'GET /api/don', 'POST /api/don', 'GET /api/don/:id', 'PATCH /api/don/:id', 'POST /api/don/:id/huy', 'POST /api/don/:id/danh-gia'];
 const duocPhep = (ten) => {
   if (CONG_KHAI.includes(ten)) return ['khach', 'nguoi_dung', 'nhan_vien', 'quan_tri'];

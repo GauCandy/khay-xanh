@@ -1,9 +1,11 @@
 // Đăng ký, đăng nhập, thông tin tài khoản.
+import { randomUUID } from 'node:crypto';
 import { chay, giaoDich, mot } from './csdl.mjs';
 import { caiDat } from './cai-dat.mjs';
 import { kiemTraThe } from './google.mjs';
 import { Loi, chuanSdt, chuoi, laSdt, loiO } from './loi.mjs';
 import { loi } from './loi-co-y.mjs';
+import { laThu } from './thu.mjs';
 import { bamMatKhau, boDem, dongMoiPhien, dungMatKhau, gioiHan, loiMatKhau, moPhien, taTaiKhoan, traLuot } from './xac-thuc.mjs';
 
 export const laEmail = (s) => s.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s);
@@ -23,7 +25,30 @@ export function kiemThongTin(yc, o) {
   if ('donVi' in yc) ra.don_vi = chuoi(yc.donVi, 60);
   return ra;
 }
-const vao = (c, tk) => { moPhien(c.req, c.res, tk); return { toi: taTaiKhoan(mot('SELECT * FROM tai_khoan WHERE id = ?', tk.id)) }; };
+const vao = (c, tk) => {
+  // Đang đặt với tư cách khách mà đăng nhập thì các đơn vừa đặt theo về tài khoản
+  if (c.toi?.email_khach && !tk.email_khach && tk.vai_tro === 'nguoi_dung') chay('UPDATE OR IGNORE don SET tai_khoan_id = ? WHERE tai_khoan_id = ?', tk.id, c.toi.id);
+  moPhien(c.req, c.res, tk); return { toi: taTaiKhoan(mot('SELECT * FROM tai_khoan WHERE id = ?', tk.id)) };
+};
+
+/** Đặt không cần tài khoản: chỉ hỏi email để gửi hóa đơn. Email này không xác minh nên không bao giờ mở ra tài khoản hay đơn của ai khác. Đang là khách thì đổi email. */
+export function vaoKhach(c) {
+  if (!caiDat().choKhach) throw new Loi(403, 'Căng tin đang tắt đặt cơm không cần tài khoản. Bạn đăng nhập nhé.', { ma: 'tat-khach' });
+  const email = chuoi(c.than.email, 121).toLowerCase();
+  const l = !laThu(email) ? 'Nhập email có dạng ten@gmail.com.' : kiemTenMien(email);
+  if (l) throw loiO({ email: l });
+  if (c.toi && !c.toi.email_khach) throw new Loi(409, 'Bạn đang đăng nhập rồi, đặt cơm luôn được.');
+  gioiHan(`khach:${c.ip}`, 300, 10); // cả trường có thể chung một địa chỉ mạng nên để rộng
+  const ten = email.split('@')[0].slice(0, 40);
+  if (c.toi) {
+    chay('UPDATE tai_khoan SET email_khach = ?, ten = ? WHERE id = ?', email, ten, c.toi.id);
+    return { toi: taTaiKhoan(mot('SELECT * FROM tai_khoan WHERE id = ?', c.toi.id)) };
+  }
+  chay("DELETE FROM tai_khoan WHERE email_khach <> '' AND tao_luc < ? AND id NOT IN (SELECT tai_khoan_id FROM don) AND id NOT IN (SELECT tai_khoan_id FROM phien WHERE het_han > ?)", Date.now() - 864e5, Date.now()); // người chỉ ghé qua, không đặt gì
+  const { lastInsertRowid } = chay("INSERT INTO tai_khoan (email, email_khach, ten, vai_tro, nguon, tao_luc) VALUES (?, ?, ?, 'nguoi_dung', 'dang_ky', ?)", `khach:${randomUUID()}`, email, ten, Date.now());
+  c.ma = 201;
+  return vao(c, mot('SELECT * FROM tai_khoan WHERE id = ?', Number(lastInsertRowid)));
+}
 
 export async function dangKy(c) {
   const yc = c.than;
@@ -92,7 +117,9 @@ export async function dangNhapGoogle(c) {
   return vao(c, tk);
 }
 
+const chanKhach = (c) => { if (c.toi.email_khach) throw new Loi(409, 'Bạn đang đặt với tư cách khách. Tạo tài khoản thì mới có hồ sơ và mật khẩu.', { ma: 'la-khach' }); };
 export function suaToi(c) {
+  chanKhach(c);
   const o = {};
   const t = kiemThongTin(c.than, o);
   if (c.toi.vai_tro !== 'nguoi_dung') { delete t.loai; delete o.loai; } else if (t.ma_so === '' && !o.maSo) o.maSo = (t.loai ?? c.toi.loai) === 'giao_vien' ? 'Nhập mã giáo viên.' : 'Nhập mã sinh viên.';
@@ -104,6 +131,7 @@ export function suaToi(c) {
 }
 
 export async function doiMatKhau(c) {
+  chanKhach(c);
   gioiHan(`mk:${c.toi.id}`, 8, 10);
   const tam = c.toi.phai_doi_mk ? 'mật khẩu tạm' : 'mật khẩu hiện tại';
   const trong = { ...(c.toi.mat_khau && !c.than.cu && { cu: `Nhập ${tam}.` }), ...(!c.than.moi && { moi: 'Nhập mật khẩu mới.' }) };

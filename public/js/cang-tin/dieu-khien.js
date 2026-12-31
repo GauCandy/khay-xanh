@@ -4,10 +4,10 @@
 // Hai trang HTML phải cùng có các mã: tieu-de, suat, form-dat, bao, doc-len, to-khay, doc-to, v-thuc-don, v-dat, v-vao, v-don.
 import { goi } from '../chung/goi.js';
 import { docBuoi, gio, maBuoi, maNgay, TEN_CA } from '../chung/chu.js';
-import { CHOT_DON, MAT_MANG, TAM_NGUNG, TOI, TOI_DA_COM, TOI_DA_KHAY, TOI_DA_NUOC, bayGio, buoiDaChon, chonBuoi, daTaiLau, hen, khiMang, khiTai, taiLai } from './du-lieu.js';
+import { CHO_KHACH, CHOT_DON, CO_GUI_THU, MAT_MANG, TAM_NGUNG, TOI, TOI_DA_COM, TOI_DA_KHAY, TOI_DA_NUOC, bayGio, buoiDaChon, chonBuoi, daTaiLau, hen, khiMang, khiTai, taiLai } from './du-lieu.js';
 import {
   MON, monCua, layKho, khiDoi, luuThongTin, chonKieu, layDiem, dienTheo, tien, sach, hoaDau, tinhTien, vuongMon, vuongKhay, vuongPhieu, boMonVuong, layMuc, layKhay, conChon, soLuong, soLy, lyCuoi, xemKhay,
-  chupPhieu, traPhieu, khayThieu, khayTrong, haMuc, layLyDoi, layNoiMat, nghiNay, layLaiDon, chonNoi, hetLuot, buoiDatDuoc, buoiKhac, themMon, botMon, boLy, chonMuc, moKhay, themKhay, layGoiY, boKhay, donKhayTrong, dongPhieu, cacDiem, layKieu, buoiLuc, cacBuoiLuc, tenBuoi, ngayDu, vuongDat, kiemPhieu, donGui, khopDon, danhDauGui, doiKhoa, donPhieu,
+  chupPhieu, traPhieu, khayThieu, khayTrong, haMuc, layLyDoi, layComBot, layNoiMat, nghiNay, layLaiDon, chonNoi, hetLuot, buoiDatDuoc, buoiKhac, themMon, botMon, boLy, chonMuc, moKhay, themKhay, layGoiY, boKhay, donKhayTrong, dongPhieu, cacDiem, layKieu, buoiLuc, cacBuoiLuc, tenBuoi, ngayDu, vuongDat, kiemPhieu, donGui, khopDon, danhDauGui, doiKhoa, donPhieu,
 } from './kho.js';
 import { bay, mieng, taiSanMieng } from './khay-mon.js';
 import { moHopLy } from './hop-ly.js';
@@ -137,7 +137,7 @@ export function nutDat() {
   if (chan) return { kieu: 'khoa', nhan: `${sach(chan)}${TAM_NGUNG ? '' : ` ${nutBuoiKhac('lk')}`}`, chu: 'Chưa đặt được' };
   if (S.dangGui) return { kieu: 'dat', nhan: '', chu: buoi.hetGio ? 'Đang xem buổi kế tiếp' : 'Đang gửi đơn' };
   if (canDongY()) return { kieu: 'dat', nhan: `${viSaoThoi(docBuoi(buoiDaThay))} Đơn này sẽ giao vào <b>${ngayDu(buoi)}</b>.`, chu: `Đồng ý, đặt cho ${tenBuoi(buoi)}` };
-  if (!TOI) return { kieu: 'dat', nhan: '', chu: `Đăng nhập để ${tenDat().toLowerCase()}` };
+  if (!TOI) return { kieu: 'dat', nhan: '', chu: CHO_KHACH ? 'Tiếp tục' : `Đăng nhập để ${tenDat().toLowerCase()}` };
   if (!loiDat) return { kieu: 'dat', nhan: '', chu: tenDat() };
   return { kieu: 'dat', nhan: `${sach(loiDat.chu)}${loiDat.nut ? ` <button type="button" class="lk" data-viec="${loiDat.nut.viec}">${sach(loiDat.nut.ten)}</button>` : ''}`, chu: loiDat.lai ?? tenDat() };
 }
@@ -283,8 +283,9 @@ function docDuong() {
 }
 /** Trang này chưa vào được thì phải qua trang nào trước. */
 function chanTrang({ ten, so }) {
-  if (['dang-nhap', 'dang-ky'].includes(ten) && TOI) return canQua() || laySau();
+  if (['dang-nhap', 'dang-ky'].includes(ten) && TOI && !TOI.khach) return canQua() || laySau();
   if (CAN_TOI.includes(ten) && !TOI) return '#/dang-nhap';
+  if (['bo-sung', 'doi-mat-khau'].includes(ten) && TOI.khach) return '#/tai-khoan';
   if (ten === 'bo-sung' && (TOI.vaiTro !== 'nguoi_dung' || TOI.loai)) return '#/tai-khoan';
   if (TOI?.phaiDoiMatKhau && ['dat', 'don', 'tai-khoan'].includes(ten)) { nhoSau(ten === 'tai-khoan' ? '' : `#/${ten}${so ? `/${so}` : ''}`); return '#/doi-mat-khau'; }
   return '';
@@ -342,11 +343,14 @@ export function toiNhom(id) {
 }
 
 // ---------- Chọn món ----------
-/** Chưa đăng nhập thì chỉ xem thực đơn. Bấm lấy món là sang trang đăng nhập, xong thì về lại đúng chỗ đang xem. */
+/** Lời mời khi chưa đăng nhập mà cũng chưa vào chế độ khách. */
+export const chuMoiVao = () => (CHO_KHACH ? 'Nhập email để chọn món' : 'Đăng nhập để chọn món');
+export const cauMoiVao = () => (!CHO_KHACH ? 'Đăng nhập rồi chọn món nhé' : CO_GUI_THU ? 'Không cần tài khoản, chỉ cần email nhận hóa đơn' : 'Không cần tài khoản, chỉ cần email');
+/** Chưa đăng nhập, chưa nhập email thì chỉ xem thực đơn. Bấm lấy món là sang trang đăng nhập, xong thì về lại đúng chỗ đang xem. */
 function moiDangNhap() {
   if (TOI || !S.buoi?.daLen) return false;
   nhoSau('');
-  baoSauKhiChuyen('Bạn đăng nhập rồi chọn món nhé.');
+  baoSauKhiChuyen(CHO_KHACH ? 'Nhập email là chọn món được ngay.' : 'Bạn đăng nhập rồi chọn món nhé.');
   $('to-khay').close();
   location.hash = '#/dang-nhap';
   return true;
@@ -526,7 +530,7 @@ async function datLai(id) {
   if (!kq) { bao(`Mỗi đơn tối đa ${TOI_DA_KHAY} khay, phiếu đang có nhiều khay rồi nên không thêm được đơn này.`); return; }
   chonNoi({ diemId: d.diemId, phong: d.phong, meId: d.me.id });
   if (d.ghiChu) luuThongTin({ ghiChu: d.ghiChu });
-  const thieu = [kq.doi.length && `Mức suất cũ không còn bán nên đổi sang suất ${kq.doi.map(tien).join(', ')}.`, kq.bo.length && `${S.buoi ? hoaDau(tenBuoi(S.buoi)) : 'Buổi này'} thiếu ${kq.bo.join(', ')}, bạn chọn món khác nhé.`, kq.pha.length && `${kq.pha.join(', ')} không còn món thêm như lần trước.`].filter(Boolean).join(' ');
+  const thieu = [kq.doi.length && `Mức suất cũ không còn bán nên đổi sang suất ${kq.doi.map(tien).join(', ')}.`, kq.bo.length && `${S.buoi ? hoaDau(tenBuoi(S.buoi)) : 'Buổi này'} thiếu ${kq.bo.join(', ')}, bạn chọn món khác nhé.`, kq.pha.length && `${kq.pha.join(', ')} không còn món thêm như lần trước.`, kq.com && `Mỗi khay giờ lấy nhiều nhất ${TOI_DA_COM} phần cơm.`].filter(Boolean).join(' ');
   if (cu.khay.some((k) => k.mon.length) || Object.keys(cu.nuoc).length) choHoanTac = cu;
   baoSauKhiChuyen(`${du}${kq.khay ? `Đã đưa ${kq.khay > 1 ? `${kq.khay} khay` : 'khay cơm'} vào phiếu` : 'Đã đưa nước vào phiếu'}${S.buoi ? ` cho ${tenBuoi(S.buoi)}` : ''}. ${thieu}`.trim(), choHoanTac === cu ? HOAN_TAC : undefined);
   // Đủ món thì qua luôn chỗ xem lại và đặt. Thiếu món thì về đúng chỗ chọn món
@@ -566,7 +570,7 @@ document.addEventListener('click', (e) => {
   const cu = cuTruoc;
   if (cu && nay.luc - cu.luc < 450) {
     const cung = nay.o && (nay.o === cu.o || (khoaCua(nay.o) && khoaCua(nay.o) === khoaCua(cu.o)));
-    if (cung ? MOT_LAN.test(nay.o.dataset.viec) : e.detail && Math.hypot(nay.x - cu.x, nay.y - cu.y) < 10) { e.preventDefault(); e.stopPropagation(); return; }
+    if (cung ? MOT_LAN.test(nay.o.dataset.viec) || nay.o.matches('[data-canh]') || (nay.o.matches('[data-chau]') && nay.o.querySelector('[data-canh]')) : e.detail && Math.hypot(nay.x - cu.x, nay.y - cu.y) < 10) { e.preventDefault(); e.stopPropagation(); return; }
   }
   cuTruoc = nay.o && nay;
 }, true);
@@ -657,6 +661,7 @@ export function chay(m) {
     if (tuMayChu && moi.length && S.trang.ten === 'thuc-don') bao(`${moi.map((x) => x.ten).join(', ')} ${moi.every((x) => x.het) ? 'vừa hết' : 'không bán buổi này'}.`, { ten: 'Đổi món', viec: 'doi-mon' });
     else if (tuMayChu && moi.length && S.trang.ten === 'dat' && !S.dangGui) doc(`${moi.map((x) => x.ten).join(', ')} không đặt được nữa.`); // trang đặt đã có câu nhắc ngay trên nút
     if (layNoiMat() && S.trang.ten === 'dat' && !S.dangGui) bao('Nơi bạn chọn vừa ngừng nhận cơm. Chọn nơi khác nhé.');
+    if (layComBot()) bao(`Căng tin vừa đổi, mỗi khay giờ lấy nhiều nhất ${TOI_DA_COM} phần cơm. Phiếu của bạn đã bớt theo.`);
     const ly = layLyDoi();
     if (ly.length && ['thuc-don', 'dat'].includes(S.trang.ten)) bao(`Món gọi thêm cho ${ly.join(', ')} vừa thôi bán nên đã bỏ ra. Xem lại ly trước khi đặt nhé.`);
     if (dauToi() === toiCu) return;

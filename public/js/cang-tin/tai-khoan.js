@@ -1,7 +1,7 @@
 // Đăng nhập, đăng ký, bổ sung hồ sơ, đổi mật khẩu và phần chung của trang tài khoản. Cách bày trang tài khoản ở xem-tai-khoan.js (máy tính) và ../dien-thoai/toi.js.
 import { goi } from '../chung/goi.js';
 import { LOAI, VAI_TRO, sach } from '../chung/chu.js';
-import { KIEU_GIAO, SDT_CANG_TIN, TOI, datToi, hen, taiLai } from './du-lieu.js';
+import { CHO_KHACH, CO_GUI_THU, KIEU_GIAO, SDT_CANG_TIN, TOI, datToi, hen, taiLai } from './du-lieu.js';
 import { dienTheo, dongPhieu, donPhieu, layKho, luuThongTin, quenNguoi } from './kho.js';
 import { layDs, nutTel, suaDon } from './don.js';
 import { duocGoogle, quenGoogle, veNutGoogle } from './google.js';
@@ -11,7 +11,7 @@ import { $, bao, baoSauKhiChuyen, doc, hienLoi, hoi, khiGui, nutGui, oChon, oMat
 export const TRANG_VAO = ['dang-nhap', 'dang-ky', 'bo-sung', 'doi-mat-khau', 'tai-khoan'];
 const gui = (...x) => hen(goi(...x), 20000);
 /** Gọi khách bằng tên, còn tài khoản làm việc như "Quản trị", "Cô Hạnh" thì gọi cả cụm. */
-export const tenGoi = (t = TOI) => (t.vaiTro === 'nguoi_dung' && t.goi) || t.ten || t.email;
+export const tenGoi = (t = TOI) => (t.khach ? 'Khách' : t.vaiTro === 'nguoi_dung' && t.goi ? t.goi : t.ten || t.email);
 
 // ---------- Đăng nhập xong thì về đâu ----------
 const O_SAU = 'khay-xanh:ve-sau';
@@ -25,7 +25,7 @@ export function laySau() {
   return /^#\/(dat|don)(\/\d+)?$/.test(sau) ? sau : '#/';
 }
 /** Trang phải qua trước khi dùng tiếp, hoặc '' nếu không vướng gì. */
-export const canQua = () => (TOI?.phaiDoiMatKhau ? '#/doi-mat-khau' : TOI?.vaiTro === 'nguoi_dung' && !TOI.loai ? '#/bo-sung' : '');
+export const canQua = () => (TOI?.phaiDoiMatKhau ? '#/doi-mat-khau' : TOI?.vaiTro === 'nguoi_dung' && !TOI.loai && !TOI.khach ? '#/bo-sung' : '');
 function diTiep() {
   const den = canQua() || laySau();
   if (den === laySau()) nhoSau('');
@@ -37,7 +37,7 @@ async function vaoXong(toi) {
   datToi(toi);
   await taiLai(true); // nơi nhận lần trước và số đơn đã đặt của người này
   dienTheo(toi);
-  if (!canQua()) baoSauKhiChuyen(`Chào ${tenGoi()}, bạn đã đăng nhập.`);
+  if (!canQua()) baoSauKhiChuyen(toi.khach ? `Bạn chọn món được rồi. ${CO_GUI_THU ? 'Hóa đơn sẽ gửi về' : 'Email của bạn:'} ${toi.email}.` : `Chào ${tenGoi()}, bạn đã đăng nhập.`);
   diTiep();
 }
 
@@ -99,6 +99,12 @@ async function dungGoogle() {
   }
 }
 
+/** Đặt không cần tài khoản: chỉ một ô email, đứng trên cùng vì là cách nhanh nhất. Đang là khách rồi mà mở trang này tức là muốn đăng nhập, nên thôi mời. */
+const oKhach = () => (!CHO_KHACH || TOI ? '' : `<section class="vao-khach" aria-labelledby="vao-khach-ten"><h2 id="vao-khach-ten">Đặt không cần tài khoản</h2>
+  <form id="f-khach">${oNhap('email', CO_GUI_THU ? 'Email để nhận hóa đơn' : 'Email của bạn', 'type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" enterkeyhint="go" placeholder="ten@gmail.com"')}${nutGui('Tiếp tục')}</form></section>
+  <p class="hoac"><span>hoặc đăng nhập</span></p>`);
+const ganKhach = () => { if ($('f-khach')) khiGui($('f-khach'), async (d) => vaoXong((await gui('POST', '/api/khach', d)).toi)); };
+
 // ---------- Từng trang ----------
 let daGo = {}; // các ô đã gõ, trừ mật khẩu: qua lại giữa Đăng nhập và Đăng ký thì khỏi gõ lại
 function giuChu(f) {
@@ -108,12 +114,12 @@ function giuChu(f) {
 
 function khungVao(o, trong) {
   o.innerHTML = `<div class="vao-form">${trong}</div>`;
-  return o.querySelector('form');
+  return o.querySelector('form:not(#f-khach)');
 }
 
 const VE = {
   'dang-nhap': (o) => {
-    const f = khungVao(o, `${oGoogle()}<form>
+    const f = khungVao(o, `${oKhach()}${oGoogle()}<form>
       ${oNhap('email', 'Email hoặc tên đăng nhập', 'type="text" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="120" enterkeyhint="next"')}
       ${oMatKhau('matKhau', 'Mật khẩu', 'autocomplete="current-password" maxlength="200" enterkeyhint="go"')}
       ${nutGui('Đăng nhập')}</form>
@@ -121,6 +127,7 @@ const VE = {
       <div class="vao-doi"><p>Chưa có tài khoản?</p><a class="nut nut-vien" href="#/dang-ky">Tạo tài khoản</a></div>`);
     giuChu(f);
     khiGui(f, async (d) => vaoXong((await gui('POST', '/api/dang-nhap', d)).toi));
+    ganKhach();
     dungGoogle();
   },
 
@@ -184,9 +191,22 @@ function nhacTaiKhoan(t) {
   return '';
 }
 
+/** Khách không có tài khoản: đổi email nhận hóa đơn, hoặc tạo tài khoản để lần sau khỏi nhập lại. */
+function veTrangKhach(o) {
+  const f = khungVao(o, `<form>${oNhap('email', CO_GUI_THU ? 'Email nhận hóa đơn' : 'Email của bạn', 'type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" enterkeyhint="done"', TOI.email, CO_GUI_THU ? '' : 'Căng tin chưa bật gửi hóa đơn qua email. Đặt xong bạn chụp lại phiếu nhé.')}${nutGui('Lưu email')}</form>
+    <div class="vao-doi"><p>Có tài khoản thì lần sau web nhớ tên, số điện thoại và đơn đã đặt. Đơn bạn vừa đặt cũng theo về tài khoản.</p><a class="nut nut-vien" href="#/dang-nhap">Đăng nhập</a><a class="nut nut-vien" href="#/dang-ky">Tạo tài khoản</a></div>
+    <div class="vao-doi"><a class="lk" href="#/don">Xem đơn đã đặt</a><button type="button" class="lk" data-viec="dang-xuat">Thoát chế độ khách</button></div>`);
+  khiGui(f, async (d) => {
+    const cu = TOI.ten;
+    datToi((await gui('POST', '/api/khach', d)).toi);
+    if (layKho().ten === cu) luuThongTin({ ten: TOI.ten });
+    bao(CO_GUI_THU ? `Đơn sau sẽ gửi hóa đơn về ${TOI.email}.` : 'Đã lưu email.');
+  });
+}
 function veTaiKhoan(o, sua) {
   const t = TOI;
   dangHien = dauHien();
+  if (t.khach) { veTrangKhach(o); return; }
   const khach = t.vaiTro === 'nguoi_dung';
   const vai = khach ? LOAI[t.loai] ?? 'Chưa rõ sinh viên hay giáo viên' : VAI_TRO[t.vaiTro];
   const nhan = MA_SO[t.loai ?? 'sinh_vien'];
@@ -245,18 +265,19 @@ export function dauTrangVao(ten) {
   if (ten === 'dang-ky') return ['Tạo tài khoản', conNguyen];
   if (ten === 'bo-sung') return [`Chào ${tenGoi()}`, 'Cho căng tin biết bạn là sinh viên hay giáo viên, chỉ hỏi một lần này.'];
   if (ten === 'doi-mat-khau') return [TOI.coMatKhau ? 'Đổi mật khẩu' : 'Đặt mật khẩu', TOI.phaiDoiMatKhau ? 'Bạn đang dùng mật khẩu tạm. Đặt mật khẩu riêng rồi dùng tiếp.' : TOI.coMatKhau ? '' : 'Để lần sau đăng nhập được bằng email, không cần Google.'];
-  return ['Tài khoản', ''];
+  return TOI?.khach ? ['Khách', 'Bạn đang đặt cơm không cần tài khoản.'] : ['Tài khoản', ''];
 }
 
 export const veTrangVao = (ten, o) => { VE[ten](o); };
 
 export async function dangXuat() {
-  if (dongPhieu().length && !(await hoi('Đăng xuất nhé?', 'Món bạn đang chọn dở sẽ bị bỏ, để người dùng máy sau không thấy.', 'Đăng xuất', 'Ở lại'))) return;
+  const laKhach = TOI?.khach;
+  if (TOI?.khach && layDs()?.length) { if (!(await hoi('Thoát chế độ khách?', 'Máy này sẽ không xem lại hay huỷ được các đơn bạn đã đặt nữa.', 'Thoát', 'Ở lại'))) return; } else if (dongPhieu().length && !(await hoi('Đăng xuất nhé?', 'Món bạn đang chọn dở sẽ bị bỏ, để người dùng máy sau không thấy.', 'Đăng xuất', 'Ở lại'))) return;
   try { await gui('POST', '/api/dang-xuat'); } catch (e) { bao(e.message); return; }
   quenGoogle();
   datToi(null);
   quenNguoi();
   donPhieu(); // máy dùng chung thì người sau không thấy khay của người trước
-  baoSauKhiChuyen('Đã đăng xuất.');
+  baoSauKhiChuyen(laKhach ? 'Đã thoát chế độ khách.' : 'Đã đăng xuất.');
   if (location.hash === '#/') dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = '#/';
 }

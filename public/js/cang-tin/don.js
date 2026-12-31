@@ -1,7 +1,7 @@
 // Đơn đã đặt: lấy từ máy chủ, tự cập nhật khi còn đơn đang chờ, sửa nơi nhận, huỷ, chấm sao. Đặt lại món thì động tới phiếu nên nằm ở dieu-khien.js. Cách bày trên máy tính ở xem-don.js, trên điện thoại ở ../dien-thoai/don.js.
 import { goi } from '../chung/goi.js';
 import { gio, maNgay, ngayGio } from '../chung/chu.js';
-import { SDT_CANG_TIN, THU, TOI, bayGio, datToi, hen, taiLai } from './du-lieu.js';
+import { CO_GUI_THU, SDT_CANG_TIN, THU, TOI, bayGio, datToi, hen, taiLai } from './du-lieu.js';
 import { veKhay } from './khay-mon.js';
 import { MON, hoaDau, sach, tien } from './kho.js';
 import { $, bao, doc, hoi } from './manh.js';
@@ -128,6 +128,8 @@ export const dongDon = (dong, them = () => '') => `<ul class="phieu-mon phieu-do
 export const nutTel = (so, chu, lop = 'nut') => `<a class="${lop}" href="tel:${sach(so.replace(/[^\d+]/g, ''))}">${chu}</a>`;
 /** Căng tin chưa để số thì mời ra quầy, đừng bảo gọi mà không có số nào để gọi. */
 export const goiCangTin = (khi) => `<p class="nhac">${khi} thì ${SDT_CANG_TIN ? `gọi căng tin ${nutTel(SDT_CANG_TIN, sach(SDT_CANG_TIN), 'lk')}` : 'ra quầy hỏi căng tin'}.</p>`;
+/** Khách không có tài khoản: hóa đơn đã gửi chưa, gửi về đâu. */
+export const dongHoaDon = (d) => (!d.email || d.trangThai === 'huy' ? '' : `<p class="nhac hoa-don">${d.daGuiThu ? `Hóa đơn đã gửi về <b>${sach(d.email)}</b>. Chưa thấy thì xem trong mục Thư rác.` : CO_GUI_THU ? `Hóa đơn đang gửi về <b>${sach(d.email)}</b>.` : 'Căng tin chưa gửi được hóa đơn qua email. Bạn chụp lại phiếu này nhé.'}</p>`);
 /** Khách sửa mà không kịp: nói vì sao, rồi chỉ chỗ hỏi. */
 export const baoHetSua = (viSao) => bao(`${viSao} Cần đổi gấp thì ${SDT_CANG_TIN ? 'gọi' : 'ra quầy hỏi'} căng tin.`, SDT_CANG_TIN ? { ten: 'Gọi', viec: 'goi-cang-tin' } : undefined);
 

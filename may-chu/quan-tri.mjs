@@ -47,7 +47,7 @@ export function tongQuan(tim) {
     tu, den, ...chinh, theoNgay,
     monChay: nhieu(`SELECT m.ten, m.loai, SUM(m.sl) AS sl FROM don_mon m JOIN don_dong g ON g.id = m.dong_id JOIN don d ON d.id = g.don_id
       WHERE d.ngay BETWEEN ? AND ? AND d.trang_thai <> 'huy' AND m.loai <> 'com' GROUP BY m.mon_id ORDER BY sl DESC, m.ten LIMIT 10`, ...k).map((x) => ({ ...x })),
-    theoLoai: nhieu(`SELECT COALESCE(t.loai, 'chua_khai') AS loai, COUNT(*) AS don, SUM(d.so_khay) AS suat FROM don d JOIN tai_khoan t ON t.id = d.tai_khoan_id
+    theoLoai: nhieu(`SELECT COALESCE(t.loai, CASE t.email_khach WHEN '' THEN 'chua_khai' ELSE 'khach' END) AS loai, COUNT(*) AS don, SUM(d.so_khay) AS suat FROM don d JOIN tai_khoan t ON t.id = d.tai_khoan_id
       WHERE d.ngay BETWEEN ? AND ? AND d.trang_thai <> 'huy' GROUP BY 1 ORDER BY don DESC`, ...k).map((x) => ({ ...x })),
     theoNoi: nhieu("SELECT p.ten, COUNT(*) AS don FROM don d JOIN diem_giao p ON p.id = d.diem_id WHERE d.ngay BETWEEN ? AND ? AND d.trang_thai <> 'huy' GROUP BY p.id ORDER BY don DESC", ...k).map((x) => ({ ...x })),
     danhGia: { ...mot("SELECT COUNT(*) AS so, ROUND(AVG(g.sao), 1) AS trungBinh FROM danh_gia g JOIN don d ON d.id = g.don_id WHERE d.trang_thai = 'xong' AND d.ngay BETWEEN ? AND ?", ...k) },
@@ -260,7 +260,7 @@ export function xoaDiem(toi, id) {
 // ---------- Tài khoản ----------
 export function dsTaiKhoan(tim) {
   const trang = docTrang(tim);
-  const dk = ['1'];
+  const dk = ["email_khach = ''"]; // khách đặt không cần tài khoản thì xem ở mục Đơn hàng
   const so = [];
   const them = (cot, ten, cho) => { const v = tim.get(ten); if (v && cho.includes(v)) { dk.push(`${cot} = ?`); so.push(v); } };
   them('vai_tro', 'vaiTro', ['quan_tri', 'nhan_vien', 'nguoi_dung']);
@@ -318,6 +318,7 @@ export function suaTaiKhoan(toi, id, yc) {
 }
 export async function datLaiMatKhau(toi, id) {
   const tk = layTk(id);
+  if (tk.email_khach) throw new Loi(409, 'Đây là khách đặt không cần tài khoản nên không có mật khẩu.');
   if (tk.id === toi.id) throw new Loi(409, 'Đổi mật khẩu của chính bạn ở mục Tài khoản của tôi.');
   const mk = matKhauTam();
   // Bấm hai lần liền thì chỉ lần đầu có tác dụng, để mật khẩu tạm đang hiện trên màn hình luôn là mật khẩu đúng
@@ -330,7 +331,7 @@ export async function datLaiMatKhau(toi, id) {
 // ---------- Cài đặt, đánh giá, nhật ký ----------
 const TEN_CAI_DAT = {
   caBan: 'buổi nhận đơn', chotDon: 'giờ chốt đơn buổi trưa', chotDonToi: 'giờ chốt đơn buổi tối', meGiao: 'khung giờ giao buổi trưa', meGiaoToi: 'khung giờ giao buổi tối', nghiTuan: 'ngày nghỉ trong tuần', nghiLe: 'ngày nghỉ lễ', phi: 'tiền ship', toiDaKhay: 'số khay mỗi đơn', toiDaCom: 'số phần cơm mỗi khay', toiDaNuoc: 'số ly nước mỗi đơn',
-  suatToiDa: 'số suất buổi trưa', suatToiDaToi: 'số suất buổi tối', donToiDa: 'số đơn mỗi người', tamNgung: 'tạm ngừng nhận đơn', dongNgay: 'ngày nghỉ đột xuất', themNuoc: 'món gọi thêm cho nước', diaChi: 'địa chỉ căng tin', loiNhan: 'thông báo đầu trang', sdtCangTin: 'số điện thoại căng tin', tenMienEmail: 'tên miền email',
+  suatToiDa: 'số suất buổi trưa', suatToiDaToi: 'số suất buổi tối', donToiDa: 'số đơn mỗi người', tamNgung: 'tạm ngừng nhận đơn', dongNgay: 'ngày nghỉ đột xuất', themNuoc: 'món gọi thêm cho nước', diaChi: 'địa chỉ căng tin', loiNhan: 'thông báo đầu trang', sdtCangTin: 'số điện thoại căng tin', tenMienEmail: 'tên miền email', choKhach: 'đặt không cần tài khoản',
   googleClientId: 'Google Client ID', nganHang: 'tài khoản nhận chuyển khoản', noelDen: 'ngày tắt trang trí', goiY: 'khay gợi ý',
 };
 /** Ghi cả giá trị cũ và mới, để sau này còn biết ai đổi gì từ bao nhiêu sang bao nhiêu. */

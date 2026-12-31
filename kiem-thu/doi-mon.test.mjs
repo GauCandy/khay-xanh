@@ -55,6 +55,15 @@ describe('đổi món trong phiếu', () => {
     await het('tra-thai', false);
   });
 
+  test('khay không cơm không canh mà khách thôi lấy món cuối thì phải huỷ đơn, không để khay rỗng vẫn thu tiền', async () => {
+    const { d } = await datDon({ khay: [{ ...khay('s25', ['thit-kho'], ''), com: 0 }, khay()] });
+    const r = await doi(d, { ...cho(d, 0, 'thit-kho'), viec: 'bo' });
+    assert.equal(r.ma, 409);
+    assert.match(r.than.loi, /Khay này chỉ có món này/);
+    assert.equal((await doc(d.id)).dong[0].mon.find((m) => m.id === 'thit-kho').sl, 1, 'bị từ chối thì phiếu giữ nguyên');
+    assert.equal((await doi(d, { ...cho(d, 1, 'thit-kho'), viec: 'bo' })).ma, 200, 'khay còn thứ khác thì vẫn thôi lấy được');
+  });
+
   test('chỉ nhận món cùng loại đang bán, đúng món người bấm đang thấy, phiếu chưa đóng xong, và phải là nhân viên', async () => {
     const { ai, d } = await datDon();
     const o = cho(d, 0, 'thit-kho');

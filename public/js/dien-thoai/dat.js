@@ -1,6 +1,6 @@
 // Trang đặt cơm trên điện thoại: xem lại phiếu, chọn nơi nhận, người nhận. Tổng tiền và nút đặt nằm ở thanh đáy, xem trang.js.
 import { coTuy } from '../chung/do-uong.js';
-import { KIEU_GIAO, ME_GIAO, THEM_NUOC, TOI } from '../cang-tin/du-lieu.js';
+import { CO_GUI_THU, KIEU_GIAO, ME_GIAO, THEM_NUOC, TOI } from '../cang-tin/du-lieu.js';
 import { MON, cacBuoiLuc, cacDiem, chonKieu, chuPhi, conChon, datTenKhay, dongPhieu, hoaDau, layDiem, layKho, layKieu, luuThongTin, ngayDu, sach, tenBuoi, tenKemAi, tien, tinhTien, vuongKhay } from '../cang-tin/kho.js';
 import { anh, veKhay } from '../cang-tin/khay-mon.js';
 import { anhNuoc } from '../cang-tin/hop-ly.js';
@@ -151,6 +151,7 @@ function dungForm() {
       <div class="ds-me" id="o-me"></div>
       <p class="loi" id="loi-me" data-loi="me" hidden></p></fieldset>
     <fieldset id="khoi-nguoi"><legend id="hoi-nguoi"></legend>
+      <p class="nhac-khach" id="nhac-khach"></p>
       <div class="nguoi" id="nguoi-gon"><p></p><button type="button" class="lk" data-viec="sua-nguoi">Sửa<span class="an-chu"> tên và số điện thoại</span></button></div>
       <div id="nguoi-o">${oNhap('ten', 'Tên', 'type="text" autocomplete="name" maxlength="40" enterkeyhint="next"')}
         ${oNhap('sdt', 'Số điện thoại', 'type="tel" inputmode="tel" autocomplete="tel" maxlength="16" enterkeyhint="done"')}</div></fieldset>
@@ -171,8 +172,14 @@ export function veForm() {
   $('khoi-nguoi').hidden = !TOI;
   $('chua-vao').hidden = Boolean(TOI);
   $('hoi-nguoi').textContent = { quay: 'Ai ra quầy lấy?', '': `Ai nhận ${cheGi()}?` }[k.kieuId] ?? 'Bạn ship gọi cho ai?';
-  $('nguoi-gon').hidden = moNguoi;
-  $('nguoi-o').hidden = !moNguoi;
+  // Khách không có tài khoản: ra quầy lấy thì khỏi hỏi tên và số, nhờ ship thì có số bạn ship mới gọi được, nhưng không bắt buộc
+  const khach = Boolean(TOI?.khach);
+  const khoiHoi = khach && k.kieuId === 'quay';
+  $('nhac-khach').hidden = !khach;
+  veLai($('nhac-khach'), khach ? `${CO_GUI_THU ? 'Hóa đơn gửi về' : 'Email của bạn:'} <b>${sach(TOI.email)}</b> <a class="lk" href="#/tai-khoan">Đổi</a>` : '');
+  f.elements.sdt.labels[0].textContent = khach ? 'Số điện thoại, không bắt buộc' : 'Số điện thoại';
+  $('nguoi-gon').hidden = moNguoi || khoiHoi;
+  $('nguoi-o').hidden = !moNguoi || khoiHoi;
   $('nguoi-gon').firstElementChild.innerHTML = `<b>${sach(k.ten)}</b>${sach(k.sdt)}`;
 }
 export const moForm = () => { const { ten, sdt } = layKho(); moNguoi = !ten || !sdt; };

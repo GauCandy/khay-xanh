@@ -15,6 +15,9 @@ describe('dữ liệu lạ', () => {
   const TRUONG = {
     'POST /api/dang-ky': { email: 'x@truong.edu.vn', matKhau: 'abcdefgh1', ten: 'A', sdt: '0912345678', loai: 'sinh_vien', maSo: 'SV1', donVi: 'X' },
     'POST /api/dang-nhap': { email: 'x@truong.edu.vn', matKhau: 'abcdefgh1' },
+    'POST /api/khach': { email: 'khach@gmail.com' },
+    'PUT /api/qt/gui-thu': { email: 'cangtin@gmail.com', matKhau: 'abcd' },
+    'POST /api/qt/gui-thu/thu': { den: 'cangtin@gmail.com' },
     'POST /api/dang-nhap/google': { the: 'a.b.c' },
     'PATCH /api/toi': { ten: 'A', sdt: '0912345678', loai: 'sinh_vien', maSo: 'SV1', donVi: 'X' },
     'POST /api/toi/mat-khau': { cu: 'abcdefgh1', moi: 'abcdefgh2' },
@@ -60,7 +63,7 @@ describe('dữ liệu lạ', () => {
       assert.ok(goc, `${ten} chưa có mẫu dữ liệu trong bài thử`);
       const doan = mau.split('/')[3];
       const id = mau.includes('/don/') ? don.id : doan === 'doi-soat' ? q.ship.id : doan === 'tai-khoan' ? nguoi.id : doan === 'chi' ? 1 : MA_THAT[doan];
-      const ai = /^\/api\/dang/.test(mau) ? q.khach() : /^\/api\/(don|toi)/.test(mau) ? q.an : q.quanTri;
+      const ai = /^\/api\/(dang|khach)/.test(mau) ? q.khach() : /^\/api\/(don|toi)/.test(mau) ? q.an : q.quanTri;
       const cacThan = Object.keys(goc).flatMap((o) => RAC.map((x) => ({ ...goc, [o]: x })));
       cacThan.push({}, JSON.parse('{"__proto__": {"a": 1}, "constructor": {"prototype": 1}}'), Object.fromEntries(Object.keys(goc).map((o) => [o, { toString: 1 }])));
       if (mau === '/api/don') {

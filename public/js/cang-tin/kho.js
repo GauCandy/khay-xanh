@@ -123,10 +123,13 @@ addEventListener('storage', (e) => {
   kho = khop(doc());
   bao();
 });
+let comBot = false; // căng tin vừa hạ số phần cơm mỗi khay nên có khay bị bớt cơm
+/** Lấy ra rồi quên, để báo đúng một lần. */
+export const layComBot = () => { const co = comBot; comBot = false; return co; };
 let noiMat = false; // nơi đang chọn vừa bị căng tin tắt
 /** Lấy ra rồi quên, để báo đúng một lần. */
 export const layNoiMat = () => { const co = noiMat; noiMat = false; return co; };
-khiTai(() => { const { diemId } = kho; kho = khop(kho); noiMat = Boolean(diemId && !kho.diemId); }); // ung-dung.js nghe sau tệp này và tự vẽ lại cả quầy
+khiTai(() => { const { diemId } = kho; if (kho.khay.some((k) => k.mon.length && k.com > TOI_DA_COM)) comBot = true; kho = khop(kho); noiMat = Boolean(diemId && !kho.diemId); }); // ung-dung.js nghe sau tệp này và tự vẽ lại cả quầy
 
 export const layKho = () => kho;
 export const khiDoi = (f) => nguoiNghe.add(f);
@@ -242,10 +245,12 @@ export function chonMuc(muc) {
   return bo;
 }
 
+/** Khay khách đã đụng tới: có món, có canh, hay đã đổi số phần cơm. */
+export const daChon = (k) => k.mon.length > 0 || Boolean(k.canh) || k.com !== 1;
 /** Mở khay khác và bỏ những khay còn trống. i là vị trí trong danh sách hiện tại; khay là khay mới thêm vào cuối. */
 function chuyenKhay(i, khay) {
   const den = khay ?? kho.khay[i];
-  const con = [...kho.khay, ...(khay ? [khay] : [])].filter((k) => k === den || k.mon.length);
+  const con = [...kho.khay, ...(khay ? [khay] : [])].filter((k) => k === den || daChon(k));
   if (con.length > TOI_DA_KHAY) return false;
   ghi({ khay: con, dang: con.indexOf(den) });
   return true;
@@ -287,6 +292,7 @@ export function layLaiDon(don, thay = false) {
   const pha = new Set();
   const bo = new Set();
   const doi = new Set();
+  let com = false;
   const con = (id, ten) => { const m = MON.get(id); if (m && !vuongMon(m)) return true; bo.add(ten); return false; };
   const khay = [];
   const nuoc = thay ? {} : { ...kho.nuoc };
@@ -313,13 +319,15 @@ export function layLaiDon(don, thay = false) {
     if (muc.id !== d.mucId) doi.add(muc.gia);
     const vua = vuaSuat(mon, muc);
     for (const id of mon) if (mon.filter((x) => x === id).length > vua.filter((x) => x === id).length) bo.add(MON.get(id).ten);
-    khay.push({ cua: d.cua ?? '', muc: muc.id, mon: vua, com: vuaCom(d.mon.find((m) => m.loai === 'com')?.sl ?? 0), canh: canh && con(canh.id, canh.ten) ? canh.id : '' });
+    const phanCom = d.mon.find((m) => m.loai === 'com')?.sl ?? 0;
+    com ||= phanCom > TOI_DA_COM;
+    khay.push({ cua: d.cua ?? '', muc: muc.id, mon: vua, com: vuaCom(phanCom), canh: canh && con(canh.id, canh.ten) ? canh.id : '' });
   }
   const cu = thay ? [] : kho.khay.filter((k) => k.mon.length);
   if (cu.length + khay.length > TOI_DA_KHAY) return null;
   const moi = [...cu, ...khay];
   ghi({ nuoc, khay: moi.length ? moi : [khayMoi()], dang: khay.length ? cu.length : Math.max(0, moi.length - 1) });
-  return { khay: khay.length, bo: [...bo], doi: [...doi], pha: [...pha] };
+  return { khay: khay.length, bo: [...bo], doi: [...doi], pha: [...pha], com };
 }
 
 /** Các khay còn chọn được thêm món: [{ i, man, rau, muc }]. muc là mức suất rẻ hơn mà vẫn đủ chỗ cho những món đang có, nếu có. Khay trống không tính. */
@@ -327,8 +335,8 @@ export const khayThieu = () => kho.khay.map((k, i) => ({ i, ...conChon(k), co: k
 const reHon = (k) => { const m = hopSuat(k.mon); return m.gia < layMuc(k.muc).gia ? m : null; };
 /** Đổi các khay này sang mức rẻ hơn vừa đủ món. */
 export const haMuc = (ds) => ghi({ khay: kho.khay.map((k, i) => ({ ...k, muc: ds.find((x) => x.i === i)?.muc?.id ?? k.muc })) });
-/** Vị trí các khay chưa có món nào trong khi khay khác đã có: đặt thì những khay này bị bỏ. */
-export const khayTrong = () => (kho.khay.some((k) => k.mon.length) ? kho.khay.flatMap((k, i) => (k.mon.length ? [] : [i])) : []);
+/** Vị trí các khay chưa có món nào mà đặt thì bị bỏ: khay khác đã có món, hoặc khay này mới có cơm canh khách tự chọn. */
+export const khayTrong = () => { const co = kho.khay.some((k) => k.mon.length); return kho.khay.flatMap((k, i) => (!k.mon.length && (co || daChon(k)) ? [i] : [])); };
 /** Tên các món trong khay (và nước) không đặt được nữa. */
 export const vuongKhay = (k) => [...new Set([...k.mon, ...(k.canh ? [k.canh] : [])])].map((id) => MON.get(id)).filter(vuongMon);
 const vuongNuoc = () => [...new Set(Object.keys(kho.nuoc).map(monCua))].filter(vuongMon);
@@ -373,7 +381,7 @@ export const dongPhieu = () => [
 function vuongDiem(d) {
   if (d.danhCho === 'tat_ca' || (TOI && TOI.vaiTro !== 'nguoi_dung')) return '';
   const thay = d.danhCho === 'giao_vien';
-  if (!TOI) return thay ? 'Thầy cô đăng nhập để chọn' : 'Sinh viên đăng nhập để chọn';
+  if (!TOI || TOI.khach) return thay ? 'Thầy cô đăng nhập để chọn' : 'Sinh viên đăng nhập để chọn';
   if (!TOI.loai) return thay ? 'Dành cho thầy cô' : 'Dành cho sinh viên';
   if (TOI.loai !== d.danhCho) return 'an';
   return TOI.duyet ? '' : 'Đợi căng tin xác nhận tài khoản';
@@ -451,8 +459,9 @@ export function kiemNoi({ kieuId, diem, phong, ten, sdt: so }) {
   const quay = kieuId === 'quay'; // ra quầy lấy thì không có bạn ship nào
   if (!diem) loi.diem = { sanh: 'Bạn chưa chọn sảnh.', phong: 'Bạn chưa chọn nhà.' }[kieuId] ?? 'Bạn chưa chọn nơi nhận.';
   else if (diem.hoi && !gon(phong)) loi.phong = 'Ghi rõ phòng để bạn ship tìm đúng chỗ.';
-  if (!gon(ten)) loi.ten = `Nhập tên để ${quay ? 'căng tin' : 'bạn ship'} gọi đúng người.`;
-  if (!sdt) loi.sdt = `Nhập số điện thoại để ${quay ? 'căng tin gọi khi cần' : 'bạn ship gọi khi tới nơi'}.`;
+  const khach = TOI?.khach; // khách không có tài khoản thì chỉ bắt buộc email, đã nhập từ trước
+  if (!gon(ten) && !khach) loi.ten = `Nhập tên để ${quay ? 'căng tin' : 'bạn ship'} gọi đúng người.`;
+  if (!sdt) { if (!khach) loi.sdt = `Nhập số điện thoại để ${quay ? 'căng tin gọi khi cần' : 'bạn ship gọi khi tới nơi'}.`; }
   else if (!/^0\d{9}$/.test(sdt)) loi.sdt = 'Số điện thoại có 10 chữ số và bắt đầu bằng số 0.';
   return loi;
 }
@@ -462,7 +471,7 @@ export function donGui(buoi) {
   const diem = layDiem();
   return {
     khoa: kho.khoa, buoi, khay: kho.khay.filter((k) => k.mon.length), nuoc: kho.nuoc,
-    diemId: diem.id, phong: diem.hoi ? gon(kho.phong) : '', meId: kho.meId, ten: gon(kho.ten), sdt: chuanSdt(kho.sdt), ghiChu: gon(kho.ghiChu), tong: tinhTien().tong,
+    diemId: diem.id, phong: diem.hoi ? gon(kho.phong) : '', meId: kho.meId, ten: gon(kho.ten) || (TOI?.khach ? TOI.ten : ''), sdt: chuanSdt(kho.sdt), ghiChu: gon(kho.ghiChu), tong: tinhTien().tong,
   };
 }
 const tomTat = (khay, nuoc) => JSON.stringify([khay.map((k) => [k.muc, k.com, k.canh, ...[...k.mon].sort()]), Object.entries(nuoc).sort(([a], [b]) => (a < b ? -1 : 1))]);

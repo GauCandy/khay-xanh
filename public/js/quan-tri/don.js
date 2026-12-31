@@ -46,7 +46,7 @@ const COT = [{ ten: 'Phiếu' }, { ten: 'Người nhận', lop: 'ai' }, { ten: '
 const tenNhom = (d, nay) => (d.ngay === nay ? `${hoaDau(tenBuoi(d, nay))}, ${thuongDau(thuNgay(nay))}` : `${buoiNgay(d)}${d.ngay.slice(0, 4) === nay.slice(0, 4) ? '' : `/${d.ngay.slice(0, 4)}`}`);
 /** Số phiếu đếm lại từ 1 ở mỗi buổi nên mỗi buổi một nhóm; đang lọc đúng một buổi thì hàng lọc đã nói rồi. */
 const veHang = (ds, nay, motBuoi) => ds.flatMap((d, i) => {
-  const h = [`<button type="button" class="lk" id="don-${d.id}">Số ${d.so}</button>`, `<span>${sach(d.ten)}</span><small>${sach(d.sdt)}</small>`, `<span>${sach(d.noi)}</span><small>${d.me.tu} đến ${d.me.den}</small>`,
+  const h = [`<button type="button" class="lk" id="don-${d.id}">Số ${d.so}</button>`, `<span>${sach(d.ten)}</span><small>${sach(d.sdt || d.email || '')}</small>`, `<span>${sach(d.noi)}</span><small>${d.me.tu} đến ${d.me.den}</small>`,
     tien(d.tong), `<span class="tt ${d.trangThai}">${TRANG_THAI[d.trangThai]}</span>`];
   h.thuocTinh = `data-id="${d.id}"${d.trangThai === 'huy' ? ' class="da-huy"' : ''}`;
   return motBuoi || (i && maBuoi(ds[i - 1]) === maBuoi(d)) ? [h] : [tenNhom(d, nay), h];

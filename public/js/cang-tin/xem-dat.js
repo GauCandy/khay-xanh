@@ -1,6 +1,6 @@
 // Trang đặt cơm trên máy tính: biểu mẫu nơi nhận bên trái, phiếu xem lại và nút đặt bên phải. Phần chạy nằm ở dieu-khien.js, cách bày ở css/may-tinh-dat.css.
 import { nhomTuy } from '../chung/do-uong.js';
-import { COM, KIEU_GIAO, ME_GIAO, THEM_NUOC, TOI } from './du-lieu.js';
+import { CO_GUI_THU, KIEU_GIAO, ME_GIAO, THEM_NUOC, TOI } from './du-lieu.js';
 import { MON, cacBuoiLuc, cacDiem, chuPhi, conChon, dongPhieu, hoaDau, layDiem, layKho, layKieu, luuThongTin, ngayDu, sach, tenBuoi, tien, tinhTien, vuongKhay, vuongMon } from './kho.js';
 import { $, doc, hienLoi, oChon, oNhap, veLai } from './manh.js';
 import { dem } from './bo-dem.js';
@@ -10,11 +10,11 @@ import { S, buoiChot, canDongY, chuThieu, nutDat } from './dieu-khien.js';
 import { dongTien } from './don.js';
 
 // ---------- Phiếu xem lại ----------
-/** Một khay. Hình khay cũng là nút, bấm vào là về sửa đúng khay đó. Nhiều khay thì thôi nhắc "Cơm trắng" ở từng khay cho dễ soát. */
-function dongKhay(d, _, ds) {
+/** Một khay. Hình khay cũng là nút, bấm vào là về sửa đúng khay đó. */
+function dongKhay(d) {
   const i = layKho().khay.indexOf(d.khay);
   const { man, rau } = conChon(d.khay);
-  const mon = ds.length > 1 ? hoaDau(d.chiTiet.replace(`${COM.ten}, `, '')) : d.chiTiet;
+  const mon = d.chiTiet;
   const thieu = [man && `${man}\u00a0món\u00a0mặn`, rau && `${rau}\u00a0rau`].filter(Boolean).join(', ');
   return `<li class="px-khay"><button type="button" class="px-hinh" data-khay="${i}" aria-label="Sửa ${sach(d.ten)}">${veKhay(d.khay)}<span class="lk">Sửa</span></button>
     <p class="ten">${sach(d.ten)}</p><p class="px-gia">${tien(d.gia)}</p><p class="px-mon">${sach(mon)}</p>
@@ -95,6 +95,7 @@ function dungFormDat() {
     </fieldset>
     <fieldset><legend id="ten-nguoi"></legend>
       <p class="nhac-dn" id="nhac-dn">Đăng nhập xong là có sẵn tên và số điện thoại, khỏi gõ ở đây. Khay của bạn vẫn còn nguyên.<span><a class="lk" href="#/dang-nhap">Đăng nhập</a><a class="lk" href="#/dang-ky">Tạo tài khoản</a></span></p>
+      <p class="nhac-khach" id="nhac-khach"></p>
       <div class="hai-cot" id="o-nguoi">
         ${oNhap('ten', 'Tên', 'type="text" autocomplete="name" maxlength="40" enterkeyhint="next"')}
         ${oNhap('sdt', 'Số điện thoại', 'type="tel" inputmode="tel" autocomplete="tel" maxlength="16" enterkeyhint="next"')}
@@ -115,10 +116,18 @@ export function veFormDat() {
   veNoi(k, coCom);
   $('ten-nguoi').textContent = !TOI ? 'Người nhận' : k.kieuId === 'quay' ? 'Ai ra lấy?' : 'Bạn ship gọi cho ai?';
   $('nhac-dn').hidden = Boolean(TOI);
-  $('o-nguoi').hidden = !TOI;
+  veNhacKhach(f, !TOI || (TOI.khach && k.kieuId === 'quay'));
   f.elements.ghiChu.placeholder = !coCom ? 'Ví dụ: để đá riêng' : k.khay.some((x) => x.cua.trim()) && Object.keys(k.nuoc).length ? 'Ví dụ: Trà Thái của cô Lan' : 'Ví dụ: ít cơm, không hành'; // khay ghi được của ai, ly nước thì không
 }
 
+/** Khách không có tài khoản: nhắc hóa đơn gửi về đâu. Ra quầy lấy thì khỏi hỏi tên và số, còn nhờ ship thì có số bạn ship mới gọi được, nhưng không bắt buộc. */
+function veNhacKhach(f, anO) {
+  const khach = Boolean(TOI?.khach);
+  $('o-nguoi').hidden = anO;
+  $('nhac-khach').hidden = !khach;
+  veLai($('nhac-khach'), khach ? `${CO_GUI_THU ? 'Hóa đơn gửi về' : 'Email của bạn:'} <b>${sach(TOI.email)}</b> <a class="lk" href="#/tai-khoan">Đổi</a>` : '');
+  f.elements.sdt.labels[0].textContent = khach ? 'Số điện thoại, không bắt buộc' : 'Số điện thoại';
+}
 const oDiem = (d) => oChon('diemId', d.id, false, `${dinhCuoi(d.ten)}${d.vuong ? `<small>${d.vuong}</small>` : ''}`, Boolean(d.vuong));
 /** Bước hai của nơi nhận: chỉ một nơi, như quầy căng tin, thì ghi luôn địa chỉ, khỏi bắt chọn. */
 function veNoi({ kieuId, phong }, coCom) {

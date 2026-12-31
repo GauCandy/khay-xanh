@@ -152,3 +152,10 @@ body:has(> .mat-mang:not([hidden])) { padding-top: 42px; .nhom-lk, #phieu { top:
 .chau .dem.du:not(.co, .het)::before { background: rgb(255 255 255 / 0.72); box-shadow: 0 0 0 1px rgb(11 61 32 / 0.16); }
 .chau .dem.du:not(.co, .het) svg { opacity: 0.55; }
 .dem.du.co [data-them] svg { opacity: 0.45; }
+
+/* ---------- Khách không cần tài khoản ---------- */
+.nhac-khach { margin-bottom: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.nhac-khach .lk { display: inline; padding-block: 10px; margin-left: 6px; }
+.vao-khach h2 { margin-bottom: 14px; }
+.vao-khach { margin-bottom: 26px; }
+.hoa-don { overflow-wrap: anywhere; }

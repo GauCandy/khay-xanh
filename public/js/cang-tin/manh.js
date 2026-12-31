@@ -91,6 +91,7 @@ export function veLai(o, html) {
   if (o.cu === html && o.childNodes.length) return; // không đổi gì thì để yên, đỡ nháy hình và mất chữ đang bôi
   const dang = o.contains(document.activeElement) ? document.activeElement : null;
   const khoa = dang ? [khoaCua(dang)] : [];
+  if (dang?.dataset.bot) khoa.push(`[data-them="${CSS.escape(dang.dataset.bot)}"]`); // dòng cơm về 0 vẫn còn đó thì đứng lại ở nút thêm
   if (dang?.dataset.bot) { // bớt món về 0 thì dòng đó mất: sang nút bớt của dòng kế, hết dòng dưới thì lên dòng trên
     const cac = [...o.querySelectorAll('[data-bot]')];
     const i = cac.indexOf(dang);

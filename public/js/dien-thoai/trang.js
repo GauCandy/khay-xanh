@@ -2,14 +2,14 @@
 // Phần chạy (luật chọn món, giờ chốt, gửi đơn) nằm ở ../cang-tin/dieu-khien.js, dùng chung với bản máy tính. Ở đây chỉ vẽ.
 import { coChauDay } from '../chung/chau-day.js';
 import { TEN_CA, chuAnhChup, maNgay, ngayNgan } from '../chung/chu.js';
-import { NHOM, MUC_SUAT, COM, KHAY_GOI_Y, KIEU_GIAO, KHEN_CHE, DIA_CHI, THEM_NUOC, TOI_DA_COM, TOI_DA_KHAY, SDT_CANG_TIN, LOI_NHAN, TOI, bayGio } from '../cang-tin/du-lieu.js';
-import { MON, layKho, tien, sach, hoaDau, tinhTien, vuongMon, vuongKhay, vuongPhieu, layMuc, layKhay, conChon, soLuong, khayThieu, khayTrong, datTenKhay, chanGon, chuPhi, vuongGoiY, dongPhieu, cacDiem, cacBuoiLuc, tenBuoi, tenKemAi, ngayDu, vuongDat } from '../cang-tin/kho.js';
+import { CHO_KHACH, CO_GUI_THU, NHOM, MUC_SUAT, COM, KHAY_GOI_Y, KIEU_GIAO, KHEN_CHE, DIA_CHI, THEM_NUOC, TOI_DA_COM, TOI_DA_KHAY, SDT_CANG_TIN, LOI_NHAN, TOI, bayGio } from '../cang-tin/du-lieu.js';
+import { MON, layKho, tien, sach, hoaDau, tinhTien, vuongMon, vuongKhay, vuongPhieu, layMuc, layKhay, conChon, soLuong, khayThieu, khayTrong, datTenKhay, chanGon, chuPhi, vuongGoiY, daChon, dongPhieu, cacDiem, cacBuoiLuc, tenBuoi, tenKemAi, ngayDu, vuongDat } from '../cang-tin/kho.js';
 import { anh, hinhChau, veKhay } from '../cang-tin/khay-mon.js';
 import { anhNuoc } from '../cang-tin/hop-ly.js';
 import { $, doc, tatBao, veLai } from '../cang-tin/manh.js';
 import { coTuy } from '../chung/do-uong.js';
 import { DAU, dem } from '../cang-tin/bo-dem.js';
-import { S, cauChao, chay, chuHan, chuPhaiDoi, doiBuoi, doiMuc, duongLui, nutDat, nutKhiChan, tenDat, toiNhom, veChuaLen } from '../cang-tin/dieu-khien.js';
+import { S, cauChao, cauMoiVao, chay, chuMoiVao, chuHan, chuPhaiDoi, doiBuoi, doiMuc, duongLui, nutDat, nutKhiChan, tenDat, toiNhom, veChuaLen } from '../cang-tin/dieu-khien.js';
 import { dauTrangVao, tenGoi } from '../cang-tin/tai-khoan.js';
 import { dangCho, layDs, soCho, tenTT, tieuDeDon } from '../cang-tin/don.js';
 import { VIEC_XEM, quenDon, veDon } from './don.js';
@@ -150,7 +150,7 @@ const nhomBay = () => NHOM.filter((n) => n.mon.length || n.id === 'canh');
 let dauQuay = ''; // dấu của thực đơn đang bày, không tính món hết; dấu đổi thì bày lại
 function bay() {
   const { buoi } = S;
-  const moi = JSON.stringify([MUC_SUAT, KHAY_GOI_Y, vuongGoiY() === 'thieu', buoi?.daLen, buoi?.daLen || cacBuoiLuc().map((b) => [b.ma, b.daLen]), Boolean(TOI), NHOM.map((n) => n.mon.map(({ het, ...m }) => m)), Boolean(buoi)]);
+  const moi = JSON.stringify([MUC_SUAT, KHAY_GOI_Y, vuongGoiY() === 'thieu', buoi?.daLen, buoi?.daLen || cacBuoiLuc().map((b) => [b.ma, b.daLen]), Boolean(TOI), CHO_KHACH, CO_GUI_THU, NHOM.map((n) => n.mon.map(({ het, ...m }) => m)), Boolean(buoi)]);
   if (moi === dauQuay) return;
   dauQuay = moi;
   document.body.classList.toggle('nghi', !buoi);
@@ -168,9 +168,9 @@ function bay() {
     return;
   }
   veLai($('suat'), `<div class="suat-ds" style="--cot:${MUC_SUAT.length === 4 ? 2 : Math.min(3, MUC_SUAT.length)}" role="radiogroup" aria-label="Chọn suất cơm">${MUC_SUAT.map((m) => `<label class="ve"><input type="radio" name="muc" value="${m.id}"><span><b>${tien(m.gia)}</b>${[m.man && `${m.man}\u00a0mặn`, m.rau && `${m.rau}\u00a0rau`].filter(Boolean).join(', ')}</span></label>`).join('')}</div>
-    <p class="suat-nhac">${TOI ? `${coCanh() ? 'Cơm, canh' : 'Cơm'} chọn ở dưới, không thêm tiền.` : 'Đăng nhập rồi chọn món nhé.'}</p>${vuongGoiY() === 'thieu' ? '' : veGoiY()}`);
+    <p class="suat-nhac">${TOI ? `${coCanh() ? 'Cơm, canh' : 'Cơm'} chọn ở dưới, không thêm tiền.` : `${cauMoiVao()}.`}</p>${vuongGoiY() === 'thieu' ? '' : veGoiY()}`);
   const cac = nhomBay();
-  $('nhom-lk').innerHTML = cac.map((n, i) => `<button type="button" data-toi="${n.id}"${i ? '' : ' aria-current="true"'}>${n.id === 'canh' ? (coCanh() ? 'Cơm, canh' : 'Cơm') : TEN_NGAN[n.id] ?? n.ten}<span class="nac" data-nac="${n.id}"></span></button>`).join('');
+  $('nhom-lk').innerHTML = cac.map((n, i) => `<button type="button" data-toi="${n.id}"${i ? '' : ' aria-current="true"'}>${n.id === 'canh' ? (coCanh() ? 'Cơm canh' : 'Cơm') : TEN_NGAN[n.id] ?? n.ten}<span class="nac" data-nac="${n.id}"></span></button>`).join('');
   const o = document.createElement('div');
   o.innerHTML = cac.map((n) => `<section class="nhom ${n.id}" data-nhom="${n.id}" aria-labelledby="nhom-${n.id}">${n.id === 'nuoc' ? BIEN : ''}<h2 id="nhom-${n.id}" tabindex="-1">${n.id === 'canh' && !coCanh() ? 'Cơm' : n.ten}</h2>${veNhom(n)}</section>`).join('');
   $('cac-nhom').replaceChildren(o);
@@ -283,7 +283,7 @@ function veDay() {
   }
   o.dataset.kieu = co ? 'thuc-don' : 'rong';
   if (!co && !TOI) {
-    veLai(o, '<a class="nut" href="#/dang-nhap">Đăng nhập để chọn món</a>');
+    veLai(o, `<a class="nut" href="#/dang-nhap">${chuMoiVao()}</a>`);
     return;
   }
   if (!co) {
@@ -373,7 +373,7 @@ function veToPhieu() {
   const { khay, dang } = layKho();
   const k = layKhay();
   const nuoc = dongPhieu().filter((d) => d.id);
-  const chiNuoc = nuoc.length > 0 && !coKhay();
+  const chiNuoc = nuoc.length > 0 && !khay.some(daChon);
   const nhieu = khay.length > 1;
   const vuong = chuPhaiDoi();
   const chan = vuongDat();

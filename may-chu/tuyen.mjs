@@ -11,6 +11,7 @@ import * as nd from './nguoi-dung.mjs';
 import { ghiNhatKy } from './nhat-ky.mjs';
 import * as nv from './nhan-vien.mjs';
 import * as qt from './quan-tri.mjs';
+import * as thu from './thu.mjs';
 import { aiDangGoi, dongPhien, gioiHan, kiemQuyen, taTaiKhoan } from './xac-thuc.mjs';
 
 const so = (s) => { const n = Number(s); if (!Number.isSafeInteger(n) || n < 1) throw new Loi(404, 'Không tìm thấy.'); return n; };
@@ -29,16 +30,17 @@ const TUYEN = [
   ['POST', '/api/dang-ky', '', nd.dangKy],
   ['POST', '/api/dang-nhap', '', nd.dangNhap],
   ['POST', '/api/dang-nhap/google', '', nd.dangNhapGoogle],
+  ['POST', '/api/khach', '', nd.vaoKhach],
   ['POST', '/api/dang-xuat', '', (c) => { dongPhien(c.req, c.res); return {}; }],
   ['GET', '/api/toi', '', (c) => ({ toi: taTaiKhoan(c.toi) })],
   ['PATCH', '/api/toi', 'toi', nd.suaToi],
   ['POST', '/api/toi/mat-khau', 'toi', nd.doiMatKhau],
 
   ['GET', '/api/don', 'toi', (c) => ({ don: don.donCua(c.toi.id) })],
-  ['POST', '/api/don', 'toi', (c) => { gioiHan(`dat:${c.toi.id}`, 20, 5); c.ma = 201; return { don: don.datCom(c.toi, c.than) }; }],
+  ['POST', '/api/don', 'toi', (c) => { gioiHan(`dat:${c.toi.id}`, 20, 5); c.ma = 201; const d = don.datCom(c.toi, c.than); if (d.email) thu.nhacGui(); return { don: d }; }],
   ['GET', '/api/don/:id', 'toi', (c) => layDon(c, false)],
   ['POST', '/api/don/:id/huy', 'toi', (c) => ({ don: don.khachHuy(c.toi, so(c.p.id)) })],
-  ['PATCH', '/api/don/:id', 'toi', (c) => ({ don: don.suaNoiNhan(c.toi, so(c.p.id), c.than) })],
+  ['PATCH', '/api/don/:id', 'toi', (c) => { const d = don.suaNoiNhan(c.toi, so(c.p.id), c.than); if (d.email) thu.nhacGui(); return { don: d }; }],
   ['POST', '/api/don/:id/danh-gia', 'toi', (c) => ({ don: don.danhGia(c.toi, so(c.p.id), c.than) })],
 
   ['GET', '/api/nv/buoi', 'nhan_vien', (c) => nv.xemBuoi(nv.layBuoi(c.tim.get('buoi')), c.toi)],
@@ -52,7 +54,7 @@ const TUYEN = [
   ['POST', '/api/nv/mon/chep', 'nhan_vien', (c) => nv.chepMon(c.toi, c.than)],
   ['POST', '/api/nv/don/nhieu', 'nhan_vien', (c) => nv.chuyenNhieu(c.toi, c.than)],
   ['POST', '/api/nv/don/:id/trang-thai', 'nhan_vien', (c) => nv.chuyenMot(c.toi, so(c.p.id), c.than)],
-  ['PUT', '/api/nv/don/:id/doi-mon', 'nhan_vien', (c) => nv.doiMonPhieu(c.toi, so(c.p.id), c.than)],
+  ['PUT', '/api/nv/don/:id/doi-mon', 'nhan_vien', (c) => { const kq = nv.doiMonPhieu(c.toi, so(c.p.id), c.than); thu.nhacGui(); return kq; }],
   ['POST', '/api/nv/don/da-in-tem', 'nhan_vien', (c) => nv.daInTem(c.than)],
 
   ['GET', '/api/qt/nhip', 'quan_tri', () => qt.nhip()],
@@ -87,8 +89,11 @@ const TUYEN = [
   ['POST', '/api/qt/tai-khoan', 'quan_tri', (c) => { c.ma = 201; return qt.taoTaiKhoan(c.toi, c.than); }],
   ['PATCH', '/api/qt/tai-khoan/:id', 'quan_tri', (c) => qt.suaTaiKhoan(c.toi, so(c.p.id), c.than)],
   ['POST', '/api/qt/tai-khoan/:id/mat-khau', 'quan_tri', (c) => qt.datLaiMatKhau(c.toi, so(c.p.id))],
-  ['GET', '/api/qt/cai-dat', 'quan_tri', () => ({ caiDat: caiDat() })],
+  ['GET', '/api/qt/cai-dat', 'quan_tri', () => ({ caiDat: caiDat(), coGuiThu: thu.coGuiThu() })],
   ['PATCH', '/api/qt/cai-dat', 'quan_tri', (c) => qt.suaCaiDat(c.toi, c.than)],
+  ['GET', '/api/qt/gui-thu', 'quan_tri', () => thu.xemGuiThu()],
+  ['PUT', '/api/qt/gui-thu', 'quan_tri', (c) => thu.ghiGuiThu(c.toi, c.than)],
+  ['POST', '/api/qt/gui-thu/thu', 'quan_tri', (c) => { gioiHan(`thu:${c.toi.id}`, 10, 10); return thu.thuGuiThu(c.toi, c.than); }],
   ['GET', '/api/qt/danh-gia', 'quan_tri', (c) => qt.dsDanhGia(c.tim)],
   ['PATCH', '/api/qt/danh-gia/:id', 'quan_tri', (c) => qt.anDanhGia(c.toi, so(c.p.id), c.than)],
   ['GET', '/api/qt/nhat-ky', 'quan_tri', (c) => qt.dsNhatKy(c.tim)],

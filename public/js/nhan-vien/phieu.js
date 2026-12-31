@@ -68,7 +68,9 @@ export function monKhay(g) {
 export const khongLay = (g) => { const bo = g.bo ?? []; return [...([...g.mon, ...bo].some((m) => m.loai === 'canh') ? [] : ['canh']), ...bo.map((m) => thuong(m.ten))]; };
 
 /** Trên máy bàn không gọi được từ trình duyệt nên nút ghi luôn số để bấm điện thoại. */
-export const goiDien = (d) => `<a class="nut nut-vien nut-goi" href="tel:${sach(d.sdt)}" aria-label="Gọi ${sach(d.ten)}, ${sach(d.sdt)}">${HINH.goi}<span class="chi-hep">Gọi</span><span class="chi-rong">${sach(d.sdt)}</span></a>`;
+/** Khách không có tài khoản có khi không để lại số, lúc đó chỉ còn cách gửi email. */
+export const lienHe = (d) => d.sdt || d.email || '';
+export const goiDien = (d) => (!d.sdt ? (d.email ? `<a class="nut nut-vien nut-goi" href="mailto:${sach(d.email)}" aria-label="Gửi email cho ${sach(d.ten)}">Email</a>` : '') : `<a class="nut nut-vien nut-goi" href="tel:${sach(d.sdt)}" aria-label="Gọi ${sach(d.ten)}, ${sach(d.sdt)}">${HINH.goi}<span class="chi-hep">Gọi</span><span class="chi-rong">${sach(d.sdt)}</span></a>`);
 
 const dong = (ten, giaTri) => `<div><dt>${ten}</dt><dd>${giaTri}</dd></div>`;
 /** Hộp chi tiết. Nút bấm trong hộp mang data-viec nên trang.js xử lý như mọi nút khác. */
@@ -82,7 +84,7 @@ export function hopPhieu(d) {
   return moHop(`Phiếu số ${d.so} ${goiBuoi(d)}`, `<p><span class="tt ${d.trangThai}">${TRANG_THAI[d.trangThai]}</span>${d.lyDo ? ` ${sach(d.lyDo)}` : ''}</p>
     <dl class="ct">
       ${dong('Giao lúc', `${d.me.tu} đến ${d.me.den}`)}${dong('Nơi nhận', sach(noiCua(d)))}${dong('Người nhận', sach(d.ten))}
-      ${dong('Điện thoại', `<a class="lk" href="tel:${sach(d.sdt)}">${sach(d.sdt)}</a>`)}
+      ${d.sdt ? dong('Điện thoại', `<a class="lk" href="tel:${sach(d.sdt)}">${sach(d.sdt)}</a>`) : ''}${d.email ? dong('Email', `<a class="lk" href="mailto:${sach(d.email)}">${sach(d.email)}</a>`) : ''}
       ${d.ghiChu ? dong('Lời nhắn', `<b>${sach(d.ghiChu)}</b>`) : ''}
       ${d.nguoiGiao ? dong('Người giao', sach(d.nguoiGiao.ten)) : ''}
       ${dong('Đặt lúc', ngayGio(d.taoLuc))}

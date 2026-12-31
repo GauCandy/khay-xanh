@@ -66,7 +66,7 @@ export function aiDangGoi(req) {
 
 /** Tài khoản như trang web được thấy. Không bao giờ kèm mật khẩu hay mã Google. */
 export const taTaiKhoan = (t) => t && {
-  id: t.id, email: t.email, ten: t.ten, goi: t.ten.split(' ').at(-1), sdt: t.sdt, vaiTro: t.vai_tro, loai: t.loai, maSo: t.ma_so, donVi: t.don_vi,
+  id: t.id, email: t.email_khach || t.email, khach: Boolean(t.email_khach), ten: t.ten, goi: t.ten.split(' ').at(-1), sdt: t.sdt, vaiTro: t.vai_tro, loai: t.loai, maSo: t.ma_so, donVi: t.don_vi,
   duyet: Boolean(t.duyet), khoa: Boolean(t.khoa), phaiDoiMatKhau: Boolean(t.phai_doi_mk), coMatKhau: Boolean(t.mat_khau), coGoogle: Boolean(t.google_id), taoLuc: t.tao_luc, vaoLuc: t.vao_luc,
 };
 

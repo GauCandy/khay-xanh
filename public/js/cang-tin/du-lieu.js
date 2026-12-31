@@ -21,6 +21,8 @@ export let DIA_CHI = '';
 export let DON_TOI_DA = 0; // số đơn mỗi người đặt được cho một buổi
 export let NOEL_DEN = '';
 export let GOOGLE_CLIENT_ID = '';
+export let CHO_KHACH = false; // đặt được không cần tài khoản, chỉ nhập email
+export let CO_GUI_THU = false; // căng tin đã có hộp thư để gửi hóa đơn
 export let SDT_CANG_TIN = '';
 export let LOI_NHAN = '';
 export let TAM_NGUNG = false;
@@ -28,7 +30,7 @@ export let DONG_NGAY = ''; // ngày nhân viên bấm thôi nhận đơn đột 
 export let CAC_BUOI = []; // các buổi đang nhận đơn, gần nhất đứng đầu: { ma, ngay, ca, daLen, chotDon, meGiao, vuaHetGio, conSuat, nhom }. daLen: nhân viên đã lên món chưa, chưa thì nhom là mọi món trong kho để xem trước
 export let BUOI = null; // buổi đang chọn món, null là căng tin nghỉ dài. NHOM, ME_GIAO, CHOT_DON là của buổi này
 export let THU = 0; // 1 khi web chạy chế độ kiểm thử, xem may-chu/loi-co-y.mjs
-export let TOI = null; // tài khoản đang đăng nhập
+export let TOI = null; // tài khoản đang đăng nhập. TOI.khach là khách không có tài khoản, chỉ có email nhận hóa đơn
 
 let lech = 0; // đồng hồ máy khách có thể sai, nên chỉ giữ độ lệch so với máy chủ
 /** Giờ của máy chủ, tính bằng mili giây. */
@@ -78,6 +80,8 @@ function gan(kd, lan) {
   DON_TOI_DA = cd.donToiDa;
   NOEL_DEN = cd.noelDen;
   GOOGLE_CLIENT_ID = cd.googleClientId;
+  CHO_KHACH = cd.choKhach;
+  CO_GUI_THU = kd.coGuiThu;
   SDT_CANG_TIN = cd.sdtCangTin;
   LOI_NHAN = cd.loiNhan;
   TAM_NGUNG = cd.tamNgung;

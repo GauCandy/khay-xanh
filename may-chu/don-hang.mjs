@@ -25,7 +25,7 @@ const CHUYEN_TAI_QUAY = { cho_giao: ['xong', 'khong_nhan'] };
 
 // ---------- Đọc ----------
 const thuongDau = (s) => s.charAt(0).toLowerCase() + s.slice(1);
-const COT = `SELECT d.*, g.ten AS ten_giao, g.sdt AS sdt_giao, t.email AS tk_email, t.ten AS tk_ten, t.loai AS tk_loai, t.ma_so AS tk_ma_so, dg.sao, dg.loi AS loi_dg
+const COT = `SELECT d.*, g.ten AS ten_giao, g.sdt AS sdt_giao, CASE WHEN t.email_khach <> '' THEN d.email ELSE t.email END AS tk_email, t.email_khach <> '' AS tk_khach, t.ten AS tk_ten, t.loai AS tk_loai, t.ma_so AS tk_ma_so, dg.sao, dg.loi AS loi_dg
   FROM don d JOIN tai_khoan t ON t.id = d.tai_khoan_id LEFT JOIN tai_khoan g ON g.id = d.nguoi_giao_id LEFT JOIN danh_gia dg ON dg.don_id = d.id AND d.trang_thai = 'xong'`;
 
 export const conHuyDuoc = (d) => d.trang_thai === 'moi' && bayGio() < mocGio(d.ngay, cuaCa(caiDat(), d.ca).chotDon) + (loiCoY('L13') ? 15 * 60000 : 0);
@@ -61,14 +61,14 @@ function taDon(d, noiBo, kem) {
   });
   return {
     id: d.id, so: d.so, ngay: d.ngay, ca: d.ca, kieu: d.kieu, chotDon: cuaCa(caiDat(), d.ca).chotDon, me: { id: d.me_id, tu: d.me_tu, den: d.me_den }, diemId: d.diem_id, noi: d.noi, phong: d.phong,
-    ten: d.ten, sdt: d.sdt, ghiChu: d.ghi_chu, dong,
+    ten: d.ten, sdt: d.sdt, ghiChu: d.ghi_chu, ...(d.email && { email: d.email, daGuiThu: Boolean(d.thu_luc) }), dong,
     soKhay: d.so_khay, tienMon: d.tien_mon, suat: d.suat, phi: d.phi, tienShip: d.tien_ship, tong: d.tong,
     trangThai: d.trang_thai, lyDo: d.ly_do, thanhToan: d.thanh_toan, taoLuc: d.tao_luc, suaLuc: d.sua_luc,
     nguoiGiao: d.nguoi_giao_id ? { id: d.nguoi_giao_id, ten: d.ten_giao, sdt: d.sdt_giao } : null,
     danhGia: d.sao ? { sao: d.sao, loi: d.loi_dg } : null,
     suKien: kem.suKien.get(d.id) ?? [],
     huyDuoc: conHuyDuoc(d),
-    ...(noiBo && { tem: d.tem, taiKhoan: { id: d.tai_khoan_id, email: d.tk_email, ten: d.tk_ten, loai: d.tk_loai, maSo: d.tk_ma_so } }),
+    ...(noiBo && { tem: d.tem, taiKhoan: { id: d.tai_khoan_id, khach: Boolean(d.tk_khach), email: d.tk_email, ten: d.tk_ten, loai: d.tk_loai, maSo: d.tk_ma_so } }),
   };
 }
 export const donCua = (tkId) => taCacDon(nhieu(`${COT} WHERE d.tai_khoan_id = ? ORDER BY d.id DESC LIMIT 100`, tkId));
@@ -86,7 +86,7 @@ function dieuKien({ tu, den, ca, trangThai, thanhToan, tim, tkId }) {
   if (tkId) { dk.push('d.tai_khoan_id = ?'); so.push(tkId); }
   if (/^\d{1,3}$/.test(tim)) { dk.push('d.so = ?'); so.push(Number(tim)); } // số ngắn là số phiếu, dài hơn mới là số điện thoại
   else if (tim) {
-    dk.push('(khong_dau(d.ten) LIKE ? OR d.sdt LIKE ? OR khong_dau(d.noi) LIKE ? OR khong_dau(t.email) LIKE ? OR CAST(d.so AS TEXT) = ?)');
+    dk.push('(khong_dau(d.ten) LIKE ? OR d.sdt LIKE ? OR khong_dau(d.noi) LIKE ? OR khong_dau(CASE t.email_khach WHEN \'\' THEN t.email ELSE d.email END) LIKE ? OR CAST(d.so AS TEXT) = ?)');
     const t = `%${tim.replace(/[%_]/g, '')}%`;
     // Chỉ dò số điện thoại khi gõ toàn số, không thì "phòng 2" khớp mọi số có chữ số 2
     so.push(t, /^[\d\s.+()-]*\d[\d\s.+()-]*$/.test(tim) ? `%${chuanSdt(tim).replace(/\D/g, '')}%` : '', t, t, tim);
@@ -165,7 +165,7 @@ function dungDong(yc, cd, buoi) {
 function noiNhan(toi, yc, cd, ca) {
   const diem = mot('SELECT * FROM diem_giao WHERE id = ? AND da_xoa = 0 AND dang_dung = 1', chuoi(yc.diemId, 80));
   const me = cuaCa(cd, ca).meGiao.find((m) => m.id === yc.meId);
-  const ten = chuoi(yc.ten, 40);
+  const ten = chuoi(yc.ten, 40) || (toi.email_khach && toi.ten); // khách không cần tài khoản thì chỉ bắt buộc có email
   const sdt = chuanSdt(yc.sdt);
   const phong = chuoi(yc.phong, 60);
   const o = {};
@@ -175,7 +175,7 @@ function noiNhan(toi, yc, cd, ca) {
   else if (diem.hoi && !phong) o.phong = 'Ghi rõ phòng để bạn ship tìm đúng chỗ.';
   if (!me) o.me = 'Chọn giờ nhận cơm.';
   if (!ten) o.ten = 'Nhập tên để bạn ship gọi đúng người.';
-  if (!sdt) o.sdt = 'Nhập số điện thoại để bạn ship gọi khi tới nơi.';
+  if (!sdt) { if (!toi.email_khach) o.sdt = 'Nhập số điện thoại để bạn ship gọi khi tới nơi.'; }
   else if (!laSdt(sdt)) o.sdt = 'Số điện thoại có 10 chữ số và bắt đầu bằng số 0.';
   if (mat) throw new Loi(400, o.diem, { ma: 'doi-noi', cacLoi: o });
   if (Object.keys(o).length) throw loiO(o);
@@ -193,7 +193,7 @@ export function suaNoiNhan(toi, id, yc) {
     const phi = diem.kieu === d.kieu ? d.phi : cd.phi[diem.kieu] ?? 0; // cùng cách nhận thì giữ giá lúc đặt
     const tong = d.tien_mon + d.suat * phi;
     if (yc.tong !== tong) throw new Loi(409, 'Tiền ship đổi theo nơi nhận mới. Xem lại tổng tiền rồi lưu lần nữa.', { ma: 'doi-gia', tong });
-    chay('UPDATE don SET diem_id = ?, kieu = ?, noi = ?, phong = ?, me_id = ?, me_tu = ?, me_den = ?, ten = ?, sdt = ?, ghi_chu = ?, phi = ?, tien_ship = ?, tong = ?, sua_luc = ? WHERE id = ?',
+    chay('UPDATE don SET diem_id = ?, kieu = ?, noi = ?, phong = ?, me_id = ?, me_tu = ?, me_den = ?, ten = ?, sdt = ?, ghi_chu = ?, phi = ?, tien_ship = ?, tong = ?, sua_luc = ?, thu_luc = NULL WHERE id = ?', // nơi nhận hay tổng tiền vừa đổi thì gửi lại hóa đơn
       diem.id, diem.kieu, noi, phong, me.id, me.tu, me.den, ten, sdt, chuoi(yc.ghiChu, 120), phi, d.suat * phi, tong, bayGio(), id);
     return motDon(id);
   });
@@ -206,7 +206,8 @@ export function datCom(toi, yc) {
   return giaoDich(() => {
     const cu = mot('SELECT id FROM don WHERE tai_khoan_id = ? AND khoa_gui = ?', toi.id, khoaGui);
     if (cu) return motDon(cu.id);
-    if (toi.vai_tro === 'nguoi_dung' && !toi.loai) throw new Loi(409, 'Cho căng tin biết bạn là sinh viên hay giáo viên rồi đặt cơm nhé.', { ma: 'thieu-ho-so' });
+    if (toi.email_khach && !cd.choKhach) throw new Loi(403, 'Căng tin đang tắt đặt cơm không cần tài khoản. Bạn đăng nhập nhé.', { ma: 'tat-khach' });
+  if (toi.vai_tro === 'nguoi_dung' && !toi.loai && !toi.email_khach) throw new Loi(409, 'Cho căng tin biết bạn là sinh viên hay giáo viên rồi đặt cơm nhé.', { ma: 'thieu-ho-so' });
     if (cd.tamNgung) throw new Loi(409, 'Căng tin đang tạm ngừng nhận đơn trên web.', { ma: 'tam-ngung' });
     const dangNhan = cacBuoiNhan(cd);
     if (!dangNhan.length) throw new Loi(409, 'Căng tin đang nghỉ, chưa có buổi nào nhận đơn.', { ma: 'tam-ngung' });
@@ -219,8 +220,8 @@ export function datCom(toi, yc) {
     const { diem, me, ten, sdt, phong, noi } = noiNhan(toi, yc, cd, buoi.ca);
 
     const dong = dungDong(yc, cd, buoi);
-    const { n } = mot("SELECT COUNT(*) AS n FROM don WHERE tai_khoan_id = ? AND ngay = ? AND ca = ? AND (trang_thai <> 'huy' OR ?)", toi.id, buoi.ngay, buoi.ca, Number(loiCoY('L08')));
-    if (n >= cd.donToiDa) throw new Loi(409, `Mỗi người đặt tối đa ${cd.donToiDa} đơn cho một buổi ${TEN_CA[buoi.ca]}.`, { ma: 'qua-so-don' });
+    const { n } = mot("SELECT COUNT(*) AS n FROM don WHERE (tai_khoan_id = ? OR (email <> '' AND email = ?)) AND ngay = ? AND ca = ? AND (trang_thai <> 'huy' OR ?)", toi.id, toi.email_khach, buoi.ngay, buoi.ca, Number(loiCoY('L08')));
+    if (n >= cd.donToiDa) throw new Loi(409, `Mỗi ${toi.email_khach ? 'email' : 'người'} đặt tối đa ${cd.donToiDa} đơn cho một buổi ${TEN_CA[buoi.ca]}.`, { ma: 'qua-so-don' });
     const soKhay = dong.filter((d) => d.loai === 'suat').length;
     const suat = Math.max(1, soKhay);
     const con = conSuat(buoi);
@@ -234,8 +235,8 @@ export function datCom(toi, yc) {
 
     const luc = bayGio();
     const { so } = mot('SELECT COALESCE(MAX(so), 0) + 1 AS so FROM don WHERE ngay = ? AND ca = ?', buoi.ngay, buoi.ca);
-    const { lastInsertRowid } = chay(`INSERT INTO don (so, ngay, ca, khoa_gui, tai_khoan_id, me_id, me_tu, me_den, diem_id, kieu, noi, phong, ten, sdt, ghi_chu, so_khay, tien_mon, suat, phi, tien_ship, tong, tao_luc, sua_luc)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, so, buoi.ngay, buoi.ca, khoaGui, toi.id, me.id, me.tu, me.den, diem.id, diem.kieu, noi, phong, ten, sdt, chuoi(yc.ghiChu, loiCoY('L11') ? 100 : 120), soKhay, tienMon, suat, phi, tienShip, tong, luc, luc);
+    const { lastInsertRowid } = chay(`INSERT INTO don (so, ngay, ca, khoa_gui, tai_khoan_id, me_id, me_tu, me_den, diem_id, kieu, noi, phong, ten, sdt, ghi_chu, so_khay, tien_mon, suat, phi, tien_ship, tong, tao_luc, sua_luc, email)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, so, buoi.ngay, buoi.ca, khoaGui, toi.id, me.id, me.tu, me.den, diem.id, diem.kieu, noi, phong, ten, sdt, chuoi(yc.ghiChu, loiCoY('L11') ? 100 : 120), soKhay, tienMon, suat, phi, tienShip, tong, luc, luc, toi.email_khach);
     const id = Number(lastInsertRowid);
     for (const d of dong) {
       const g = Number(chay('INSERT INTO don_dong (don_id, loai, muc_id, ten, gia, sl, tuy, tuy_chu, cua) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', id, d.loai, d.mucId, d.ten, d.gia, d.sl, d.tuy ?? '', d.tuyChu ?? '', d.cua ?? '').lastInsertRowid);

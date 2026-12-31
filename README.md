@@ -1,10 +1,10 @@
 # Khay Xanh
 
-Web đặt cơm căng tin trường, bán trưa và tối từ thứ Hai tới thứ Bảy. Khách chọn món vào khay, tự ra quầy lấy hoặc nhờ ship trong trường, nhận cơm rồi mới trả tiền. Địa chỉ: https://khayxanh.gatecat.net
+Web đặt cơm căng tin trường, bán trưa và tối từ thứ Hai tới thứ Bảy. Khách không cần tài khoản, chỉ nhập email nhận hóa đơn rồi chọn món vào khay, tự ra quầy lấy hoặc nhờ ship trong trường, nhận cơm rồi mới trả tiền. Địa chỉ: https://khayxanh.gatecat.net
 
 | Trang | Địa chỉ | Dành cho |
 |---|---|---|
-| Đặt cơm | `/` | Sinh viên, giáo viên |
+| Đặt cơm | `/` | Sinh viên, giáo viên, khách không có tài khoản |
 | Nhân viên | `/nhan-vien/` | Bếp và người giao cơm, cũng là chỗ lên món mỗi ngày |
 | Quản trị | `/quan-tri/` | Quản lý căng tin: đơn, thực đơn, tài khoản, cài đặt |
 
@@ -151,7 +151,7 @@ Mỗi lần chạy đều chép cả dữ liệu vào `du-lieu/sao-luu` trước
 
 ### Lên bản mới
 
-Tắt máy chủ, chép mã mới vào, giữ nguyên thư mục `du-lieu`, rồi chạy lại. Dữ liệu cũ tự nâng cấp ngay lúc bật. Có sáu lần nâng cấp, thiếu lần nào web chạy lần đó:
+Tắt máy chủ, chép mã mới vào, giữ nguyên thư mục `du-lieu`, rồi chạy lại. Dữ liệu cũ tự nâng cấp ngay lúc bật. Có bảy lần nâng cấp, thiếu lần nào web chạy lần đó:
 
 1. Tạo các bảng.
 2. Tách buổi trưa và buổi tối. Mọi đơn, thực đơn và tiền nộp cũ thành buổi trưa.
@@ -163,6 +163,7 @@ Tắt máy chủ, chép mã mới vào, giữ nguyên thư mục `du-lieu`, rồ
 4. Thêm chỗ ghi món thay khi món khách đặt vừa hết, và dấu phiếu đã in tem.
 5. Thêm chỗ ghi lời đánh giá đã ẩn khỏi trang chủ. Câu hỏi của Văn phòng khoa còn nguyên "Phòng nào?" thì đổi thành "Khoa hoặc phòng nào?".
 6. Bỏ chỗ ghi khẩu phần từng món. Giá suất 32.400đ, 37.400đ thành 30.000đ, 35.000đ.
+7. Thêm chỗ ghi email của khách không có tài khoản, và hóa đơn của đơn nào đã gửi.
 
 Trước đây web mặc định nghỉ cả thứ Bảy, giờ chỉ nghỉ Chủ nhật. Chưa ai sửa ô này thì lên bản mới xong là web nhận đơn cho thứ Bảy. Không bán thứ Bảy thì bỏ chọn trong Cài đặt, mục Ngày nghỉ.
 
@@ -196,6 +197,8 @@ $env:PORT = "3100"
 | `LOI_CO_Y` | `tat` thì tắt hết lỗi cố ý |
 | `GIO_GIA` | Giờ giả để thử lúc giao thời, ví dụ `2026-12-28T10:28`. `npm run ban-that` bỏ qua biến này |
 | `GOOGLE_CLIENT_ID` | Client ID để hiện nút đăng nhập Google. Không đặt thì nút này ẩn |
+| `SMTP_USER`, `SMTP_PASS` | Hộp thư gửi hóa đơn. Đặt hai biến này thì trang Quản trị không sửa được hộp thư nữa |
+| `SMTP_HOST`, `SMTP_PORT` | Máy chủ thư, mặc định là Gmail: `smtp.gmail.com`, cổng `465` |
 | `BAN_CU` | `1` thì mở lại hai giao diện cũ |
 
 ## Quyền
@@ -203,7 +206,7 @@ $env:PORT = "3100"
 | | Khách | Sinh viên, giáo viên | Nhân viên | Quản trị |
 |---|---|---|---|---|
 | Xem thực đơn | Có | Có | Có | Có |
-| Chọn món, đặt, xem, sửa nơi nhận, huỷ đơn của mình | | Có | Có | Có |
+| Chọn món, đặt, xem, sửa nơi nhận, huỷ đơn của mình | Sau khi nhập email | Có | Có | Có |
 | Lên món, chụp ảnh món, bật tắt nước, báo hết, nghỉ nhận đơn hôm nay, đóng hộp, giao cơm | | | Có | Có |
 | Xem và lọc mọi đơn, thực đơn, tài khoản, cài đặt | | | | Có |
 
@@ -224,6 +227,18 @@ Luật đầy đủ nằm trong `tai-lieu/cho-tester.md`.
 Mỗi giờ, nếu có gì thay đổi, máy chủ chép cơ sở dữ liệu và hình món vào `du-lieu/sao-luu`. Giữ 14 bản mới nhất và bản cuối của 14 ngày gần nhất. Trang Quản trị có nút sao lưu ngay; nên bấm trước khi chép sang nơi khác.
 
 Khôi phục: tắt máy chủ, xoá ba tệp `khay-xanh.db`, `khay-xanh.db-wal`, `khay-xanh.db-shm` trong `du-lieu`, chép bản lưu muốn dùng vào đó và đổi tên thành `khay-xanh.db`, rồi chạy lại. Hình món tự lấy lại từ `sao-luu/anh-mon`. Chuyển sang máy khác thì chép cả thư mục `du-lieu`.
+
+## Khách và hóa đơn qua email
+
+Khách nhập email là có một phiên riêng trên trình duyệt đó. Email này không được xác minh, nên nhập email của người khác cũng không xem được tài khoản hay đơn của họ. Tên và số điện thoại không bắt buộc. Tạo tài khoản hay đăng nhập sau đó thì đơn vừa đặt theo về tài khoản. Tắt chế độ này trong Cài đặt, mục Khách và hóa đơn.
+
+Muốn web gửi được hóa đơn thì điền một hộp thư Gmail cũng ở mục đó:
+
+1. Bật xác minh hai bước cho tài khoản Google của hộp thư.
+2. Vào https://myaccount.google.com/apppasswords, tạo mật khẩu ứng dụng tên Khay Xanh.
+3. Dán địa chỉ Gmail và 16 chữ vừa có vào trang Quản trị, bấm Lưu rồi bấm Gửi thư thử.
+
+Hộp thư nằm trong `du-lieu/gui-thu.json`. Bản sao lưu tự động không kèm tệp này, và trang Quản trị không bao giờ hiện lại mật khẩu. Chưa điền thì khách vẫn đặt được, web nói rõ là chưa có hóa đơn qua email. Thư hỏng thì web tự gửi lại trong một ngày. Mỗi địa chỉ nhận nhiều nhất 12 thư một ngày, và Gmail thường giới hạn khoảng 500 thư một ngày.
 
 ## Đăng nhập Google
 
