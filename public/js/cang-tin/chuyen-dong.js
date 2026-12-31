@@ -1,5 +1,5 @@
 // Chuyển động của trang đặt cơm, máy tính và điện thoại dùng chung. Phần không cần tính toạ độ nằm ở css/chuyen-dong.css.
-// Chỉ đổi transform, opacity, clip-path nên không xô bố cục. Máy đặt "giảm chuyển động" thì mọi hàm ở đây đứng yên.
+// Chỉ đổi transform, opacity nên không xô bố cục. Máy đặt "giảm chuyển động" thì mọi hàm ở đây đứng yên.
 // Không có gì bị giấu đi để chờ hiện: chỗ này mà hỏng thì trang vẫn dùng được như thường.
 import { tien } from './kho.js';
 import { $, dangHien } from './manh.js';
@@ -17,13 +17,12 @@ function chay(o, moc, { ma = '', ...tuy } = {}) {
 }
 
 // ---------- Mở trang, bày quầy ----------
-/** Đầu trang chủ lúc mới mở: câu chào trồi lên, ảnh quầy trượt vào từ bên phải. */
+/** Đầu trang chủ lúc mới mở: câu chào trồi lên. Ảnh quầy đã hiện từ trước nên tự trượt vào bằng css. */
 export function moDau() {
   const len = (o, tre, y = 26) => chay(o, [{ transform: `translateY(${y}px)`, opacity: 0 }, DUNG], { duration: 520, delay: tre });
   len($('tieu-de'), 0, 34);
   len($('chon-buoi'), 110);
   len($('han'), 190);
-  chay(document.querySelector('.dau-anh'), [{ transform: 'translateX(70px)', opacity: 0 }, DUNG], { duration: 780, delay: 40 });
 }
 
 /** Một chậu bưng ra đặt xuống quầy: rơi nhẹ, chạm mặt quầy rồi nảy lên một chút. mo: lúc mở trang, chậu rơi từ cao hơn và hiện dần; cuộn tới sau thì rơi thấp thôi để khỏi che tên nhóm. */
@@ -160,17 +159,17 @@ export function sangTrang(truoc, nay) {
 }
 
 const lanLuot = (cac) => cac.forEach((o, i) => chay(o, [{ transform: 'translateY(-12px)', opacity: 0 }, DUNG], { duration: 280, delay: i * 40 }));
-// Chọn xong một bước thì ô của bước kế mở ra, câu lỗi thì lắc. Vùng vừa mở không đổi chỗ, vì điện thoại đang đo nó để cuộn
+// Chọn xong một bước thì ô của bước kế mở ra, câu lỗi thì lắc. Vùng vừa mở trồi từ dưới lên chứ không che dần, để bấm được vào ô ngay từ đầu
 new MutationObserver((ds) => {
   if (performance.now() - lucSang < 400) return; // cả trang đang trượt vào rồi
   const truocAn = new Map();
-  for (const { type, target, oldValue } of ds) {
+  for (const { type, target, oldValue, removedNodes } of ds) {
     if (type === 'attributes' && !truocAn.has(target)) truocAn.set(target, oldValue !== null);
-    else if (type === 'childList' && ['o-diem', 'phong-san'].includes(target.id)) lanLuot([...new Set(target.querySelectorAll('.o-chon, button'))]);
+    else if (type === 'childList' && ['o-diem', 'phong-san'].includes(target.id) && [...removedNodes].map((x) => x.textContent).join('') !== target.textContent) lanLuot([...new Set(target.querySelectorAll('.o-chon, button'))]);
   }
   for (const [o, an] of truocAn) {
     if (!an || o.hidden || !o.closest('form')) continue;
     if (o.matches('.loi')) chay(o, [0, -8, 7, -5, 3, 0].map((x) => ({ transform: `translateX(${x}px)` })), { duration: 360, easing: 'ease-out' });
-    else chay(o, [{ clipPath: 'inset(0 -10px 100% -10px)', opacity: 0.2 }, { clipPath: 'inset(0 -10px -14px -10px)', opacity: 1 }], { duration: 320 });
+    else chay(o, [{ transform: 'translateY(16px)', opacity: 0 }, DUNG], { duration: 320 });
   }
 }).observe($('noi-dung'), { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'], attributeOldValue: true });

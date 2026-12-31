@@ -15,7 +15,7 @@ import { trangTri } from './quang-cao.js';
 import { chupKhay, moDau, naySo, sangTrang, vangRa, vuaLay, xepKhay } from './chuyen-dong.js';
 import { $, bao, baoSauKhiChuyen, canCuonQuay, daChuyen, dangHien, doc, doiChoBao, hienLoi, hoi, khoaCua, moQuay, tatBao, toiOLoi, veLai } from './manh.js';
 import { TRANG_VAO, canQua, capNhatTaiKhoan, dangXuat, laySau, nhoSau, veTrangVao, xuLyPhien } from './tai-khoan.js';
-import { VIEC_DON, khiDonDoi, nhanDon, taiDon, tim } from './don.js';
+import { VIEC_DON, khiDonDoi, layDs, nhanDon, taiDon, tim } from './don.js';
 
 /** Tình trạng lúc này, hai giao diện chỉ đọc. trang: { ten, so }. buoi: buổi đang chọn món. vuaDat: id đơn vừa đặt xong. dangGui: đang chờ máy chủ nhận đơn. suaDon: từ trang đặt quay ra để sửa khay. */
 export const S = { trang: null, buoi: buoiLuc(), vuaDat: 0, dangGui: false, suaDon: false };
@@ -138,7 +138,7 @@ export function nutDat() {
   if (chan) return { kieu: 'khoa', nhan: `${sach(chan)}${TAM_NGUNG ? '' : ` ${nutBuoiKhac('lk')}`}`, chu: 'Chưa đặt được' };
   if (S.dangGui) return { kieu: 'dat', nhan: '', chu: buoi.hetGio ? 'Đang xem buổi kế tiếp' : 'Đang gửi đơn' };
   if (canDongY()) return { kieu: 'dat', nhan: `${viSaoThoi(docBuoi(buoiDaThay))} Đơn này sẽ giao vào <b>${ngayDu(buoi)}</b>.`, chu: `Đồng ý, đặt cho ${tenBuoi(buoi)}` };
-  const ten = TOI || CHO_KHACH ? tenDat() : `Đăng nhập để ${tenDat().toLowerCase()}`;
+  const ten = CHO_KHACH || (TOI && !TOI.khach) ? tenDat() : `Đăng nhập để ${tenDat().toLowerCase()}`;
   if (!loiDat) return { kieu: 'dat', nhan: '', chu: ten };
   return { kieu: 'dat', nhan: `${sach(loiDat.chu)}${loiDat.nut ? ` <button type="button" class="lk" data-viec="${loiDat.nut.viec}">${sach(loiDat.nut.ten)}</button>` : ''}`, chu: loiDat.lai ?? ten };
 }
@@ -173,13 +173,14 @@ async function gapKhach() {
   try {
     const { toi } = await hen(goi('POST', '/api/khach', { email: layKho().email }), 20000);
     datToi(toi);
+    luuThongTin({ cua: 0 }); // phiên cũ vừa mất thì những gì đang điền vẫn là của người này
     dienTheo(toi);
   } catch (e) { e.chuaGui = true; throw e; }
 }
 
 async function datDon() {
   if (S.dangGui || Date.now() - vuaDoiLuc < 900) return; // bấm đúp nút Chọn nơi nhận thì cú sau rơi trúng nút này: bỏ qua, để người đặt kịp thấy trang
-  if (!TOI && !CHO_KHACH) {
+  if ((!TOI || TOI.khach) && !CHO_KHACH) {
     // Chưa chọn nơi nhận thì báo ngay, đừng để đăng nhập xong mới biết còn thiếu
     const loi = kiemPhieu();
     const thieu = ['diem', 'phong', 'me'].filter((k) => loi[k] && !(k === 'diem' && !cacDiemChon()));
@@ -239,6 +240,7 @@ async function datDon() {
   f.inert = false;
   if (xong) {
     S.vuaDat = xong.id;
+    nhoSau(''); // đặt xong rồi, lát nữa đăng nhập thì khỏi về lại trang đặt
     history.replaceState(null, '', '#/');
     location.hash = `#/don/${xong.id}`;
     donPhieu();
@@ -270,14 +272,14 @@ async function loiKhiDat(e) {
   if (vuongPhieu().length || vuongDat()) { doc(vuongDat() || e.message); return; } // phiếu tự hiện món nào hết, hay vì sao chưa nhận đơn
   if (e.ma === 'doi-gia') loiDat = { chu: chuDoiGia() };
   else if (e.ma === 'doi-thuc-don') loiDat = { chu: `Thực đơn vừa đổi. Xem lại phiếu rồi bấm ${tenDat()} lần nữa.` };
-  else if (e.ma === 'qua-so-don') loiDat = { chu: e.message, nut: { ten: 'Xem đơn đã đặt', viec: 'moi-don' } };
+  else if (e.ma === 'qua-so-don') loiDat = TOI?.khach && !layDs()?.length ? { chu: `${e.message} Các đơn đó đặt ở máy khác nên máy này không xem được.` } : { chu: e.message, nut: { ten: 'Xem đơn đã đặt', viec: 'moi-don' } };
   else if (e.trangThai === 0 && e.chuaGui) loiDat = { chu: `Mất mạng nên đơn chưa gửi đi. Có mạng lại thì bấm ${tenDat()} lần nữa.` };
   else if (e.trangThai === 0) loiDat = { chu: 'Mất mạng giữa chừng nên chưa rõ đơn đã tới căng tin chưa. Có mạng lại thì bấm Gửi lại, căng tin chỉ tính một đơn.', lai: 'Gửi lại' };
   else {
     let coO = false;
     for (const [ten, chu] of Object.entries(e.cacLoi ?? {})) coO = hienLoi(f, ten, chu) || coO;
-    if (coO) { f.inert = false; toiLoi(f); } else loiDat = { chu: e.message || 'Trang gặp trục trặc. Tải lại rồi thử lại nhé.' };
-    if (!e.message) console.error(e);
+    if (coO) { f.inert = false; toiLoi(f); } else loiDat = { chu: e.trangThai === undefined ? 'Trang gặp trục trặc. Tải lại rồi thử lại nhé.' : e.message };
+    if (e.trangThai === undefined) console.error(e); // lỗi của trang, không phải câu máy chủ trả lời
   }
 }
 
@@ -316,7 +318,7 @@ function doiTrang() {
   let den = docDuong();
   for (let qua = chanTrang(den); qua; qua = chanTrang(den)) { if (qua === laySau()) nhoSau(''); history.replaceState(null, '', qua); den = docDuong(); }
   if (truoc?.ten === 'thuc-don') cuonThucDon = scrollY;
-  if (['dang-nhap', 'dang-ky'].includes(den.ten) && truoc && !TRANG_VAO.includes(truoc.ten)) nhoSau(truoc.ten === 'thuc-don' ? '' : `#/${truoc.ten}${truoc.so ? `/${truoc.so}` : ''}`);
+  if ((['dang-nhap', 'dang-ky'].includes(den.ten) || (den.ten === 'tai-khoan' && TOI?.khach)) && truoc && !TRANG_VAO.includes(truoc.ten)) nhoSau(truoc.ten === 'thuc-don' ? '' : `#/${truoc.ten}${truoc.so ? `/${truoc.so}` : ''}`);
   const trang = S.trang = den;
   const veQuay = canCuonQuay();
   S.suaDon = veQuay && truoc?.ten === 'dat';
@@ -655,6 +657,7 @@ export function chay(m) {
 
   const dauToi = () => TOI && `${TOI.id} ${TOI.phaiDoiMatKhau}`;
   let toiCu = dauToi();
+  let khachCu = TOI?.khach ? TOI.email : '';
   let vuongCu = new Set(vuongPhieu().map((v) => v.mon.id));
   khiTai((tuMayChu) => {
     if (tuMayChu && tongThay !== null && !S.dangGui && dongPhieu().length && tinhTien().tong !== tongThay) giaVuaDoi = true;
@@ -674,10 +677,15 @@ export function chay(m) {
     if (layComBot()) bao(`Căng tin vừa đổi, mỗi khay giờ lấy nhiều nhất ${TOI_DA_COM} phần cơm. Phiếu của bạn đã bớt theo.`);
     const ly = layLyDoi();
     if (ly.length && ['thuc-don', 'dat'].includes(S.trang.ten)) bao(`Món gọi thêm cho ${ly.join(', ')} vừa thôi bán nên đã bỏ ra. Xem lại ly trước khi đặt nhé.`);
+    const email = khachCu;
+    khachCu = TOI?.khach ? TOI.email : '';
     if (dauToi() === toiCu) return;
     toiCu = dauToi();
+    const giu = email && !TOI && CHO_KHACH && S.trang.ten === 'dat' && !S.dangGui; // khách mất phiên lúc đang điền: giữ hết, đưa email về lại ô
+    if (giu) luuThongTin({ email, cua: 0 });
     taiDon();
     if (tuMayChu) doiTrang(); // đăng nhập hay đăng xuất ở tab khác
+    if (giu) bao('Máy này thôi giữ phiên khách cũ. Xem lại email rồi đặt tiếp nhé.');
   });
   khiDonDoi(() => { man.veKhung(); if (S.trang.ten === 'don') veTatCa(); if (S.trang.ten === 'tai-khoan') capNhatTaiKhoan($('v-vao')); });
 

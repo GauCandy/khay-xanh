@@ -5,7 +5,8 @@
   background: #fff; color: var(--la-dam); line-height: 1.5; box-shadow: 0 24px 70px rgb(6 32 16 / 0.4);
 }
 .hly::backdrop { background: rgb(6 32 16 / 0.62); }
-.hly[open] { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 42fr) minmax(0, 58fr); animation: hly-mo 0.26s var(--em); }
+.hly { grid-template: minmax(0, 1fr) / minmax(0, 42fr) minmax(0, 58fr); } /* không gắn vào [open], để lúc hộp đang lui đi bố cục vẫn đứng yên */
+.hly[open] { display: grid; animation: hly-mo 0.26s var(--em); }
 @keyframes hly-mo { from { opacity: 0; translate: 0 14px; } }
 .hly :where(h2, p, fieldset, legend) { margin: 0; padding: 0; }
 .hly button:focus-visible { outline: 3px solid var(--la-dam); outline-offset: 2px; box-shadow: none; }
@@ -61,11 +62,12 @@
 .hly-them b { font-weight: 700; font-variant-numeric: tabular-nums; }
 
 @media (min-width: 700px) { .hly { height: fit-content; min-height: min(520px, 100dvh - 32px); max-height: min(700px, 100dvh - 32px); } }
-@media (min-width: 700px) and (max-width: 899px) { .hly[open] { grid-template-columns: minmax(0, 36fr) minmax(0, 64fr); } .hly-dau { padding-left: 24px; } .hly-chon, .hly-chan { padding-inline: 24px; } }
+@media (min-width: 700px) and (max-width: 899px) { .hly { grid-template-columns: minmax(0, 36fr) minmax(0, 64fr); } .hly-dau { padding-left: 24px; } .hly-chon, .hly-chan { padding-inline: 24px; } }
 @media (min-width: 700px) and (max-height: 640px) { .hly-dau { padding-block: 18px 10px; } .hly-ta { display: none; } .hly-chon fieldset + fieldset { margin-top: 12px; } .hly-chan { padding-block: 12px 14px; } }
 @media (max-width: 699px) {
   .hly { width: 100vw; max-height: 92dvh; margin: auto 0 0; border-radius: 20px 20px 0 0; }
-  .hly[open] { grid-template: auto minmax(0, 1fr) auto / 40% minmax(0, 1fr); animation-name: hly-len; }
+  .hly { grid-template: auto minmax(0, 1fr) auto / 40% minmax(0, 1fr); }
+  .hly[open] { animation-name: hly-len; }
   .hly-tin { display: contents; }
   .hly-anh { min-height: 184px; }
   .hly-dau { align-self: center; padding: 20px 14px 14px 16px; }
@@ -84,7 +86,7 @@
   .hly-them { padding-inline: 20px; }
 }
 /* Màn thấp: ảnh ly nhỏ lại để thấy ngay đá, độ ngọt và còn phần gọi thêm ở dưới */
-@media (max-width: 699px) and (max-height: 700px) { .hly[open] { grid-template-columns: 104px minmax(0, 1fr); } .hly-anh { min-height: 104px; } .hly-dau { padding-block: 12px; } .hly-ta { display: none; } .hly-chon { padding-top: 12px; } }
+@media (max-width: 699px) and (max-height: 700px) { .hly { grid-template-columns: 104px minmax(0, 1fr); } .hly-anh { min-height: 104px; } .hly-dau { padding-block: 12px; } .hly-ta { display: none; } .hly-chon { padding-top: 12px; } }
 @media (max-width: 429px) { .hly-them i { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } } /* chữ ngắn lại để giá nằm cùng hàng */
 @media (max-width: 374px) { .hly-sl { grid-template-columns: 44px 22px 44px; } .hly-them { padding-inline: 18px; } .hly-o.them { --cot: 1 !important; } .hly-o.them small { flex-basis: auto; } }
 @keyframes hly-len { from { translate: 0 60px; opacity: 0; } }

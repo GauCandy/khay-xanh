@@ -1,5 +1,5 @@
 // Đơn đã đặt trên điện thoại: đơn đi xa nhất đứng đầu, mở ra là thấy ngay mấy giờ có cơm, phải làm gì, gọi được người giao. Dữ liệu ở ../cang-tin/don.js.
-import { DON_TOI_DA, TOI } from '../cang-tin/du-lieu.js';
+import { CHO_KHACH, DON_TOI_DA, TOI } from '../cang-tin/du-lieu.js';
 import { MON, cacBuoiLuc, hetLuot, hoaDau, ngayDu, sach, tenBuoi, tien } from '../cang-tin/kho.js';
 import { maBuoi } from '../chung/chu.js';
 import { anhNuoc } from '../cang-tin/hop-ly.js';
@@ -84,14 +84,14 @@ const veSuaHuy = (d) => (d.huyDuoc
   : dangCho(d) && doXa(d) < 3 ? `<div class="md-huy">${goiCangTin('Đơn này không tự sửa hay huỷ được nữa. Cần đổi gấp')}</div>` : '');
 
 let daVe = 0; // đơn vừa in ra lần đầu mới có hiệu ứng in phiếu
+let lucVe = 0;
 export const quenDon = () => { daVe = 0; quenCham(); };
 function veMotDon(o, d) {
-  const moi = daVe !== d.id;
-  daVe = d.id;
+  if (daVe !== d.id) { daVe = d.id; lucVe = performance.now(); }
   const dung = d.trangThai === 'huy' || d.trangThai === 'khong_nhan';
   const giao = d.trangThai === 'dang_giao' ? d.nguoiGiao : null;
   const dong = d.dong.map((g) => (g.cua ? { ...g, tenGon: `${g.tenGon ?? g.ten} của ${g.cua}`, cua: '' } : g));
-  veLai(o, `<div class="mot-don${moi ? ' moi' : ''}">
+  veLai(o, `<div class="mot-don">
     ${dung ? `<section class="md-dung">${veDung(d)}</section>` : dangCho(d) ? veTienDo(d) : ''}
     ${giao ? `<section class="md-giao"><p><b>${sach(giao.ten)}</b>${theoDon(d, 'đang mang cơm tới cho bạn')}</p>${giao.sdt ? nutTel(giao.sdt, 'Gọi') : ''}</section>` : ''}
     ${dung ? '' : veHen(d)}${d.trangThai === 'xong' ? veCham(d) : ''}
@@ -104,11 +104,14 @@ function veMotDon(o, d) {
       ${bangTien(d, NHAN_TONG(d), d.soKhay > 0)}</article>
     ${veDatLai(d, dung)}
     ${veSuaHuy(d)}</div>`);
-  if (moi) o.cu = o.cu.replace('mot-don moi', 'mot-don'); // lần sau dữ liệu không đổi thì khỏi vẽ lại
+  // Phiếu in ra mất một giây. Giữa chừng có tin mới mà vẽ lại thì in tiếp từ chỗ dở, không đứt cũng không in lại từ đầu
+  const da = performance.now() - lucVe;
+  o.firstElementChild.classList.toggle('moi', da < 1000);
+  if (da < 1000) for (const a of o.getAnimations({ subtree: true })) if (['in-phieu', 'dong-dau'].includes(a.animationName)) a.currentTime = da;
 }
 
 export function veDon(o, id) {
-  if (!TOI) { veLai(o, '<div class="rong"><p>Đăng nhập để xem đơn của bạn.</p><a class="nut" href="#/dang-nhap">Đăng nhập</a></div>'); return; }
+  if (!TOI) { veLai(o, CHO_KHACH ? '<div class="rong"><p>Đặt cơm xong thì đơn hiện ở đây. Có tài khoản thì đăng nhập để xem đơn cũ.</p><a class="nut" href="#/">Xem thực đơn</a><a class="lk" href="#/dang-nhap">Đăng nhập</a></div>' : '<div class="rong"><p>Đăng nhập để xem đơn của bạn.</p><a class="nut" href="#/dang-nhap">Đăng nhập</a></div>'); return; }
   if (!id || !layDs()) { veDanhSach(o); return; }
   const { don, loi } = layMot(id);
   if (don) veMotDon(o, don);

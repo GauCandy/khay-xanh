@@ -118,7 +118,7 @@ function sangNhom(id) {
 function dungThucDon() {
   const { buoi } = S;
   veODau();
-  const moi = JSON.stringify([MUC_SUAT, KHAY_GOI_Y, vuongGoiY() === 'thieu', buoi?.daLen, buoi?.daLen || cacBuoiLuc().map((b) => [b.ma, b.daLen]), TOI_DA_COM, NHOM.map((n) => n.mon.map(({ het, ...m }) => m)), Boolean(buoi)]);
+  const moi = JSON.stringify([buoi?.ma, MUC_SUAT, KHAY_GOI_Y, vuongGoiY() === 'thieu', buoi?.daLen, buoi?.daLen || cacBuoiLuc().map((b) => [b.ma, b.daLen]), TOI_DA_COM, NHOM.map((n) => n.mon.map(({ het, ...m }) => m)), Boolean(buoi)]);
   if (moi === dauQuay) return;
   dauQuay = moi;
   document.body.classList.toggle('nghi', !buoi);

@@ -1,13 +1,14 @@
 /* Chuyển động của trang đặt cơm, máy tính và điện thoại dùng chung, nạp sau cùng. Phần phải tính toạ độ nằm ở js/cang-tin/chuyen-dong.js.
-   Chỉ đổi translate, scale, rotate, opacity, clip-path. Máy đặt "giảm chuyển động" thì tokens.css đã tắt hết. */
+   Chỉ đổi translate, scale, rotate, opacity. Máy đặt "giảm chuyển động" thì tokens.css đã tắt hết. */
 
 /* ---------- Nút bấm lún xuống rồi bật lên ---------- */
 .nut { transition: background-color 0.15s, color 0.15s, scale 0.28s var(--nay); }
 .nut:active:not(:disabled) { scale: 0.95; transition-duration: 0.15s, 0.15s, 0.06s; }
+/* Đang bấm thì nút co lại: vùng nhận bấm giữ nguyên như lúc chưa co, để bấm sát mép vẫn ăn */
+.nut:active:not(:disabled)::before { content: ''; position: absolute; inset: -6px -4%; }
 [data-man='dt'] .chau-anh { transition: scale 0.32s var(--nay); }
 [data-man='dt'] .lay:active:not(:disabled) .chau-anh { scale: 0.92; transition-duration: 0.07s; }
 @media (hover: hover) { [data-man='mt'] .chau[data-chau]:not(.het):hover .chau-anh { translate: 0 -6px; } }
-[data-man='mt'] .chau[data-chau]:not(.het):active .chau-anh { translate: 0 2px; transition-duration: 0.06s; }
 
 /* ---------- Chọn cái nào thì cái đó nhảy lên ---------- */
 .ve input:checked + span { animation: ve-chon 0.38s var(--em); }
@@ -49,18 +50,24 @@
 [data-man='mt'] :is(.hop, .hop-anh)[open] { animation: hop-mo 0.3s var(--em); }
 @keyframes hop-mo { from { scale: 0.92; translate: 0 18px; opacity: 0; } }
 :is(.hop, .hop-anh, .hly, .sn, .to-khay)::backdrop { animation: hien 0.22s; }
-/* Đóng thì hộp lui đi chứ không biến mất đột ngột */
-.to-khay, .hly { transition: translate 0.24s var(--em), opacity 0.2s, display 0.24s allow-discrete, overlay 0.24s allow-discrete; }
+/* Đóng thì hộp lui đi chứ không biến mất đột ngột. Trình duyệt chưa giữ được hộp ở lớp trên cùng (Safari, Firefox) thì đóng ngay như thường */
+@supports (overlay: auto) {
+  .to-khay, .hly { transition: translate 0.24s var(--em), opacity 0.2s, display 0.24s allow-discrete, overlay 0.24s allow-discrete; }
+  :is(.to-khay, .hly)::backdrop { transition: opacity 0.2s, display 0.24s allow-discrete, overlay 0.24s allow-discrete; }
+  :is(.to-khay, .hly):not([open])::backdrop { opacity: 0; }
+}
 .to-khay:not([open]), .hly:not([open]) { pointer-events: none; }
 .to-khay:not([open]) { translate: 0 100%; }
 .hly:not([open]) { translate: 0 26px; opacity: 0; }
 
 /* ---------- Đầu trang, chỗ đang chờ ---------- */
+.dau-anh { animation: anh-vao 0.78s var(--em); }
+@keyframes anh-vao { from { transform: translateX(70px); opacity: 0; } }
 .cay-thong, .canh-dao { animation: cay-vao 0.8s var(--em); }
 @keyframes cay-vao { from { transform: translateY(45%); opacity: 0; } }
 .sap-toi, .tk-nhac { animation: nhac-vao 0.36s var(--em); }
 @keyframes nhac-vao { from { translate: 0 -12px; opacity: 0; } }
-[data-man='dt'] #noi-dung { overflow-x: clip; } /* trang mới trượt vào từ mép màn, đừng để màn kéo ngang được */
+[data-man='dt'] :is(.dau, #noi-dung), [data-man='mt'] body { overflow-x: clip; } /* trang mới trượt vào từ mép màn, đừng để màn kéo ngang được */
 [data-man='dt'] .trang { animation: none; }
 
 /* ---------- Đơn vừa đặt: phiếu in ra rồi đóng dấu số ---------- */

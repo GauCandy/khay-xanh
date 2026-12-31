@@ -454,9 +454,11 @@ export function vuongDat() {
 export const khachMoi = () => !TOI && CHO_KHACH;
 /** Người đang đặt không có tài khoản, đã cho email hay chưa. */
 export const laKhach = () => Boolean(TOI?.khach) || khachMoi();
+/** Khách ra quầy lấy thì ô số điện thoại đang ẩn: số gõ dở từ trước không được chặn đơn, cũng không gửi đi. */
+const sdtGui = () => { const s = chuanSdt(kho.sdt); return laKhach() && layKieu().id === 'quay' && !/^0\d{9}$/.test(s) ? '' : s; };
 /** Kiểm tra ô còn thiếu của phiếu đang điền. Trả về { ten: câu báo }, rỗng là đủ. */
 export const kiemPhieu = () => ({
-  ...kiemNoi({ kieuId: layKieu().id, diem: layDiem(), phong: kho.phong, ten: kho.ten, sdt: kho.sdt }),
+  ...kiemNoi({ kieuId: layKieu().id, diem: layDiem(), phong: kho.phong, ten: kho.ten, sdt: sdtGui() }),
   ...(khachMoi() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gon(kho.email)) && { email: kho.email.trim() ? 'Email có dạng ten@gmail.com.' : 'Nhập email để đặt cơm.' }),
 });
 /** Như trên cho một nơi nhận bất kỳ, dùng chung với hộp sửa nơi nhận (sua-noi.js). */
@@ -478,7 +480,7 @@ export function donGui(buoi) {
   const diem = layDiem();
   return {
     khoa: kho.khoa, buoi, khay: kho.khay.filter((k) => k.mon.length), nuoc: kho.nuoc,
-    diemId: diem.id, phong: diem.hoi ? gon(kho.phong) : '', meId: kho.meId, ten: gon(kho.ten) || (TOI?.khach ? TOI.ten : ''), sdt: chuanSdt(kho.sdt), ghiChu: gon(kho.ghiChu), tong: tinhTien().tong,
+    diemId: diem.id, phong: diem.hoi ? gon(kho.phong) : '', meId: kho.meId, ten: gon(kho.ten) || (TOI?.khach ? TOI.ten : ''), sdt: sdtGui(), ghiChu: gon(kho.ghiChu), tong: tinhTien().tong,
   };
 }
 const tomTat = (khay, nuoc) => JSON.stringify([khay.map((k) => [k.muc, k.com, k.canh, ...[...k.mon].sort()]), Object.entries(nuoc).sort(([a], [b]) => (a < b ? -1 : 1))]);

@@ -34,6 +34,7 @@ function diTiep() {
 }
 async function vaoXong(toi) {
   daGo = {};
+  if (TOI?.khach && !toi.khach) luuThongTin({ cua: 0, ...(layKho().ten === TOI.ten && { ten: '' }) }); // đang đặt dở kiểu khách rồi đăng nhập: nơi nhận và lời nhắn vẫn còn
   datToi(toi);
   await taiLai(true); // nơi nhận lần trước và số đơn đã đặt của người này
   dienTheo(toi);
@@ -45,6 +46,12 @@ async function vaoXong(toi) {
 export function xuLyPhien(e, veDau = location.hash) {
   const den = e.trangThai === 401 ? '#/dang-nhap' : { 'phai-doi-mat-khau': '#/doi-mat-khau', 'thieu-ho-so': '#/bo-sung' }[e.ma];
   if (!den) return false;
+  if (e.trangThai === 401 && TOI?.khach && CHO_KHACH) { // khách chưa từng đăng nhập thì đừng bắt đăng nhập lại
+    datToi(null);
+    if (location.hash === '#/tai-khoan') location.hash = '#/';
+    bao('Máy này không còn giữ phiên khách cũ nên không xem được đơn đã đặt.');
+    return true;
+  }
   nhoSau(veDau);
   if (e.trangThai === 401) datToi(null);
   baoSauKhiChuyen(e.trangThai === 401 ? 'Phiên đăng nhập đã hết. Đăng nhập lại để làm tiếp, khay của bạn vẫn còn.' : e.message);

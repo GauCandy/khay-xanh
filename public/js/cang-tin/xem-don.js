@@ -1,6 +1,6 @@
 // Đơn đã đặt trên máy tính: danh sách, và một đơn với phiếu bên trái, tiến độ và các nút bên phải. Dữ liệu, việc huỷ, chấm sao ở don.js, cách bày ở css/may-tinh-dat.css.
 import { maBuoi } from '../chung/chu.js';
-import { CAC_BUOI, TOI } from './du-lieu.js';
+import { CAC_BUOI, CHO_KHACH, TOI } from './du-lieu.js';
 import { MON, hetLuot, hoaDau, ngayDu, sach, tenBuoi, tien } from './kho.js';
 import { $, doc, veLai } from './manh.js';
 import { NHAN_TONG, dongHoaDon, tenTT, theoDon, bangTien, cacBuoc, dangCho, goiCangTin, layDs, layHong, layMot, monGon, nutTel, phuLy, quenCham, veCham, veDung } from './don.js';
@@ -89,15 +89,15 @@ const duLuot = (d) => { const b = CAC_BUOI.find((x) => x.ma === maBuoi(d)); retu
 const soDep = (so) => so.replace(/^(\d{4})(\d{3})(\d{3})$/, '$1 $2 $3');
 
 let daVe = 0; // đơn vừa in ra lần đầu mới có hiệu ứng in phiếu
+let lucVe = 0;
 export const quenDon = () => { daVe = 0; quenCham(); };
 function veMotDon(o, d) {
-  const moi = daVe !== d.id;
-  daVe = d.id;
+  if (daVe !== d.id) { daVe = d.id; lucVe = performance.now(); }
   const dung = d.trangThai === 'huy' || d.trangThai === 'khong_nhan';
   const cho = dangCho(d);
   const giao = d.trangThai === 'dang_giao' ? d.nguoiGiao : null;
   const ten = theoDon(d, 'Phiếu cơm số');
-  veLai(o, `<div class="don-hai${moi ? ' moi' : ''}">
+  veLai(o, `<div class="don-hai">
     <article class="phieu phieu-xong${dung ? ' da-huy' : ''}" aria-label="${ten} ${d.so}">
       <div class="px-hang"><div><h2>${ten}</h2><p class="phieu-so">${d.so}</p></div>
         <p class="phieu-noi">${sach(d.noi).replace(/ (?=\S{1,3}$)/, '\u00a0')}<span>${hoaDau(ngayDu(d))}</span><span>Khoảng ${d.me.tu} đến ${d.me.den}</span><span>${sach(d.ten)}</span>${d.sdt && `<span>${sach(d.sdt)}</span>`}</p></div>
@@ -115,12 +115,15 @@ function veMotDon(o, d) {
         ${d.huyDuoc ? `<button type="button" class="lk lk-huy" data-viec="huy-don ${d.id}">Huỷ đơn</button>` : ''}</div>
       ${hanSua(d)}
     </div></div>`);
-  if (moi) o.cu = o.cu.replace('don-hai moi', 'don-hai'); // lần sau dữ liệu không đổi thì khỏi vẽ lại
+  // Phiếu in ra mất một giây. Giữa chừng có tin mới mà vẽ lại thì in tiếp từ chỗ dở, không đứt cũng không in lại từ đầu
+  const da = performance.now() - lucVe;
+  o.firstElementChild.classList.toggle('moi', da < 1000);
+  if (da < 1000) for (const a of o.getAnimations({ subtree: true })) if (['in-phieu', 'dong-dau'].includes(a.animationName)) a.currentTime = da;
 }
 
 export function veDon(o, id) {
   if (!TOI) {
-    veLai(o, '<div class="rong"><p>Đăng nhập để xem đơn của bạn.</p><a class="nut" href="#/dang-nhap">Đăng nhập</a></div>');
+    veLai(o, CHO_KHACH ? '<div class="rong"><p>Đặt cơm xong thì đơn hiện ở đây. Có tài khoản thì đăng nhập để xem đơn cũ.</p><a class="nut" href="#/">Xem thực đơn</a><a class="lk" href="#/dang-nhap">Đăng nhập</a></div>' : '<div class="rong"><p>Đăng nhập để xem đơn của bạn.</p><a class="nut" href="#/dang-nhap">Đăng nhập</a></div>');
     return;
   }
   if (!id || !layDs()) { veDanhSach(o); return; }

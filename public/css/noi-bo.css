@@ -23,6 +23,8 @@ h3 { font-size: 1.0625rem; font-weight: 700; }
 }
 @media (hover: hover) { .nut:hover { background: var(--la-dam); } } /* màn cảm ứng: chạm xong nút không bị kẹt ở màu rê chuột */
 .nut:active:not(:disabled) { scale: 0.96; transition-duration: 0.15s, 0.15s, 0.06s; }
+/* Đang bấm thì nút co lại: vùng nhận bấm giữ nguyên như lúc chưa co, để bấm sát mép vẫn ăn */
+.nut:active:not(:disabled)::before { content: ''; position: absolute; inset: -6px -4%; }
 .nut:disabled { background: #a9b5a6; color: var(--trang); cursor: not-allowed; box-shadow: none; }
 .nut-vien { background: none; color: var(--la-dam); box-shadow: inset 0 0 0 1px var(--la-dam); }
 @media (hover: hover) { .nut-vien:hover { background: var(--la-dam); color: var(--trang); } }
