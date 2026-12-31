@@ -69,7 +69,7 @@ Ghi mã luật vào báo cáo lỗi, ví dụ "sai luật D4".
 - **K6.** Tổng tiền = tiền các suất + tiền nước + tiền ship. Số tiền phải giống nhau ở phiếu lúc đặt, trang đơn, trang nhân viên, trang quản trị và tệp xuất ra.
 - **K7.** Món đã hết thì vẫn thấy trên quầy nhưng không thêm được. Món đang nằm trong khay mà vừa hết thì phải đổi món khác mới đặt được.
 - **K8.** Mỗi buổi chỉ bán những món nhân viên đã lên cho đúng buổi đó, và có danh sách món hết riêng. Buổi trưa hết gà rán thì buổi tối vẫn bán gà rán, nếu buổi tối có lên món đó. Đổi sang buổi khác mà trong khay có món buổi đó không bán thì phải đổi món mới đặt được.
-- **K9.** Buổi chưa có món mặn nào thì chưa đặt được gì, kể cả chỉ đặt nước. Mới lên rau hay canh cũng vẫn là chưa. Khách vẫn xem trước được các món căng tin hay có, và trang phải ghi rõ là chưa lên món. Lên món xong là đặt được.
+- **K9.** Buổi chưa có món mặn nào thì chưa đặt được gì, kể cả chỉ đặt nước. Mới lên rau hay canh cũng vẫn là chưa. Khách không thấy món nào, trang ghi rõ là chưa lên món. Lên món xong thì trang đang mở tự hiện món trong khoảng 10 giây. Món nào không lên cho buổi đó thì không bày ra, món đã lên mà vừa hết thì vẫn thấy, ghi Hết.
 - **K10.** Nước không theo buổi. Loại nào đang bật thì buổi nào cũng có, loại nào hết mùa bị tắt thì buổi nào cũng không có.
 - **K11.** Mỗi loại nước cho chọn những thứ quản trị đã bật: đá (đá vừa, ít đá, không đá), nóng, độ ngọt (ngọt vừa, 70%, 50%, không đường), gọi thêm. Đá hay nóng chỉ chọn được một, độ ngọt chọn một, gọi thêm chọn bao nhiêu món cũng được. Không chọn gì thì là đá vừa, ngọt vừa. Đá, nóng và độ ngọt không đổi giá.
 - **K12.** Giá một ly = giá nước cộng giá các món gọi thêm, rồi mới nhân số ly. Ví dụ 2 ly Trà Thái 11.000đ thêm trân châu đen 5.000đ là 32.000đ.

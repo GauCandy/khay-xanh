@@ -104,10 +104,10 @@ main { flex: 1 0 auto; }
 .cho-mo.hong p { animation: none; }
 .cham-hien { animation: hien 0.3s 0.6s backwards; }
 @keyframes hien { from { opacity: 0; } }
-.nghi .suat, .nghi .nhom-lk { display: none; }
-body.nghi[data-trang='thuc-don'] .san { grid-template-columns: 1fr !important; }
-.nghi #cac-nhom .rong { padding-top: 34px; }
-body.nghi[data-trang='thuc-don'] #phieu { display: none; }
+:is(.nghi, .chua-len) :is(.suat, .nhom-lk) { display: none; }
+body:is(.nghi, .chua-len)[data-trang='thuc-don'] .san { grid-template-columns: 1fr !important; }
+:is(.nghi, .chua-len) #cac-nhom .rong { padding-top: 34px; }
+body:is(.nghi, .chua-len)[data-trang='thuc-don'] #phieu { display: none; }
 
 /* Điện thoại: ảnh nằm dưới chữ, tràn hai mép, mép trên tan vào nền xanh */
 .dau-hang, .dau-chu { position: relative; z-index: 1; }
@@ -196,10 +196,10 @@ body:not([data-trang='thuc-don']) .han { margin-top: 8px; font-size: 1.125rem; }
 .chau-anh { position: relative; aspect-ratio: 12 / 10; display: grid; background: url(../img/phan/chau.webp?v=1) center / 100% 100% no-repeat; }
 .chau-anh > img { grid-area: 1 / 1; place-self: center; width: 80%; height: auto; max-height: 96%; object-fit: contain; translate: 0 1.5%; transition: scale 0.25s var(--em), opacity 0.25s; }
 .chau[data-chau] { cursor: pointer; }
-.chau.het, .chua-len .chau { cursor: default; }
+.chau.het { cursor: default; }
 /* Rê vào đâu trên chậu cũng được đáp lại: chậu nhấc nhẹ, dấu + xanh lên */
 .chau .chau-anh { transition: translate 0.2s var(--em); }
-@media (hover: hover) { .chau[data-chau]:not(.het):hover .chau-anh { translate: 0 -3px; } .chua-len .chau:hover .chau-anh { translate: none !important; } }
+@media (hover: hover) { .chau[data-chau]:not(.het):hover .chau-anh { translate: 0 -3px; } }
 .chau[data-chau]:not(.het):active .chau-anh { translate: 0 1px; }
 /* Món đã lấy: vành chậu viền vàng */
 .chau-anh::before { content: ''; position: absolute; inset: 7.9% 3.4% 8.9%; border-radius: 20% / 22.5%; box-shadow: 0 0 0 0 var(--nghe); transition: box-shadow 0.15s; }
@@ -244,8 +244,6 @@ body:not([data-trang='thuc-don']) .han { margin-top: 8px; font-size: 1.125rem; }
 .chau .dem.het:not(.co):hover { color: inherit; }
 .chau .dem.het:not(.co):hover::before { background: var(--trang); }
 /* Buổi chưa lên món: quầy chỉ để xem, chưa chọn được */
-.chua-len :is(.chau .dem, .tich, .xem-anh, .nhom-dau p) { display: none; }
-.chua-len .chau-anh > * { opacity: 0.62; }
 
 /* Cơm canh chưa có hình cả chậu thì đựng bát */
 .bat .chau-anh { background: none; }

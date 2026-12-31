@@ -157,10 +157,12 @@ export function chonNoi({ diemId, phong = '', meId }) {
 // ---------- Khay cơm và nước ----------
 export const layKhay = () => kho.khay[kho.dang];
 
-/** Số phần món mặn và rau còn chọn được trong khay. */
+const conBan = (loai) => NHOM.some((n) => n.id === loai && n.mon.some((m) => !m.het));
+/** Số phần món mặn và rau còn chọn được trong khay. Buổi này không có món rau nào thì coi như không còn phải chọn rau. */
 export function conChon(khay = layKhay()) {
   const m = layMuc(khay.muc);
-  return { man: m.man - dem(khay.mon, 'man'), rau: m.rau - dem(khay.mon, 'rau') };
+  const con = (loai) => (conBan(loai) ? m[loai] - dem(khay.mon, loai) : 0);
+  return { man: con('man'), rau: con('rau') };
 }
 
 /** Số phần của một món trong khay đang chọn, hoặc số cốc nước trong đơn: mã món thì đếm mọi ly của món đó, pha kiểu nào cũng tính. */

@@ -125,7 +125,7 @@ body:not([data-trang='thuc-don']) :is(.cay-thong, .canh-dao) { display: none; }
 .ve b { display: block; font-family: var(--chu-bien); font-weight: 800; letter-spacing: -0.015em; font-size: 1.25rem; line-height: 1.25; }
 .ve input:checked + span { background: var(--phieu); }
 .ve input:focus-visible + span { mask: none; outline: 3px solid var(--la-dam); outline-offset: 2px; }
-.xem-truoc { color: var(--chu-phu); }
+.chua-len :is(.suat, .nhom-lk) { display: none; }
 
 /* Khay làm sẵn: cả hàng là một nút */
 .goi-y { display: grid; grid-template-columns: 66px minmax(0, 1fr) auto; align-items: center; gap: 0 11px; width: 100%; margin-top: 9px; padding: 5px 10px 5px 7px; border-radius: 14px; background: var(--nghe-non); }
@@ -145,7 +145,6 @@ body:not([data-trang='thuc-don']) :is(.cay-thong, .canh-dao) { display: none; }
 .nac { margin-left: 2px; padding: 1px 6px; border-radius: 10px; background: #edf2e8; font-size: 0.875rem; line-height: 1.35; font-variant-numeric: tabular-nums; }
 .nac.co { background: var(--phieu); color: var(--la-dam); }
 .nac:empty { display: none; }
-.chua-len .nac { display: none; }
 
 /* ---------- Quầy: cả chậu là một nút ---------- */
 .nhom { padding: 20px 12px 0; }
@@ -182,8 +181,6 @@ body:not([data-trang='thuc-don']) :is(.cay-thong, .canh-dao) { display: none; }
 .chau.het .chau-anh > :is(.day, .xep) { opacity: 0; } /* hết thì chậu trống trơn như ngoài quầy */
 .chau.het :is(.ten, .phu) { color: var(--chu-phu); }
 .het-chu { left: 50%; top: 24px; translate: -50% 0; padding-inline: 14px; }
-.chua-len .cong { display: none; }
-.chua-len .chau-anh > * { opacity: 0.62; }
 /* Ảnh bếp chụp hôm nay: nút máy ảnh ở góc dưới trái chậu, chậu cao bằng 10 phần 12 bề ngang */
 .quay .chau { container-type: inline-size; }
 .xem-anh { position: absolute; left: -7px; top: calc(100cqw * 10 / 12 - 38px); display: grid; place-items: center; width: 44px; height: 44px; }

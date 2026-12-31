@@ -9,7 +9,7 @@ import { anhNuoc } from '../cang-tin/hop-ly.js';
 import { $, doc, tatBao, veLai } from '../cang-tin/manh.js';
 import { coTuy } from '../chung/do-uong.js';
 import { DAU, dem } from '../cang-tin/bo-dem.js';
-import { S, cauChao, chay, chuHan, chuPhaiDoi, doiBuoi, doiMuc, duongLui, nutDat, nutKhiChan, tenDat, toiNhom } from '../cang-tin/dieu-khien.js';
+import { S, cauChao, chay, chuHan, chuPhaiDoi, doiBuoi, doiMuc, duongLui, nutDat, nutKhiChan, tenDat, toiNhom, veChuaLen } from '../cang-tin/dieu-khien.js';
 import { dauTrangVao, tenGoi } from '../cang-tin/tai-khoan.js';
 import { dangCho, layDs, soCho, tenTT, tieuDeDon } from '../cang-tin/don.js';
 import { VIEC_XEM, quenDon, veDon } from './don.js';
@@ -144,12 +144,13 @@ const BIEN = `<div class="bien"><img src="${O_ANH}/bien-quan.webp" width="1252" 
 const veGoiY = () => `<button type="button" class="goi-y" data-viec="goi-y"><span class="goi-y-khay">${veKhay(KHAY_GOI_Y)}</span>
   <span class="goi-y-chu"><b>Khay làm sẵn ${tien(layMuc(KHAY_GOI_Y.muc).gia)}</b> <span></span></span><span class="goi-y-lay"></span></button>`;
 
-const TEN_NGAN = { canh: 'Cơm, canh', nuoc: 'Nước' }; // bốn ô phải vừa bề ngang điện thoại
+const coCanh = () => NHOM.some((n) => n.id === 'canh' && n.mon.length);
+const TEN_NGAN = { nuoc: 'Nước' }; // bốn ô phải vừa bề ngang điện thoại
 const nhomBay = () => NHOM.filter((n) => n.mon.length || n.id === 'canh');
 let dauQuay = ''; // dấu của thực đơn đang bày, không tính món hết; dấu đổi thì bày lại
 function bay() {
   const { buoi } = S;
-  const moi = JSON.stringify([MUC_SUAT, KHAY_GOI_Y, vuongGoiY() === 'thieu', buoi?.daLen, Boolean(TOI), NHOM.map((n) => n.mon.map(({ het, ...m }) => m)), Boolean(buoi)]);
+  const moi = JSON.stringify([MUC_SUAT, KHAY_GOI_Y, vuongGoiY() === 'thieu', buoi?.daLen, buoi?.daLen || cacBuoiLuc().map((b) => [b.ma, b.daLen]), Boolean(TOI), NHOM.map((n) => n.mon.map(({ het, ...m }) => m)), Boolean(buoi)]);
   if (moi === dauQuay) return;
   dauQuay = moi;
   document.body.classList.toggle('nghi', !buoi);
@@ -160,13 +161,18 @@ function bay() {
     $('cac-nhom').innerHTML = `<div class="rong"><p>Đơn đã đặt vẫn xem được như thường.${SDT_CANG_TIN ? ' Cần gì thì gọi căng tin.' : ''}</p><a class="nut" href="#/don">Xem đơn của tôi</a>${SDT_CANG_TIN ? `<a class="nut nut-vien" href="${telCangTin()}">Gọi ${sach(SDT_CANG_TIN)}</a>` : ''}</div>`;
     return;
   }
-  veLai($('suat'), buoi.daLen ? `<div class="suat-ds" style="--cot:${MUC_SUAT.length === 4 ? 2 : Math.min(3, MUC_SUAT.length)}" role="radiogroup" aria-label="Chọn suất cơm">${MUC_SUAT.map((m) => `<label class="ve"><input type="radio" name="muc" value="${m.id}"><span><b>${tien(m.gia)}</b>${[m.man && `${m.man}\u00a0mặn`, m.rau && `${m.rau}\u00a0rau`].filter(Boolean).join(', ')}</span></label>`).join('')}</div>
-    <p class="suat-nhac">${TOI ? 'Cơm, canh chọn ở dưới, không thêm tiền.' : 'Đăng nhập rồi chọn món nhé.'}</p>${vuongGoiY() === 'thieu' ? '' : veGoiY()}`
-    : '<p class="xem-truoc">Dưới đây là những món căng tin hay có.</p>');
+  if (!buoi.daLen) {
+    veLai($('suat'), '');
+    $('nhom-lk').innerHTML = '';
+    $('cac-nhom').innerHTML = veChuaLen();
+    return;
+  }
+  veLai($('suat'), `<div class="suat-ds" style="--cot:${MUC_SUAT.length === 4 ? 2 : Math.min(3, MUC_SUAT.length)}" role="radiogroup" aria-label="Chọn suất cơm">${MUC_SUAT.map((m) => `<label class="ve"><input type="radio" name="muc" value="${m.id}"><span><b>${tien(m.gia)}</b>${[m.man && `${m.man}\u00a0mặn`, m.rau && `${m.rau}\u00a0rau`].filter(Boolean).join(', ')}</span></label>`).join('')}</div>
+    <p class="suat-nhac">${TOI ? `${coCanh() ? 'Cơm, canh' : 'Cơm'} chọn ở dưới, không thêm tiền.` : 'Đăng nhập rồi chọn món nhé.'}</p>${vuongGoiY() === 'thieu' ? '' : veGoiY()}`);
   const cac = nhomBay();
-  $('nhom-lk').innerHTML = cac.map((n, i) => `<button type="button" data-toi="${n.id}"${i ? '' : ' aria-current="true"'}>${TEN_NGAN[n.id] ?? n.ten}<span class="nac" data-nac="${n.id}"></span></button>`).join('');
+  $('nhom-lk').innerHTML = cac.map((n, i) => `<button type="button" data-toi="${n.id}"${i ? '' : ' aria-current="true"'}>${n.id === 'canh' ? (coCanh() ? 'Cơm, canh' : 'Cơm') : TEN_NGAN[n.id] ?? n.ten}<span class="nac" data-nac="${n.id}"></span></button>`).join('');
   const o = document.createElement('div');
-  o.innerHTML = cac.map((n) => `<section class="nhom ${n.id}" data-nhom="${n.id}" aria-labelledby="nhom-${n.id}">${n.id === 'nuoc' ? BIEN : ''}<h2 id="nhom-${n.id}" tabindex="-1">${n.ten}</h2>${veNhom(n)}</section>`).join('');
+  o.innerHTML = cac.map((n) => `<section class="nhom ${n.id}" data-nhom="${n.id}" aria-labelledby="nhom-${n.id}">${n.id === 'nuoc' ? BIEN : ''}<h2 id="nhom-${n.id}" tabindex="-1">${n.id === 'canh' && !coCanh() ? 'Cơm' : n.ten}</h2>${veNhom(n)}</section>`).join('');
   $('cac-nhom').replaceChildren(o);
   khoaMuc = false;
   xemMuc();
@@ -180,6 +186,7 @@ function xemMuc() {
   if (khoaMuc || !$('nhom-lk').offsetWidth) return;
   const vach = $('nhom-lk').getBoundingClientRect().bottom + 60;
   const cac = [...$('cac-nhom').querySelectorAll('.nhom')];
+  if (!cac.length) return;
   danhDauMuc((cac.findLast((o) => o.getBoundingClientRect().top <= vach) ?? cac[0]).dataset.nhom);
 }
 let choXem = 0;

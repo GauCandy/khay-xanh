@@ -10,7 +10,7 @@ import { O_ANH, veDaiNuoc, veKhaySan, batDen } from './quang-cao.js';
 import { anhNuoc } from './hop-ly.js';
 import { $, doc, veLai } from './manh.js';
 import { DAU, capNhatDem, dem } from './bo-dem.js';
-import { S, cauChao, chay, chuCon, chuHan, chuPhaiDoi, chuaDu, doiBuoi, doiMuc, duongLui, nutDat, nutKhiChan, tenDat, tenKhay, toiNhom } from './dieu-khien.js';
+import { S, cauChao, chay, chuCon, chuHan, chuPhaiDoi, chuaDu, doiBuoi, doiMuc, duongLui, nutDat, nutKhiChan, tenDat, tenKhay, toiNhom, veChuaLen } from './dieu-khien.js';
 import { dauTrangVao, tenGoi } from './tai-khoan.js';
 import { soCho, tieuDeDon } from './don.js';
 import { VIEC_XEM, quenDon, veDon } from './xem-don.js';
@@ -96,9 +96,10 @@ function veNhom(n) {
   if (n.id === 'canh') return `<ul class="quay">${veChau(COM, dem(COM), '', 'bat')}${n.mon.map((m) => veChau(m, tichCanh(m), '', 'bat')).join('')}</ul>`;
   return `<ul class="quay">${n.mon.map((m) => veChau(m, dem(m))).join('')}</ul>`;
 }
-const tenNhom = (n) => `<h2 id="nhom-${n.id}" tabindex="-1">${n.ten}</h2>`;
+const goiNhom = (n) => (n.id === 'canh' && !n.mon.length ? 'Cơm' : n.ten); // buổi không có canh thì nhóm này chỉ còn cơm
+const tenNhom = (n) => `<h2 id="nhom-${n.id}" tabindex="-1">${goiNhom(n)}</h2>`;
 /** Đầu mục của một nhóm. Nhóm đứng đầu nằm ngay dưới thanh nhóm món nên không viết tên thêm lần nữa, máy đọc màn hình vẫn đọc. */
-const dauNhom = (n, i) => (n.id === 'nuoc' ? veDaiNuoc(`${tenNhom(n)}<p><span>Đá, đường theo ý bạn.</span> <span>Tính tiền riêng.</span></p>`) : `<div class="nhom-dau${i ? '' : ' an-chu'}">${tenNhom(n)}<p data-con="${n.id}">${n.id === 'canh' ? `Cơm tới ${TOI_DA_COM} phần, canh một loại, không tính thêm tiền` : ''}</p></div>`);
+const dauNhom = (n, i) => (n.id === 'nuoc' ? veDaiNuoc(`${tenNhom(n)}<p><span>Đá, đường theo ý bạn.</span> <span>Tính tiền riêng.</span></p>`) : `<div class="nhom-dau${i ? '' : ' an-chu'}">${tenNhom(n)}<p data-con="${n.id}">${n.id === 'canh' ? `Cơm tới ${TOI_DA_COM} phần${n.mon.length ? ', canh một loại' : ''}, không tính thêm tiền` : ''}</p></div>`);
 /** Nhóm nào buổi này không có món thì không bày. Cơm luôn có nên nhóm cơm canh luôn còn. */
 const nhomBay = () => NHOM.filter((n) => n.mon.length || n.id === 'canh');
 
@@ -114,7 +115,7 @@ function sangNhom(id) {
 function dungThucDon() {
   const { buoi } = S;
   veODau();
-  const moi = JSON.stringify([MUC_SUAT, KHAY_GOI_Y, vuongGoiY() === 'thieu', buoi?.daLen, Boolean(TOI), TOI_DA_COM, NHOM.map((n) => n.mon.map(({ het, ...m }) => m)), Boolean(buoi)]);
+  const moi = JSON.stringify([MUC_SUAT, KHAY_GOI_Y, vuongGoiY() === 'thieu', buoi?.daLen, buoi?.daLen || cacBuoiLuc().map((b) => [b.ma, b.daLen]), Boolean(TOI), TOI_DA_COM, NHOM.map((n) => n.mon.map(({ het, ...m }) => m)), Boolean(buoi)]);
   if (moi === dauQuay) return;
   dauQuay = moi;
   document.body.classList.toggle('nghi', !buoi);
@@ -127,11 +128,17 @@ function dungThucDon() {
     return;
   }
 
-  if (!buoi.daLen) veLai($('suat'), `<h2 id="suat-ten">Món căng tin hay có</h2><p>Hôm nào có món gì thì căng tin lên món đó. Có món cho ${tenBuoi(buoi)} là bạn đặt được ngay.</p>`);
-  else veLai($('suat'), `<div class="suat-dau"><h2 id="suat-ten"></h2><p>${TOI ? 'Cơm và canh chọn ở dưới, không tính thêm tiền.' : '<a class="lk" href="#/dang-nhap">Đăng nhập</a> để chọn món.'}</p></div>
+  if (!buoi.daLen) {
+    matNhom?.disconnect();
+    veLai($('suat'), '');
+    $('nhom-lk').innerHTML = '';
+    $('cac-nhom').innerHTML = veChuaLen();
+    return;
+  }
+  veLai($('suat'), `<div class="suat-dau"><h2 id="suat-ten"></h2><p>${TOI ? `${NHOM.some((n) => n.id === 'canh' && n.mon.length) ? 'Cơm và canh' : 'Cơm'} chọn ở dưới, không tính thêm tiền.` : '<a class="lk" href="#/dang-nhap">Đăng nhập</a> để chọn món.'}</p></div>
     <div class="suat-ds" role="radiogroup" aria-labelledby="suat-ten">${MUC_SUAT.map((m) => `<label class="ve"><input type="radio" name="muc" value="${m.id}"><span><b>${tien(m.gia)}</b>${[m.man && `${m.man}\u00a0món\u00a0mặn`, m.rau && `${m.rau}\u00a0rau`].filter(Boolean).join(', ')}</span></label>`).join('')}</div>${vuongGoiY() === 'thieu' ? '' : veKhaySan()}`);
   const cac = nhomBay();
-  $('nhom-lk').innerHTML = cac.map((n, i) => `<button type="button" data-toi="${n.id}"${i ? '' : ' aria-current="true"'}>${n.ten}<span class="nac" data-nac="${n.id}"></span></button>`).join('') + '<button type="button" class="toi-phieu" data-viec="toi-phieu">Tới phiếu cơm</button>';
+  $('nhom-lk').innerHTML = cac.map((n, i) => `<button type="button" data-toi="${n.id}"${i ? '' : ' aria-current="true"'}>${goiNhom(n)}<span class="nac" data-nac="${n.id}"></span></button>`).join('') + '<button type="button" class="toi-phieu" data-viec="toi-phieu">Tới phiếu cơm</button>';
   const o = document.createElement('div');
   o.innerHTML = cac.map((n, i) => `<section class="nhom ${n.id}" data-nhom="${n.id}" aria-labelledby="nhom-${n.id}">
     ${dauNhom(n, i)}${veNhom(n)}</section>`).join('');

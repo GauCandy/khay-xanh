@@ -149,6 +149,11 @@ function nutBuoiKhac(lop) {
 }
 /** Nút thay cho Chọn nơi nhận khi buổi này chưa đặt được: sang buổi khác, không thì xem đơn đã đặt. */
 export const nutKhiChan = () => (!TAM_NGUNG && nutBuoiKhac('nut')) || (hetLuot() ? '<a class="nut" href="#/don">Xem đơn đã đặt</a>' : '<button type="button" class="nut" disabled>Chưa đặt được</button>');
+/** Buổi chưa lên món thì quầy để trống, không bày những món chưa chắc có. */
+export function veChuaLen() {
+  const co = cacBuoiLuc().find((b) => b.daLen && b.ma !== S.buoi.ma);
+  return `<div class="rong"><p>Chưa có món nào cho ${tenBuoi(S.buoi)}. Căng tin lên món là hiện ở đây ngay, bạn không phải tải lại trang.</p>${co ? `<button type="button" class="nut" data-viec="sang-buoi ${co.ma}">Xem món ${tenBuoi(co)}</button>` : ''}</div>`;
+}
 /** Đã đủ số đơn cho buổi đang chọn thì nói ngay đầu thực đơn, đừng để chọn món xong mới biết. */
 function veHetLuot() {
   const o = $('het-luot');

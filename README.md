@@ -70,7 +70,7 @@ Mỗi buổi có số phiếu đếm từ 1, món đã lên, món hết và số
 
 Món nằm sẵn trong kho, nhưng hôm nào có món gì thì nhân viên lên món đó. Mở trang Nhân viên, mục Lên món:
 
-- **Món mặn, rau, canh** bán theo từng buổi. Bấm vào món là lên quầy cho buổi đang xem, bấm lần nữa là cất đi. Có ít nhất một món mặn thì khách mới đặt được buổi đó. Chưa có thì khách chỉ xem trước.
+- **Món mặn, rau, canh** bán theo từng buổi. Bấm vào món là lên quầy cho buổi đang xem, bấm lần nữa là cất đi. Có ít nhất một món mặn thì khách mới đặt được buổi đó. Chưa có thì khách không thấy món nào.
 - **Lấy như buổi trước** chép lại món của buổi gần nhất cùng ca, rồi thêm bớt vài món là xong.
 - **Hình máy ảnh** cạnh món để chụp món thật vừa nấu. Khách bấm vào là xem được ảnh.
 - **Nước** không lên theo buổi. Bật thì bán ở mọi buổi, hết mùa thì tắt, tới mùa bật lại.
