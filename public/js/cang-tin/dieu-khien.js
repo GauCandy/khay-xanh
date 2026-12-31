@@ -4,14 +4,15 @@
 // Hai trang HTML phải cùng có các mã: tieu-de, suat, form-dat, bao, doc-len, to-khay, doc-to, v-thuc-don, v-dat, v-vao, v-don.
 import { goi } from '../chung/goi.js';
 import { docBuoi, gio, maBuoi, maNgay, TEN_CA } from '../chung/chu.js';
-import { CHO_KHACH, CHOT_DON, CO_GUI_THU, MAT_MANG, TAM_NGUNG, TOI, TOI_DA_COM, TOI_DA_KHAY, TOI_DA_NUOC, bayGio, buoiDaChon, chonBuoi, daTaiLau, hen, khiMang, khiTai, taiLai } from './du-lieu.js';
+import { CHO_KHACH, CHOT_DON, MAT_MANG, TAM_NGUNG, TOI, TOI_DA_COM, TOI_DA_KHAY, TOI_DA_NUOC, bayGio, buoiDaChon, chonBuoi, daTaiLau, datToi, hen, khiMang, khiTai, taiLai } from './du-lieu.js';
 import {
   MON, monCua, layKho, khiDoi, luuThongTin, chonKieu, layDiem, dienTheo, tien, sach, hoaDau, tinhTien, vuongMon, vuongKhay, vuongPhieu, boMonVuong, layMuc, layKhay, conChon, soLuong, soLy, lyCuoi, xemKhay,
-  chupPhieu, traPhieu, khayThieu, khayTrong, haMuc, layLyDoi, layComBot, layNoiMat, nghiNay, layLaiDon, chonNoi, hetLuot, buoiDatDuoc, buoiKhac, themMon, botMon, boLy, chonMuc, moKhay, themKhay, layGoiY, boKhay, donKhayTrong, dongPhieu, cacDiem, layKieu, buoiLuc, cacBuoiLuc, tenBuoi, ngayDu, vuongDat, kiemPhieu, donGui, khopDon, danhDauGui, doiKhoa, donPhieu,
+  chupPhieu, traPhieu, khayThieu, khayTrong, haMuc, layLyDoi, layComBot, layNoiMat, nghiNay, layLaiDon, chonNoi, hetLuot, buoiDatDuoc, buoiKhac, themMon, botMon, boLy, chonMuc, moKhay, themKhay, layGoiY, boKhay, donKhayTrong, dongPhieu, cacDiem, layKieu, buoiLuc, cacBuoiLuc, tenBuoi, ngayDu, vuongDat, khachMoi, kiemPhieu, quenNguoi, donGui, khopDon, danhDauGui, doiKhoa, donPhieu,
 } from './kho.js';
 import { bay, mieng, taiSanMieng } from './khay-mon.js';
 import { moHopLy } from './hop-ly.js';
 import { trangTri } from './quang-cao.js';
+import { chupKhay, moDau, naySo, sangTrang, vangRa, vuaLay, xepKhay } from './chuyen-dong.js';
 import { $, bao, baoSauKhiChuyen, canCuonQuay, daChuyen, dangHien, doc, doiChoBao, hienLoi, hoi, khoaCua, moQuay, tatBao, toiOLoi, veLai } from './manh.js';
 import { TRANG_VAO, canQua, capNhatTaiKhoan, dangXuat, laySau, nhoSau, veTrangVao, xuLyPhien } from './tai-khoan.js';
 import { VIEC_DON, khiDonDoi, nhanDon, taiDon, tim } from './don.js';
@@ -137,9 +138,9 @@ export function nutDat() {
   if (chan) return { kieu: 'khoa', nhan: `${sach(chan)}${TAM_NGUNG ? '' : ` ${nutBuoiKhac('lk')}`}`, chu: 'Chưa đặt được' };
   if (S.dangGui) return { kieu: 'dat', nhan: '', chu: buoi.hetGio ? 'Đang xem buổi kế tiếp' : 'Đang gửi đơn' };
   if (canDongY()) return { kieu: 'dat', nhan: `${viSaoThoi(docBuoi(buoiDaThay))} Đơn này sẽ giao vào <b>${ngayDu(buoi)}</b>.`, chu: `Đồng ý, đặt cho ${tenBuoi(buoi)}` };
-  if (!TOI) return { kieu: 'dat', nhan: '', chu: CHO_KHACH ? 'Tiếp tục' : `Đăng nhập để ${tenDat().toLowerCase()}` };
-  if (!loiDat) return { kieu: 'dat', nhan: '', chu: tenDat() };
-  return { kieu: 'dat', nhan: `${sach(loiDat.chu)}${loiDat.nut ? ` <button type="button" class="lk" data-viec="${loiDat.nut.viec}">${sach(loiDat.nut.ten)}</button>` : ''}`, chu: loiDat.lai ?? tenDat() };
+  const ten = TOI || CHO_KHACH ? tenDat() : `Đăng nhập để ${tenDat().toLowerCase()}`;
+  if (!loiDat) return { kieu: 'dat', nhan: '', chu: ten };
+  return { kieu: 'dat', nhan: `${sach(loiDat.chu)}${loiDat.nut ? ` <button type="button" class="lk" data-viec="${loiDat.nut.viec}">${sach(loiDat.nut.ten)}</button>` : ''}`, chu: loiDat.lai ?? ten };
 }
 
 /** Nút sang buổi khác còn đặt được, trống nếu không còn buổi nào. */
@@ -167,10 +168,18 @@ function vePhieu() {
 }
 const chuDoiGia = () => `Giá vừa đổi, tổng tiền giờ là ${tien(tinhTien().tong)}. Xem lại phiếu rồi bấm ${tenDat()} lần nữa.`;
 const toiLoi = (f) => { man.moLoi?.(f); toiOLoi(f); };
+/** Khách đặt lần đầu ở máy này: gửi email để có chỗ giữ đơn, rồi mới gửi đơn. */
+async function gapKhach() {
+  try {
+    const { toi } = await hen(goi('POST', '/api/khach', { email: layKho().email }), 20000);
+    datToi(toi);
+    dienTheo(toi);
+  } catch (e) { e.chuaGui = true; throw e; }
+}
 
 async function datDon() {
   if (S.dangGui || Date.now() - vuaDoiLuc < 900) return; // bấm đúp nút Chọn nơi nhận thì cú sau rơi trúng nút này: bỏ qua, để người đặt kịp thấy trang
-  if (!TOI) {
+  if (!TOI && !CHO_KHACH) {
     // Chưa chọn nơi nhận thì báo ngay, đừng để đăng nhập xong mới biết còn thiếu
     const loi = kiemPhieu();
     const thieu = ['diem', 'phong', 'me'].filter((k) => loi[k] && !(k === 'diem' && !cacDiemChon()));
@@ -204,18 +213,19 @@ async function datDon() {
   }
   const f = $('form-dat');
   const loi = kiemPhieu();
-  for (const ten of ['diem', 'phong', 'me', 'ten', 'sdt']) hienLoi(f, ten, loi[ten] ?? '');
+  for (const ten of ['diem', 'phong', 'me', 'email', 'ten', 'sdt']) hienLoi(f, ten, loi[ten] ?? '');
   if (Object.keys(loi).length) { vePhieu(); toiLoi(f); return; }
 
-  const gui = donGui(buoiDaThay);
-  const guiLai = layKho().daGui;
-  danhDauGui(true);
   S.dangGui = true;
   loiDat = null;
   f.inert = true;
   vePhieu();
   let xong = null;
   try {
+    if (khachMoi()) await gapKhach();
+    const gui = donGui(buoiDaThay);
+    const guiLai = layKho().daGui;
+    danhDauGui(true);
     const { don } = await hen(goi('POST', '/api/don', gui), 20000);
     if (!guiLai || khopDon(don, gui)) xong = don;
     else {
@@ -246,14 +256,22 @@ async function datDon() {
 /** Máy chủ chưa nhận đơn. Cập nhật những gì vừa đổi rồi nói rõ phải làm gì tiếp. */
 async function loiKhiDat(e) {
   const f = $('form-dat');
+  if (e.trangThai === 401 && TOI?.khach && CHO_KHACH) { // khách để trang quá lâu: khỏi bắt đăng nhập, đưa email về lại ô để xem rồi đặt tiếp
+    const { email } = TOI;
+    datToi(null);
+    luuThongTin({ email, cua: 0 });
+    loiDat = { chu: `Bạn để trang lâu quá nên đơn chưa gửi được. Xem lại email rồi bấm ${tenDat()} lần nữa.` };
+    return;
+  }
   if (xuLyPhien(e, '#/dat')) return;
   if ([400, 409].includes(e.trangThai)) danhDauGui(false); // máy chủ tìm mã gửi đơn trước rồi mới từ chối, nên chắc chắn chưa có đơn nào mang mã này
-  if (['doi-buoi', 'het-mon', 'doi-thuc-don', 'doi-gia', 'het-suat', 'tam-ngung', 'chua-len-mon', 'doi-noi'].includes(e.ma)) await taiLai(true);
+  if (['doi-buoi', 'het-mon', 'doi-thuc-don', 'doi-gia', 'het-suat', 'tam-ngung', 'chua-len-mon', 'doi-noi', 'tat-khach'].includes(e.ma) || (e.chuaGui && e.trangThai === 409)) await taiLai(true); // 409 lúc gửi email: vừa đăng nhập ở thẻ khác
   if (e.ma === 'doi-buoi' && canDongY()) { doc(`${viSaoThoi(docBuoi(buoiDaThay))} Đơn này sẽ giao vào ${ngayDu(S.buoi)}. Bấm nút lần nữa nếu bạn đồng ý.`); return; }
   if (vuongPhieu().length || vuongDat()) { doc(vuongDat() || e.message); return; } // phiếu tự hiện món nào hết, hay vì sao chưa nhận đơn
   if (e.ma === 'doi-gia') loiDat = { chu: chuDoiGia() };
   else if (e.ma === 'doi-thuc-don') loiDat = { chu: `Thực đơn vừa đổi. Xem lại phiếu rồi bấm ${tenDat()} lần nữa.` };
   else if (e.ma === 'qua-so-don') loiDat = { chu: e.message, nut: { ten: 'Xem đơn đã đặt', viec: 'moi-don' } };
+  else if (e.trangThai === 0 && e.chuaGui) loiDat = { chu: `Mất mạng nên đơn chưa gửi đi. Có mạng lại thì bấm ${tenDat()} lần nữa.` };
   else if (e.trangThai === 0) loiDat = { chu: 'Mất mạng giữa chừng nên chưa rõ đơn đã tới căng tin chưa. Có mạng lại thì bấm Gửi lại, căng tin chỉ tính một đơn.', lai: 'Gửi lại' };
   else {
     let coO = false;
@@ -314,7 +332,7 @@ function doiTrang() {
     loiDat = null;
     giaVuaDoi = false;
     donKhayTrong();
-    if (TOI) dienTheo(TOI);
+    if (TOI) dienTheo(TOI); else if (layKho().cua) quenNguoi(); // người trước hết phiên hay vừa ra: đừng để tên, số của họ trong đơn của người này
     man.moForm?.();
     man.veForm();
     if (daTaiLau(15000)) taiLai();
@@ -322,7 +340,8 @@ function doiTrang() {
   if (trang.ten === 'don' && TOI && truoc) taiDon();
   veTatCa();
   if (vung(trang.ten) === 'vao') veTrangVao(trang.ten, $('v-vao'));
-  if (!truoc) return;
+  if (!truoc) { if (trang.ten === 'thuc-don') moDau(); return; }
+  if (truoc.ten !== trang.ten || truoc.so !== trang.so) sangTrang(truoc, trang);
   scrollTo({ top: trang.ten === 'thuc-don' ? cuonThucDon : 0, behavior: 'instant' });
   if (veQuay) $('suat').scrollIntoView({ block: 'start', behavior: 'instant' });
   if (viecSau) { viecSau(); viecSau = null; } else if (!$('v-vao').contains(document.activeElement)) $('tieu-de').focus({ preventScroll: true });
@@ -343,21 +362,8 @@ export function toiNhom(id) {
 }
 
 // ---------- Chọn món ----------
-/** Lời mời khi chưa đăng nhập mà cũng chưa vào chế độ khách. */
-export const chuMoiVao = () => (CHO_KHACH ? 'Nhập email để chọn món' : 'Đăng nhập để chọn món');
-export const cauMoiVao = () => (!CHO_KHACH ? 'Đăng nhập rồi chọn món nhé' : CO_GUI_THU ? 'Không cần tài khoản, chỉ cần email nhận hóa đơn' : 'Không cần tài khoản, chỉ cần email');
-/** Chưa đăng nhập, chưa nhập email thì chỉ xem thực đơn. Bấm lấy món là sang trang đăng nhập, xong thì về lại đúng chỗ đang xem. */
-function moiDangNhap() {
-  if (TOI || !S.buoi?.daLen) return false;
-  nhoSau('');
-  baoSauKhiChuyen(CHO_KHACH ? 'Nhập email là chọn món được ngay.' : 'Bạn đăng nhập rồi chọn món nhé.');
-  $('to-khay').close();
-  location.hash = '#/dang-nhap';
-  return true;
-}
 /** Thêm một phần vào khay đang chọn. tu là nơi vừa bấm, để món bay từ đó vào khay. */
 function them(id, tu) {
-  if (moiDangNhap()) return;
   const m = monCua(id);
   // Ly nước có tuỳ chọn thì mở hộp chọn. Nút + trên phiếu đã biết pha kiểu nào (mã có dấu ~ hoặc nằm trong phiếu) thì thêm thẳng
   if (m.loai === 'nuoc' && S.buoi?.daLen && !vuongMon(m) && !tu?.closest?.('.phieu, .to-khay') && moHopLy(m, { tu })) return;
@@ -382,18 +388,22 @@ function them(id, tu) {
   }
   tatBao();
   doc(`Đã thêm ${m.ten}. ${m.loai === 'nuoc' ? '' : `${chuCon()}.`}`);
+  naySo(id, m.id);
   if (tu?.closest?.('.phieu, .to-khay')) return;
   const hinh = tu?.querySelector('.chau-anh img') ?? tu;
   const cho = m.loai === 'nuoc' ? '' : ` [data-cho="${m.loai}-${m.loai === 'canh' ? 0 : m.loai === 'com' ? layKhay().com - 1 : layKhay().mon.filter((x) => MON.get(x).loai === m.loai).length - 1}"]`;
-  if (hinh) bay(hinh, dangHien(`.td-khay${cho}, .phieu-khay${cho}`), m);
+  const toi = hinh ? bay(hinh, dangHien(`.td-khay${cho}, .phieu-khay${cho}`), m) : 0;
+  vuaLay(tu?.closest?.('.chau'), toi);
 }
 
 let choHoanTac = null; // phiếu trước lần đổi vừa rồi
 const HOAN_TAC = { ten: 'Hoàn tác', viec: 'hoan-tac' };
-/** Làm một việc trên phiếu rồi báo, kèm nút trả lại như cũ. viec() trả về câu báo, trống là không báo. */
-function lamCoLui(viec) {
+/** Làm một việc trên phiếu rồi báo, kèm nút trả lại như cũ. viec() trả về câu báo, trống là không báo. boMon: việc này bỏ món ra, nên món đó văng khỏi khay. */
+function lamCoLui(viec, boMon = false) {
   const cu = chupPhieu();
+  const khay = boMon && chupKhay();
   const chu = viec();
+  if (khay) vangRa(khay);
   if (!chu) return;
   choHoanTac = cu;
   bao(chu, HOAN_TAC);
@@ -420,7 +430,6 @@ export function doiMuc(muc, layLai = true) {
 /** Nút −. Dòng nào mất hẳn thì lấy lại được, vì ly nước mất cả đá, đường, món thêm đã chọn. Bấm ở quầy mà loại nước đó có nhiều kiểu pha thì nói rõ vừa bớt ly nào. */
 function bot(ma, oQuay) {
   const m = monCua(ma);
-  if (m.loai === 'com' && moiDangNhap()) return; // khay nào cũng chọn sẵn một phần cơm nên khách chưa đăng nhập cũng thấy nút này
   const cac = m.loai === 'nuoc' ? dongPhieu().filter((d) => d.id === m.id) : [];
   const ly = oQuay && cac.find((d) => d.ma === lyCuoi(m.id));
   const dung = ly ? ly.ma : ma;
@@ -430,7 +439,8 @@ function bot(ma, oQuay) {
     if (!(cac.length ? soLy(dung) : soLuong(dung))) return `Đã bỏ ${m.ten} ${cac.length ? 'khỏi phiếu' : 'ra khỏi khay'}.`;
     doc(`Đã bớt ${m.ten}.${cac.length ? '' : ` ${chuCon()}.`}`);
     return '';
-  });
+  }, true);
+  naySo(dung, m.id);
 }
 
 const VIEC = {
@@ -462,11 +472,11 @@ const VIEC = {
     $('to-khay').scrollTop = 0; // thấy lại hàng khay còn lại, và ngón tay không còn nằm trên nút bỏ khay kế tiếp
   },
   'goi-y': () => {
-    if (moiDangNhap()) return;
     const cu = chupPhieu();
     if (!layGoiY()) { bao(`Mỗi đơn tối đa ${TOI_DA_KHAY} khay.`); return; }
     choHoanTac = cu;
     bao(layKho().khay.length > 1 ? `Đã thêm khay ${layKho().dang + 1}, suất ${tien(layMuc(layKhay().muc).gia)}.` : 'Đã lấy khay làm sẵn. Bạn đổi món nào cũng được.', HOAN_TAC);
+    xepKhay();
   },
   'hoan-tac': () => {
     if (!choHoanTac) return;
@@ -478,7 +488,7 @@ const VIEC = {
   },
   'toi-canh': () => { $('to-khay').close(); toiNhom('canh'); },
   // Bấm vào món đang nằm trong ngăn khay là bỏ món đó ra
-  'bo-mon': (id) => { const m = monCua(id); lamCoLui(() => { botMon(id); return `Đã bỏ ${m.ten} ra khỏi khay.`; }); },
+  'bo-mon': (id) => { const m = monCua(id); lamCoLui(() => { botMon(id); return `Đã bỏ ${m.ten} ra khỏi khay.`; }, true); },
   /** Tới chỗ còn thiếu của khay đầu tiên chưa đủ món. */
   'chon-not': (i) => { // i: đúng khay đó, không có thì khay đầu tiên còn thiếu
     const ds = [...khayThieu(), ...khayTrong().map((x) => ({ i: x, ...conChon(layKho().khay[x]) }))];
@@ -594,7 +604,7 @@ document.addEventListener('click', (e) => {
     bot(o.dataset.bot, o.closest('.chau'));
   } else if (nut('canh')) {
     const o = nut('canh');
-    if (soLuong(o.dataset.canh)) lamCoLui(() => { botMon(o.dataset.canh); return 'Khay này không lấy canh nữa.'; }); else them(o.dataset.canh, o.closest('.chau'));
+    if (soLuong(o.dataset.canh)) lamCoLui(() => { botMon(o.dataset.canh); return 'Khay này không lấy canh nữa.'; }, true); else them(o.dataset.canh, o.closest('.chau'));
   } else if (nut('khay')) {
     moKhay(Number(nut('khay').dataset.khay));
     if (S.trang.ten !== 'thuc-don') moQuay(); // bấm sửa khay ở trang đặt thì về đúng chỗ chọn món

@@ -3,14 +3,15 @@
 import { coChauDay } from '../chung/chau-day.js';
 import { TEN_CA, chuAnhChup, maNgay } from '../chung/chu.js';
 import { coTuy } from '../chung/do-uong.js';
-import { CHO_KHACH, CO_GUI_THU, NHOM, MUC_SUAT, COM, KHAY_GOI_Y, THEM_NUOC, TOI_DA_COM, TOI_DA_KHAY, SDT_CANG_TIN, LOI_NHAN, TOI, CAC_BUOI, DIA_CHI, KHEN_CHE, KIEU_GIAO, bayGio } from './du-lieu.js';
+import { NHOM, MUC_SUAT, COM, KHAY_GOI_Y, THEM_NUOC, TOI_DA_COM, TOI_DA_KHAY, SDT_CANG_TIN, LOI_NHAN, TOI, CAC_BUOI, DIA_CHI, KHEN_CHE, KIEU_GIAO, bayGio } from './du-lieu.js';
 import { MON, layKho, tien, sach, hoaDau, tinhTien, vuongMon, vuongKhay, vuongPhieu, layMuc, layKhay, conChon, soLuong, vuongGoiY, dongPhieu, cacBuoiLuc, tenBuoi, ngayDu, vuongDat, chanGon, chuPhi, datTenKhay } from './kho.js';
 import { anh, hinhChau, mieng, nhanGiay, veKhay } from './khay-mon.js';
 import { O_ANH, veDaiNuoc, veKhaySan, batDen } from './quang-cao.js';
 import { anhNuoc } from './hop-ly.js';
 import { $, doc, veLai } from './manh.js';
 import { DAU, capNhatDem, dem } from './bo-dem.js';
-import { S, cauChao, cauMoiVao, chay, chuCon, chuMoiVao, chuHan, chuPhaiDoi, chuaDu, doiBuoi, doiMuc, duongLui, nutDat, nutKhiChan, tenDat, tenKhay, toiNhom, veChuaLen } from './dieu-khien.js';
+import { bayQuay, chayTien, dongVao, noiHoi, truotToi } from './chuyen-dong.js';
+import { S, cauChao, chay, chuCon, chuHan, chuPhaiDoi, chuaDu, doiBuoi, doiMuc, duongLui, nutDat, nutKhiChan, tenDat, tenKhay, toiNhom, veChuaLen } from './dieu-khien.js';
 import { dauTrangVao, tenGoi } from './tai-khoan.js';
 import { soCho, tieuDeDon } from './don.js';
 import { VIEC_XEM, quenDon, veDon } from './xem-don.js';
@@ -29,6 +30,7 @@ function veChonBuoi() {
   if (o.hidden) return;
   veLai(o, cac.map((b) => `<label><input type="radio" name="chon-buoi" id="buoi-${b.ma}" value="${b.ma}"><span><b>${hoaDau(tenBuoi(b))}</b>${!b.daLen ? 'chưa lên món' : b.conSuat === 0 ? 'đã đủ suất' : `giao ${b.meGiao[0].tu} đến ${b.meGiao.at(-1).den}`}</span></label>`).join(''));
   for (const i of o.querySelectorAll('input')) i.checked = i.value === buoi.ma;
+  truotToi(o, o.querySelector('input:checked + span'));
 }
 $('chon-buoi').addEventListener('change', (e) => { doiBuoi(e.target.value); doc(`Đang chọn món cho ${ngayDu(S.buoi)}.`); });
 
@@ -111,11 +113,12 @@ function sangNhom(id) {
   for (const b of $('nhom-lk').querySelectorAll('[data-toi]')) {
     if (b.dataset.toi === id) { b.setAttribute('aria-current', 'true'); $('nhom-lk').scrollTo({ left: b.offsetLeft - 16 }); } else b.removeAttribute('aria-current');
   }
+  truotToi($('nhom-lk'), $('nhom-lk').querySelector('[aria-current]'));
 }
 function dungThucDon() {
   const { buoi } = S;
   veODau();
-  const moi = JSON.stringify([MUC_SUAT, KHAY_GOI_Y, vuongGoiY() === 'thieu', buoi?.daLen, buoi?.daLen || cacBuoiLuc().map((b) => [b.ma, b.daLen]), Boolean(TOI), CHO_KHACH, CO_GUI_THU, TOI_DA_COM, NHOM.map((n) => n.mon.map(({ het, ...m }) => m)), Boolean(buoi)]);
+  const moi = JSON.stringify([MUC_SUAT, KHAY_GOI_Y, vuongGoiY() === 'thieu', buoi?.daLen, buoi?.daLen || cacBuoiLuc().map((b) => [b.ma, b.daLen]), TOI_DA_COM, NHOM.map((n) => n.mon.map(({ het, ...m }) => m)), Boolean(buoi)]);
   if (moi === dauQuay) return;
   dauQuay = moi;
   document.body.classList.toggle('nghi', !buoi);
@@ -135,7 +138,7 @@ function dungThucDon() {
     $('cac-nhom').innerHTML = veChuaLen();
     return;
   }
-  veLai($('suat'), `<div class="suat-dau"><h2 id="suat-ten"></h2><p>${TOI ? `${NHOM.some((n) => n.id === 'canh' && n.mon.length) ? 'Cơm và canh' : 'Cơm'} chọn ở dưới, không tính thêm tiền.` : `<a class="lk" href="#/dang-nhap">${chuMoiVao()}</a>`}</p></div>
+  veLai($('suat'), `<div class="suat-dau"><h2 id="suat-ten"></h2><p>${NHOM.some((n) => n.id === 'canh' && n.mon.length) ? 'Cơm và canh' : 'Cơm'} chọn ở dưới, không tính thêm tiền.</p></div>
     <div class="suat-ds" role="radiogroup" aria-labelledby="suat-ten">${MUC_SUAT.map((m) => `<label class="ve"><input type="radio" name="muc" value="${m.id}"><span><b>${tien(m.gia)}</b>${[m.man && `${m.man}\u00a0món\u00a0mặn`, m.rau && `${m.rau}\u00a0rau`].filter(Boolean).join(', ')}</span></label>`).join('')}</div>${vuongGoiY() === 'thieu' ? '' : veKhaySan()}`);
   const cac = nhomBay();
   $('nhom-lk').innerHTML = cac.map((n, i) => `<button type="button" data-toi="${n.id}"${i ? '' : ' aria-current="true"'}>${goiNhom(n)}<span class="nac" data-nac="${n.id}"></span></button>`).join('') + '<button type="button" class="toi-phieu" data-viec="toi-phieu">Tới phiếu cơm</button>';
@@ -144,6 +147,7 @@ function dungThucDon() {
     ${dauNhom(n, i)}${veNhom(n)}</section>`).join('');
   batDen(o);
   $('cac-nhom').replaceChildren(o);
+  bayQuay(buoi.ma);
 
   // Đánh dấu nhóm đang xem trên thanh nhóm món
   matNhom?.disconnect();
@@ -295,7 +299,7 @@ function phieuChon(nutDau = '') {
     ${nhieu ? `<div class="khay-lk" role="group" aria-label="Chọn khay">${khay.map((x, i) => `<button type="button" data-khay="${i}"${i === dang ? ' aria-current="true"' : ''}>${khay.length > 3 ? '<span class="an-chu">Khay </span>' : ''}<span data-ten-khay="${i}"></span>${chamKhay(x)}</button>`).join('')}</div>
     <div class="ten-khay"><label><span class="an-chu">Khay này của ai?</span><input type="text" maxlength="30" autocomplete="off" placeholder="Khay này của ai?"></label><button type="button" class="lk" data-viec="bo-khay" aria-label="Bỏ khay ${dang + 1}">Bỏ khay</button></div>` : ''}
     ${chiNuoc ? '<p class="chi-nuoc">Phiếu mới có nước uống. Muốn ăn cơm thì chọn thêm món ở quầy.</p>' : `<div class="phieu-khay">${khayBamDuoc(k)}</div>
-    <div class="phieu-suat"><p>${S.buoi.daLen ? `<b>Suất ${tien(layMuc(k.muc).gia)}</b> ${coMon && vuongKhay(k).length ? 'Có món phải đổi' : TOI || coMon ? chuCon(k) : cauMoiVao()}.` : 'Chưa có món để chọn.'}</p>${them}</div>`}${!TOI && !dong.length && S.buoi.daLen ? `<a class="nut phieu-vao" href="#/dang-nhap">${chuMoiVao()}</a>` : ''}
+    <div class="phieu-suat"><p>${S.buoi.daLen ? `<b>Suất ${tien(layMuc(k.muc).gia)}</b> ${coMon && vuongKhay(k).length ? 'Có món phải đổi' : chuCon(k)}.` : 'Chưa có món để chọn.'}</p>${them}</div>`}
     ${coKe || nuoc.length ? `<div class="phieu-giua" tabindex="-1">${coKe && !chiNuoc ? `<ul class="phieu-mon${con.man ? '' : ' du-man'}${con.rau ? '' : ' du-rau'}">${mon.map((id) => dongMon(MON.get(id))).join('')}${dongCom(k)}${dongCanh(k)}</ul>` : ''}
     ${nuoc.length ? `${nhieu ? '<h3>Nước của cả đơn</h3>' : ''}<ul class="phieu-mon phieu-nuoc" aria-label="Nước uống">${nuoc.map(dongLy).join('')}</ul>` : ''}${chiaTien(com, nuoc)}</div>` : ''}
     ${dong.length ? `<div class="phieu-chan">${vuong || chan ? `<p class="vuong">${vuong || sach(chan)}</p>` : ''}<dl class="phieu-tien"><div class="gop"><dt>Tiền món${com.length > 1 && !nuoc.length ? `, ${com.length} khay` : ''}</dt><dd>${tien(tinhTien(dong).tienMon)}</dd></div></dl>${vuong ? '<button type="button" class="nut" data-viec="doi-mon">Bỏ ra, chọn món khác</button>' : chan ? nutKhiChan() : nutDi()}</div>` : ''}`;
@@ -354,7 +358,9 @@ function vePhieuChon() {
   const giua = $('phieu').querySelector('.phieu-giua');
   const { dang } = layKho();
   if (cu && giua && giua !== cu && dang === khayVe) {
-    const moi = [...giua.querySelectorAll('[data-dem]')].find((o) => !maCu.has(o.dataset.dem));
+    const cacMoi = [...giua.querySelectorAll('[data-dem]')].filter((o) => !maCu.has(o.dataset.dem));
+    const [moi] = cacMoi;
+    for (const o of cacMoi) dongVao(o.closest('li'));
     giua.scrollTop = moi ? Math.max(y, moi.getBoundingClientRect().bottom - giua.getBoundingClientRect().bottom + 8) : y;
   }
   khayVe = dang;
@@ -386,6 +392,9 @@ function vePhieu() {
   document.body.classList.toggle('co-thanh', Boolean(thanh));
   $('thanh-duoi').hidden = !thanh;
   veLai($('thanh-duoi'), thanh ? thanh() : '');
+  if (trang.ten === 'dat') chayTien('tong', '#phieu .px-chan .tong dd, #thanh-duoi .td-chu b', tinhTien().tong);
+  else if (trang.ten === 'thuc-don') chayTien('mon', '.phieu-chan .gop dd, #thanh-duoi .td-chu b', tinhTien().tienMon);
+  noiHoi();
 }
 
 // ---------- Căng tin ở đâu, khách nói gì ----------

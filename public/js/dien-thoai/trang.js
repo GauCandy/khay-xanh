@@ -2,14 +2,15 @@
 // Phần chạy (luật chọn món, giờ chốt, gửi đơn) nằm ở ../cang-tin/dieu-khien.js, dùng chung với bản máy tính. Ở đây chỉ vẽ.
 import { coChauDay } from '../chung/chau-day.js';
 import { TEN_CA, chuAnhChup, maNgay, ngayNgan } from '../chung/chu.js';
-import { CHO_KHACH, CO_GUI_THU, NHOM, MUC_SUAT, COM, KHAY_GOI_Y, KIEU_GIAO, KHEN_CHE, DIA_CHI, THEM_NUOC, TOI_DA_COM, TOI_DA_KHAY, SDT_CANG_TIN, LOI_NHAN, TOI, bayGio } from '../cang-tin/du-lieu.js';
+import { NHOM, MUC_SUAT, COM, KHAY_GOI_Y, KIEU_GIAO, KHEN_CHE, DIA_CHI, THEM_NUOC, TOI_DA_COM, TOI_DA_KHAY, SDT_CANG_TIN, LOI_NHAN, TOI, bayGio } from '../cang-tin/du-lieu.js';
 import { MON, layKho, tien, sach, hoaDau, tinhTien, vuongMon, vuongKhay, vuongPhieu, layMuc, layKhay, conChon, soLuong, khayThieu, khayTrong, datTenKhay, chanGon, chuPhi, vuongGoiY, daChon, dongPhieu, cacDiem, cacBuoiLuc, tenBuoi, tenKemAi, ngayDu, vuongDat } from '../cang-tin/kho.js';
 import { anh, hinhChau, veKhay } from '../cang-tin/khay-mon.js';
 import { anhNuoc } from '../cang-tin/hop-ly.js';
 import { $, doc, tatBao, veLai } from '../cang-tin/manh.js';
 import { coTuy } from '../chung/do-uong.js';
 import { DAU, dem } from '../cang-tin/bo-dem.js';
-import { S, cauChao, cauMoiVao, chay, chuMoiVao, chuHan, chuPhaiDoi, doiBuoi, doiMuc, duongLui, nutDat, nutKhiChan, tenDat, toiNhom, veChuaLen } from '../cang-tin/dieu-khien.js';
+import { bayQuay, chayTien, noiHoi, truotToi } from '../cang-tin/chuyen-dong.js';
+import { S, cauChao, chay, chuHan, chuPhaiDoi, doiBuoi, doiMuc, duongLui, nutDat, nutKhiChan, tenDat, toiNhom, veChuaLen } from '../cang-tin/dieu-khien.js';
 import { dauTrangVao, tenGoi } from '../cang-tin/tai-khoan.js';
 import { dangCho, layDs, soCho, tenTT, tieuDeDon } from '../cang-tin/don.js';
 import { VIEC_XEM, quenDon, veDon } from './don.js';
@@ -29,6 +30,7 @@ function veChonBuoi() {
   if (o.hidden) return;
   veLai(o, cac.map((b) => `<label><input type="radio" name="chon-buoi" id="buoi-${b.ma}" value="${b.ma}"><span><b>${hoaDau(tenBuoi(b))}</b>${!b.daLen ? 'chưa lên món' : b.conSuat === 0 ? 'đã đủ suất' : `${b.meGiao[0].tu} đến ${b.meGiao.at(-1).den}`}</span></label>`).join(''));
   for (const i of o.querySelectorAll('input')) i.checked = i.value === S.buoi.ma;
+  truotToi(o, o.querySelector('input:checked + span'));
 }
 $('chon-buoi').addEventListener('change', (e) => { doiBuoi(e.target.value); doc(`Đang chọn món cho ${ngayDu(S.buoi)}.`); });
 
@@ -150,7 +152,7 @@ const nhomBay = () => NHOM.filter((n) => n.mon.length || n.id === 'canh');
 let dauQuay = ''; // dấu của thực đơn đang bày, không tính món hết; dấu đổi thì bày lại
 function bay() {
   const { buoi } = S;
-  const moi = JSON.stringify([MUC_SUAT, KHAY_GOI_Y, vuongGoiY() === 'thieu', buoi?.daLen, buoi?.daLen || cacBuoiLuc().map((b) => [b.ma, b.daLen]), Boolean(TOI), CHO_KHACH, CO_GUI_THU, NHOM.map((n) => n.mon.map(({ het, ...m }) => m)), Boolean(buoi)]);
+  const moi = JSON.stringify([MUC_SUAT, KHAY_GOI_Y, vuongGoiY() === 'thieu', buoi?.daLen, buoi?.daLen || cacBuoiLuc().map((b) => [b.ma, b.daLen]), NHOM.map((n) => n.mon.map(({ het, ...m }) => m)), Boolean(buoi)]);
   if (moi === dauQuay) return;
   dauQuay = moi;
   document.body.classList.toggle('nghi', !buoi);
@@ -168,12 +170,13 @@ function bay() {
     return;
   }
   veLai($('suat'), `<div class="suat-ds" style="--cot:${MUC_SUAT.length === 4 ? 2 : Math.min(3, MUC_SUAT.length)}" role="radiogroup" aria-label="Chọn suất cơm">${MUC_SUAT.map((m) => `<label class="ve"><input type="radio" name="muc" value="${m.id}"><span><b>${tien(m.gia)}</b>${[m.man && `${m.man}\u00a0mặn`, m.rau && `${m.rau}\u00a0rau`].filter(Boolean).join(', ')}</span></label>`).join('')}</div>
-    <p class="suat-nhac">${TOI ? `${coCanh() ? 'Cơm, canh' : 'Cơm'} chọn ở dưới, không thêm tiền.` : `${cauMoiVao()}.`}</p>${vuongGoiY() === 'thieu' ? '' : veGoiY()}`);
+    <p class="suat-nhac">${coCanh() ? 'Cơm, canh' : 'Cơm'} chọn ở dưới, không thêm tiền.</p>${vuongGoiY() === 'thieu' ? '' : veGoiY()}`);
   const cac = nhomBay();
   $('nhom-lk').innerHTML = cac.map((n, i) => `<button type="button" data-toi="${n.id}"${i ? '' : ' aria-current="true"'}>${n.id === 'canh' ? (coCanh() ? 'Cơm canh' : 'Cơm') : TEN_NGAN[n.id] ?? n.ten}<span class="nac" data-nac="${n.id}"></span></button>`).join('');
   const o = document.createElement('div');
   o.innerHTML = cac.map((n) => `<section class="nhom ${n.id}" data-nhom="${n.id}" aria-labelledby="nhom-${n.id}">${n.id === 'nuoc' ? BIEN : ''}<h2 id="nhom-${n.id}" tabindex="-1">${n.id === 'canh' && !coCanh() ? 'Cơm' : n.ten}</h2>${veNhom(n)}</section>`).join('');
   $('cac-nhom').replaceChildren(o);
+  bayQuay(buoi.ma);
   khoaMuc = false;
   xemMuc();
 }
@@ -181,7 +184,10 @@ $('suat').addEventListener('change', (e) => doiMuc(e.target.value));
 
 // ---------- Mục đang xem trên thanh dính ----------
 let khoaMuc = false; // vừa bấm một mục: giữ gạch chân ở đúng mục đó tới khi người xem tự cuộn
-const danhDauMuc = (id) => { for (const b of $('nhom-lk').children) if (b.dataset.toi === id) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); };
+const danhDauMuc = (id) => {
+  for (const b of $('nhom-lk').children) if (b.dataset.toi === id) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+  truotToi($('nhom-lk'), $('nhom-lk').querySelector('[aria-current]'));
+};
 function xemMuc() {
   if (khoaMuc || !$('nhom-lk').offsetWidth) return;
   const vach = $('nhom-lk').getBoundingClientRect().bottom + 60;
@@ -282,10 +288,6 @@ function veDay() {
     return;
   }
   o.dataset.kieu = co ? 'thuc-don' : 'rong';
-  if (!co && !TOI) {
-    veLai(o, `<a class="nut" href="#/dang-nhap">${chuMoiVao()}</a>`);
-    return;
-  }
   if (!co) {
     const { man, rau } = conChon();
     veLai(o, `<button type="button" class="td-mo" data-viec="mo-phieu"><span class="td-khay">${veKhay(layKhay())}</span><span class="td-moi"><b>${layKhay().canh ? 'Khay mới có canh' : 'Khay còn trống'}</b>Chọn ${[man && `${man} món mặn`, rau && `${rau} rau`].filter(Boolean).join(', ')}</span></button>`);
@@ -410,8 +412,8 @@ $('to-khay').addEventListener('keydown', (e) => { if (e.target.id === 'ten-khay'
   let dau = null;
   const keo = (e) => Math.max(0, e.changedTouches[0].clientY - dau);
   to.addEventListener('touchstart', (e) => { dau = e.target.closest('.to-dau') && !e.target.closest('button') ? e.touches[0].clientY : null; if (dau !== null) $('bao').hidden = true; }, { passive: true });
-  to.addEventListener('touchmove', (e) => { if (dau === null) return; e.preventDefault(); to.style.translate = `0 ${keo(e)}px`; }, { passive: false });
-  const tha = (e) => { if (dau === null) return; if (keo(e) > 90) to.close(); to.style.translate = ''; dau = null; };
+  to.addEventListener('touchmove', (e) => { if (dau === null) return; e.preventDefault(); to.style.transition = 'none'; to.style.translate = `0 ${keo(e)}px`; }, { passive: false });
+  const tha = (e) => { if (dau === null) return; to.style.transition = ''; if (keo(e) > 90) to.close(); to.style.translate = ''; dau = null; };
   to.addEventListener('touchend', tha);
   to.addEventListener('touchcancel', tha);
 }
@@ -419,6 +421,9 @@ $('to-khay').addEventListener('keydown', (e) => { if (e.target.id === 'ten-khay'
 function vePhieu() {
   veDay();
   if ($('to-khay').open) veToPhieu();
+  if (S.trang.ten === 'dat') chayTien('tong', '#thanh-duoi .td-tong b', tinhTien().tong);
+  else if (S.trang.ten === 'thuc-don') chayTien('mon', '#thanh-duoi .td-chu b, #to-khay .td-tong b', tinhTien().tienMon);
+  noiHoi();
   if (S.trang.ten !== 'dat') return;
   veXemLai();
 }

@@ -19,10 +19,10 @@ h3 { font-size: 1.0625rem; font-weight: 700; }
 
 .nut {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 22px;
-  background: var(--men); color: var(--trang); font-weight: 600; text-decoration: none; white-space: nowrap; transition: background-color 0.15s, color 0.15s;
+  background: var(--men); color: var(--trang); font-weight: 600; text-decoration: none; white-space: nowrap; transition: background-color 0.15s, color 0.15s, scale 0.26s var(--nay);
 }
 @media (hover: hover) { .nut:hover { background: var(--la-dam); } } /* màn cảm ứng: chạm xong nút không bị kẹt ở màu rê chuột */
-.nut:active { translate: 0 1px; }
+.nut:active:not(:disabled) { scale: 0.96; transition-duration: 0.15s, 0.15s, 0.06s; }
 .nut:disabled { background: #a9b5a6; color: var(--trang); cursor: not-allowed; box-shadow: none; }
 .nut-vien { background: none; color: var(--la-dam); box-shadow: inset 0 0 0 1px var(--la-dam); }
 @media (hover: hover) { .nut-vien:hover { background: var(--la-dam); color: var(--trang); } }
@@ -44,7 +44,10 @@ h3 { font-size: 1.0625rem; font-weight: 700; }
 
 .hop { width: min(560px, 100% - 24px); max-height: min(90dvh, 860px); margin: auto; padding: 0; border: 0; border-radius: 14px; background: var(--trang); color: inherit; overflow: auto; overflow-wrap: anywhere; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #9fb099 transparent; }
 .hop-nho { width: min(420px, 100% - 24px); }
-.hop::backdrop { background: rgb(8 32 18 / 0.55); }
+.hop[open] { animation: hop-mo 0.26s var(--em); }
+@keyframes hop-mo { from { scale: 0.95; translate: 0 16px; opacity: 0; } }
+.hop::backdrop { background: rgb(8 32 18 / 0.55); animation: hien 0.2s; }
+@keyframes hien { from { opacity: 0; } }
 .hop-dau { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 10px 12px 20px; background: var(--trang); border-bottom: 1px solid var(--ke); }
 .hop-dau h2 { min-width: 0; }
 .hop-dong { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
@@ -58,7 +61,8 @@ h3 { font-size: 1.0625rem; font-weight: 700; }
 .tk-dau .nut { flex: none; }
 .tk-dau ~ form { padding-top: 16px; border-top: 1px solid var(--ke); }
 
-.bao-ngan { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); translate: -50% 0; z-index: 50; width: max-content; max-width: calc(100% - 32px); padding: 12px 18px; border-radius: 12px; background: var(--la-dam); color: var(--trang); font-weight: 600; pointer-events: none; }
+.bao-ngan { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); translate: -50% 0; z-index: 50; width: max-content; max-width: calc(100% - 32px); padding: 12px 18px; border-radius: 12px; background: var(--la-dam); color: var(--trang); font-weight: 600; pointer-events: none; animation: bao-vao 0.32s var(--nay); }
+@keyframes bao-vao { from { translate: -50% 24px; opacity: 0; } }
 .bao-ngan.loi { margin: 0; background: #8c1f0a; font-size: 1rem; }
 /* Chân màn hình đang là nút của hộp thì báo ở đầu màn hình, đừng đè lên nút */
 dialog[open] .bao-ngan { top: calc(16px + env(safe-area-inset-top)); bottom: auto; }
@@ -79,7 +83,7 @@ dialog[open] .bao-ngan { top: calc(16px + env(safe-area-inset-top)); bottom: aut
 
 /* Cửa đăng nhập: vách lam xanh rêu và mặt quầy gỗ như ở căng tin */
 .cua { min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; background: repeating-linear-gradient(90deg, #4c5937 0 3px, var(--lam) 3px 16px); }
-.cua-form { width: min(400px, 100%); padding: 26px 26px 30px; border-radius: 14px; background: var(--trang); border-bottom: 12px solid var(--go); }
+.cua-form { width: min(400px, 100%); padding: 26px 26px 30px; border-radius: 14px; background: var(--trang); border-bottom: 12px solid var(--go); animation: hop-mo 0.4s var(--em); }
 .cua-hieu { display: flex; width: fit-content; text-decoration: none; align-items: center; gap: 10px; margin-bottom: 18px; font-family: var(--chu); font-weight: 800; letter-spacing: -0.02em; font-size: 1.25rem; }
 .hop-lk { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 6px; }
 .cua-form .nut[type=submit] { width: 100%; margin-top: 22px; }

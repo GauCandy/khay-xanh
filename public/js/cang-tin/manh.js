@@ -135,6 +135,9 @@ const khungO = (ten, nhan, nhac, veO) => {
     nhac ? `<p class="nhac" id="${id}-nhac">${nhac}</p>` : ''}<p class="loi" id="${id}-loi" data-loi="${ten}" hidden></p></div>`;
 };
 export const oNhap = (ten, nhan, thuocTinh, giaTri = '', nhac = '') => khungO(ten, nhan, nhac, (tt) => `<input ${tt} value="${sach(giaTri)}" ${thuocTinh}>`);
+/** Ô email của khách đặt không cần tài khoản, kèm lối đăng nhập cho ai đã có. */
+export const oEmail = (coThu) => `${oNhap('email', coThu ? 'Email để nhận hóa đơn' : 'Email của bạn', 'type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" enterkeyhint="done" placeholder="ten@gmail.com"', '', coThu ? '' : 'Căng tin chưa gửi được hóa đơn qua email, đặt xong bạn chụp lại phiếu nhé.')}
+  <p class="nhac co-tk">Có tài khoản rồi? <a class="lk" href="#/dang-nhap">Đăng nhập</a></p>`;
 /** Ô viết được vài dòng. */
 export const oNhapDai = (ten, nhan, thuocTinh, giaTri = '') => khungO(ten, nhan, '', (tt) => `<textarea ${tt} ${thuocTinh}>${sach(giaTri)}</textarea>`);
 /** Ô mật khẩu có nút hiện chữ. */

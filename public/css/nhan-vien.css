@@ -8,6 +8,7 @@ body:has(> .cua) { padding-bottom: 0; } /* cửa đăng nhập cao vừa đúng 
 #than { width: min(1720px, 100% - 40px); margin-inline: auto; padding-top: 20px; }
 #than.dang-doi { opacity: 0.45; pointer-events: none; }
 #than:focus { outline: none; }
+#than > [data-man]:not([hidden]) { animation: hien 0.22s; } /* sang màn khác thì hiện dần, không chớp */
 #than h2 { font-family: var(--chu-bien); font-weight: 800; letter-spacing: -0.015em; font-size: 1.75rem; }
 [aria-busy=true] { opacity: 0.55; }
 .bo-qua { position: absolute; left: 12px; top: -60px; z-index: 20; padding: 10px 16px; border-radius: 8px; background: var(--trang); font-weight: 600; }

@@ -72,12 +72,12 @@ const giua = (a, b, t) => a + (b - a) * t;
 const NHAY = 460; // mili giây một miếng nhảy từ chậu sang khay
 const CACH = 65; // miếng sau nhảy trễ hơn miếng trước
 
-/** Từng miếng nhảy khỏi chậu, rơi đúng chỗ trong khay rồi phần ăn hiện ra. Cỡ miếng tính theo cm thật nên khớp với cả chậu lẫn khay. */
+/** Từng miếng nhảy khỏi chậu, rơi đúng chỗ trong khay rồi phần ăn hiện ra. Cỡ miếng tính theo cm thật nên khớp với cả chậu lẫn khay. Trả về lúc miếng cuối chạm khay, tính bằng mili giây. */
 function nhay(chau, dich, ten) {
   const { k, le, so = 1 } = CHAU_DAY[ten];
   const a = chau.getBoundingClientRect();
   const b = dich.getBoundingClientRect();
-  if (!a.width || !b.width) return;
+  if (!a.width || !b.width) return 0;
   const rong = le ?? rongPhan(ten);
   const tu = (a.width / (12 * k)) * rong; // cỡ miếng lúc còn trong chậu
   const toi = (b.width / rongPhan(ten)) * rong; // cỡ miếng khi nằm trong khay
@@ -108,15 +108,16 @@ function nhay(chau, dich, ten) {
   dich.style.setProperty('--tre', `${NHAY + (so - 1) * CACH - 60}ms`);
   dich.classList.add('vua-dat');
   Promise.allSettled(cho).then((ds) => setTimeout(() => { for (const { value } of ds) value?.remove(); for (const x of ds) if (x.status === 'rejected') document.querySelectorAll('.bay').forEach((h) => h.remove()); }, 140));
+  return NHAY + (so - 1) * CACH;
 }
 
-/** Món từ quầy vào đúng chỗ của nó trong khay. m là món vừa lấy; không lấy từ chậu đầy thì cả hình bay sang, chỗ bấm không có hình thì cốc phấn bay thay. */
+/** Món từ quầy vào đúng chỗ của nó trong khay. m là món vừa lấy; không lấy từ chậu đầy thì cả hình bay sang, chỗ bấm không có hình thì cốc phấn bay thay. Trả về lúc món tới nơi, tính bằng mili giây. */
 export function bay(hinhGoc, dich, m) {
-  if (!hinhGoc || !dich || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  if (hinhGoc.matches('.day') && dich.matches('.khay-mon')) { nhay(hinhGoc, dich, m.anh); return; }
+  if (!hinhGoc || !dich || matchMedia('(prefers-reduced-motion: reduce)').matches) return 0;
+  if (hinhGoc.matches('.day') && dich.matches('.khay-mon')) return nhay(hinhGoc, dich, m.anh);
   const a = hinhGoc.getBoundingClientRect();
   const b = dich.getBoundingClientRect();
-  if (!a.width || !b.width) return;
+  if (!a.width || !b.width) return 0;
   const hinh = new Image();
   hinh.src = hinhGoc.currentSrc || hinhGoc.src || COC_PHAN;
   hinh.alt = '';
@@ -138,4 +139,5 @@ export function bay(hinhGoc, dich, m) {
     { transform: `translate(${dx * 0.5}px, ${dy * 0.35 - 60}px) scale(${(1 + nho) / 2})`, opacity: 1, offset: 0.5 },
     { transform: `translate(${dx}px, ${dy}px) scale(${nho})`, opacity: nuoc ? 0 : 1 },
   ], { duration: 520, easing: 'ease-in-out' }).finished.finally(() => hinh.remove());
+  return 520;
 }

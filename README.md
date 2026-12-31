@@ -1,6 +1,6 @@
 # Khay Xanh
 
-Web đặt cơm căng tin trường, bán trưa và tối từ thứ Hai tới thứ Bảy. Khách không cần tài khoản, chỉ nhập email nhận hóa đơn rồi chọn món vào khay, tự ra quầy lấy hoặc nhờ ship trong trường, nhận cơm rồi mới trả tiền. Địa chỉ: https://khayxanh.gatecat.net
+Web đặt cơm căng tin trường, bán trưa và tối từ thứ Hai tới thứ Bảy. Khách không cần tài khoản: chọn món vào khay trước, lúc đặt chỉ nhập email nhận hóa đơn, tự ra quầy lấy hoặc nhờ ship trong trường, nhận cơm rồi mới trả tiền. Địa chỉ: https://khayxanh.gatecat.net
 
 | Trang | Địa chỉ | Dành cho |
 |---|---|---|
@@ -206,7 +206,8 @@ $env:PORT = "3100"
 | | Khách | Sinh viên, giáo viên | Nhân viên | Quản trị |
 |---|---|---|---|---|
 | Xem thực đơn | Có | Có | Có | Có |
-| Chọn món, đặt, xem, sửa nơi nhận, huỷ đơn của mình | Sau khi nhập email | Có | Có | Có |
+| Chọn món vào khay | Có | Có | Có | Có |
+| Đặt, xem, sửa nơi nhận, huỷ đơn của mình | Nhập email lúc đặt | Có | Có | Có |
 | Lên món, chụp ảnh món, bật tắt nước, báo hết, nghỉ nhận đơn hôm nay, đóng hộp, giao cơm | | | Có | Có |
 | Xem và lọc mọi đơn, thực đơn, tài khoản, cài đặt | | | | Có |
 
@@ -230,7 +231,7 @@ Khôi phục: tắt máy chủ, xoá ba tệp `khay-xanh.db`, `khay-xanh.db-wal`
 
 ## Khách và hóa đơn qua email
 
-Khách nhập email là có một phiên riêng trên trình duyệt đó. Email này không được xác minh, nên nhập email của người khác cũng không xem được tài khoản hay đơn của họ. Tên và số điện thoại không bắt buộc. Tạo tài khoản hay đăng nhập sau đó thì đơn vừa đặt theo về tài khoản. Tắt chế độ này trong Cài đặt, mục Khách và hóa đơn.
+Khách chọn món thoải mái, tới lúc bấm Đặt cơm mới phải có email. Đặt xong là có một phiên riêng trên trình duyệt đó. Email này không được xác minh, nên nhập email của người khác cũng không xem được tài khoản hay đơn của họ. Tên và số điện thoại không bắt buộc. Tạo tài khoản hay đăng nhập sau đó thì đơn vừa đặt theo về tài khoản. Tắt chế độ này trong Cài đặt, mục Khách và hóa đơn.
 
 Muốn web gửi được hóa đơn thì điền một hộp thư Gmail cũng ở mục đó:
 
@@ -258,7 +259,7 @@ Trong Google Cloud Console, mục Authorized JavaScript origins phải có `http
 | `may-chu/csdl.mjs` | Cơ sở dữ liệu SQLite có sẵn trong Node. Đổi cấu trúc thì thêm một phần tử vào cuối `NANG_CAP` |
 | `may-chu/cai-dat.mjs` | Các cài đặt và giá trị mặc định |
 | `may-chu/mau.mjs`, `mau-thu.mjs`, `trinh-dien.mjs`, `xoa-mau.mjs` | Kho món lúc chạy lần đầu, tạo dữ liệu mẫu, bật bản trình bày, dọn dữ liệu mẫu |
-| `public/js/cang-tin/` | Trang đặt cơm. `dieu-khien.js`, `kho.js`, `don.js`, `tai-khoan.js` là phần chạy chung, `ung-dung.js` và các tệp `xem-*.js` là giao diện máy tính. `hop-ly.js` (chọn ly nước) và `sua-noi.js` (sửa nơi nhận) dùng cho cả hai loại máy |
+| `public/js/cang-tin/` | Trang đặt cơm. `dieu-khien.js`, `kho.js`, `don.js`, `tai-khoan.js` là phần chạy chung, `ung-dung.js` và các tệp `xem-*.js` là giao diện máy tính. `hop-ly.js` (chọn ly nước), `sua-noi.js` (sửa nơi nhận) và `chuyen-dong.js` (chuyển động, đi cùng `css/chuyen-dong.css`) dùng cho cả hai loại máy |
 | `public/dien-thoai/`, `public/js/dien-thoai/`, `public/css/dien-thoai.css` | Giao diện điện thoại của trang đặt cơm |
 | `public/js/nhan-vien/`, `quan-tri/`, `chung/` | Trang nhân viên, trang quản trị và phần dùng chung |
 | `kiem-thu/` | Bài thử tự động, chạy bằng `npm test`, khoảng một phút |

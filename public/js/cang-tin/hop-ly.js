@@ -2,8 +2,9 @@
 import { TOI_DA_NUOC, THEM_NUOC } from './du-lieu.js';
 import { docMa, ghepMa, nhomTuy } from '../chung/do-uong.js';
 import { MON, conLy, sach, soLy, themLy, tien, vuongMon } from './kho.js';
-import { anh } from './khay-mon.js';
+import { anh, bay } from './khay-mon.js';
 import { $, bao, dangHien, doc } from './manh.js';
+import { naySo, nhun } from './chuyen-dong.js';
 import { DAU } from './bo-dem.js';
 
 const O_NUOC = new URL('../../img/nuoc', import.meta.url).pathname;
@@ -79,7 +80,10 @@ export function moHopLy(m, { ma = '', tu, khiBo } = {}) {
     maSau = moi;
     const { chu } = docMa(m, moi, THEM_NUOC);
     const ten = `${m.ten}${chu ? `, ${chu.charAt(0).toLowerCase()}${chu.slice(1)}` : ''}`;
-    if (ma) doc(`Đã sửa thành ${sl} ${ten}.`); else bao(`Đã thêm ${sl} ${ten}.`);
+    if (ma) { doc(`Đã sửa thành ${sl} ${ten}.`); return; }
+    bao(`Đã thêm ${sl} ${ten}.`);
+    nhun(bay(lay('.hly-anh img'), dangHien(`.td-khay, .td-ly, .phieu-nuoc [data-viec="sua-ly ${CSS.escape(moi)}"] img, .phieu-nuoc .ly`), m)); // ly bay từ hộp về phiếu
+    naySo(moi, m.id);
   };
   lay('.hly-dong').onclick = () => hop.close();
   // Bấm ra ngoài hộp là đóng, nhưng phải nhấn và thả đều ở ngoài

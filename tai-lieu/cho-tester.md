@@ -6,7 +6,7 @@ Tài liệu này ghi web **phải** chạy thế nào. Thấy web làm khác đi
 
 | Trang | Địa chỉ | Ai vào được |
 |---|---|---|
-| Đặt cơm | `/` | Mọi người xem được. Chọn món, đặt cơm thì phải nhập email hoặc đăng nhập |
+| Đặt cơm | `/` | Mọi người xem và chọn món được. Lúc đặt mới hỏi email, hoặc đăng nhập |
 | Nhân viên | `/nhan-vien/` | Nhân viên, Quản trị |
 | Quản trị | `/quan-tri/` | Quản trị |
 
@@ -34,7 +34,8 @@ Mở `http://localhost:3100`. Với giờ giả như trên thì hai phút sau l�
 | Việc | Khách | Sinh viên | Giáo viên | Nhân viên | Quản trị |
 |---|---|---|---|---|---|
 | Xem thực đơn | Có | Có | Có | Có | Có |
-| Chọn món, đặt cơm, xem, sửa nơi nhận, huỷ đơn của mình | Sau khi nhập email | Có | Có | Có | Có |
+| Chọn món vào khay | Có | Có | Có | Có | Có |
+| Đặt cơm, xem, sửa nơi nhận, huỷ đơn của mình | Nhập email lúc đặt | Có | Có | Có | Có |
 | Nhận cơm ở Văn phòng khoa | Không | Không | Khi đã được xác nhận | Có | Có |
 | Xem mọi đơn của một buổi, đóng hộp, giao cơm | Không | Không | Không | Có | Có |
 | Lên món cho từng buổi, chụp ảnh món, bật tắt nước, báo hết món | Không | Không | Không | Có | Có |
@@ -58,11 +59,11 @@ Ghi mã luật vào báo cáo lỗi, ví dụ "sai luật D4".
 - **T8.** Đổi mật khẩu xong thì các máy khác bị đăng xuất, máy đang dùng thì không.
 - **T9.** Đăng nhập Google lần đầu thì web hỏi là sinh viên hay giáo viên trước khi cho đặt cơm.
 - **T10.** Quên mật khẩu thì đăng nhập bằng Google cùng email, hoặc nhờ quản trị đặt lại, nhận mật khẩu tạm rồi theo luật T7. Web không gửi email đặt lại mật khẩu.
-- **T11.** Không có tài khoản thì nhập email là chọn món và đặt được. Chỉ email là bắt buộc: tên để trống thì lấy phần trước chữ @, số điện thoại để trống được, có ghi thì phải đúng theo T3.
+- **T11.** Không có tài khoản vẫn chọn món được, tới trang Đặt cơm mới có ô email. Chỉ email là bắt buộc: tên để trống thì lấy phần trước chữ @, số điện thoại để trống được, có ghi thì phải đúng theo T3.
 - **T12.** Khách nhập trùng email của người có tài khoản thì vẫn chỉ là khách, không thấy tài khoản hay đơn của người đó. Hai trình duyệt nhập cùng một email cũng không thấy đơn của nhau, nhưng số đơn theo luật D4 thì tính chung.
 - **T13.** Khách tạo tài khoản hoặc đăng nhập tài khoản người đặt thì các đơn vừa đặt trên máy đó theo về tài khoản.
 - **T14.** Khách đặt xong thì có hóa đơn gửi về email: số phiếu, buổi, nơi nhận, món, tiền ship, tổng tiền. Sửa nơi nhận hoặc bếp đổi món thì có thư mới. Đơn của người có tài khoản thì không gửi thư. Căng tin chưa điền hộp thư gửi thì trang đơn nói rõ là chưa gửi được. Mỗi địa chỉ nhận nhiều nhất 12 thư một ngày.
-- **T15.** Quản trị tắt chế độ khách thì ai cũng phải đăng nhập mới đặt được, kể cả khách đã nhập email từ trước. Khách không nằm trong mục Người dùng, đơn của khách thì có trong mục Đơn hàng.
+- **T15.** Quản trị tắt chế độ khách thì vẫn chọn món được nhưng ai cũng phải đăng nhập mới đặt được, kể cả khách đã nhập email từ trước. Khách không nằm trong mục Người dùng, đơn của khách thì có trong mục Đơn hàng.
 
 ### Khay cơm và tiền
 
@@ -82,7 +83,8 @@ Ghi mã luật vào báo cáo lỗi, ví dụ "sai luật D4".
 - **K14.** Đơn từ 2 khay thì ghi được tên người ăn từng khay, dài nhất 30 ký tự, không bắt buộc. Tên phải theo khay sang trang đơn, phiếu bếp và tệp xuất ra. Đơn 1 khay thì không hỏi.
 - **K15.** Bỏ món, bỏ ly nước hay bỏ khay thì web báo kèm nút Hoàn tác, bấm vào là phiếu về đúng như trước.
 - **K16.** Mỗi khay chọn sẵn 1 phần cơm, lấy được tới 2 phần hoặc bỏ hẳn, giá suất không đổi. Quản trị sửa mức nhiều nhất trong Cài đặt, mục Giới hạn. Canh mặc định chưa chọn, chọn được một loại, bấm lại là thôi. Khách lấy 2 phần cơm hay không lấy cơm, không lấy canh thì phiếu bếp và tem đều phải ghi.
-- **K17.** Chưa nhập email, chưa đăng nhập thì chỉ xem thực đơn. Bấm lấy món thì sang trang nhập email hoặc đăng nhập, xong về lại đúng chỗ đang xem.
+- **K17.** Chưa nhập email, chưa đăng nhập vẫn chọn món, bỏ món, thêm khay như thường, không bị đẩy sang trang nào. Trang Đặt cơm hỏi email ngay trong biểu mẫu. Đang chọn dở mà đăng nhập thì khay vẫn còn nguyên.
+- **K18.** Trang có chuyển động khi mở, khi lấy và bỏ món, khi sang trang. Máy bật giảm chuyển động thì các chuyển động này tắt, mọi việc vẫn làm được như thường.
 
 ### Giờ nhận đơn
 

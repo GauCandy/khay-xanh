@@ -156,6 +156,9 @@ body:has(> .mat-mang:not([hidden])) { padding-top: 42px; .nhom-lk, #phieu { top:
 /* ---------- Khách không cần tài khoản ---------- */
 .nhac-khach { margin-bottom: 12px; line-height: 1.5; overflow-wrap: anywhere; }
 .nhac-khach .lk { display: inline; padding-block: 10px; margin-left: 6px; }
-.vao-khach h2 { margin-bottom: 14px; }
-.vao-khach { margin-bottom: 26px; }
+#form-dat #o-email .o-nhap { margin-top: 0; }
+#o-email + :not([hidden]) { margin-top: 14px; }
+[data-man='mt'] #o-email { max-width: 520px; }
+.co-tk { margin-top: 8px; }
+.co-tk .lk, .vao-doi .nhac .lk { display: inline; padding-block: 10px; }
 .hoa-don { overflow-wrap: anywhere; }

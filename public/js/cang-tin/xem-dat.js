@@ -1,8 +1,8 @@
 // Trang đặt cơm trên máy tính: biểu mẫu nơi nhận bên trái, phiếu xem lại và nút đặt bên phải. Phần chạy nằm ở dieu-khien.js, cách bày ở css/may-tinh-dat.css.
 import { nhomTuy } from '../chung/do-uong.js';
-import { CO_GUI_THU, KIEU_GIAO, ME_GIAO, THEM_NUOC, TOI } from './du-lieu.js';
-import { MON, cacBuoiLuc, cacDiem, chuPhi, conChon, dongPhieu, hoaDau, layDiem, layKho, layKieu, luuThongTin, ngayDu, sach, tenBuoi, tien, tinhTien, vuongKhay, vuongMon } from './kho.js';
-import { $, doc, hienLoi, oChon, oNhap, veLai } from './manh.js';
+import { CHO_KHACH, CO_GUI_THU, KIEU_GIAO, ME_GIAO, THEM_NUOC, TOI } from './du-lieu.js';
+import { MON, cacBuoiLuc, cacDiem, chuPhi, conChon, dongPhieu, hoaDau, khachMoi, laKhach, layDiem, layKho, layKieu, luuThongTin, ngayDu, sach, tenBuoi, tien, tinhTien, vuongKhay, vuongMon } from './kho.js';
+import { $, doc, hienLoi, oChon, oEmail, oNhap, veLai } from './manh.js';
 import { dem } from './bo-dem.js';
 import { anhNuoc } from './hop-ly.js';
 import { anh, veKhay } from './khay-mon.js';
@@ -79,7 +79,7 @@ let dauForm = '';
 const laCom = () => { const dong = dongPhieu(); return !dong.length || dong.some((d) => d.khay); };
 function dungFormDat() {
   const cac = cacBuoiLuc();
-  const moi = JSON.stringify([laCom(), KIEU_GIAO.map(({ diem, ...k }) => [k, diem.length > 0]), cac.map((b) => [b.ma, b.homNay, b.chotDon, b.conSuat === 0, b.daLen])]);
+  const moi = JSON.stringify([laCom(), CO_GUI_THU, KIEU_GIAO.map(({ diem, ...k }) => [k, diem.length > 0]), cac.map((b) => [b.ma, b.homNay, b.chotDon, b.conSuat === 0, b.daLen])]);
   if (moi === dauForm) return;
   dauForm = moi;
   $('form-dat').innerHTML = `
@@ -96,6 +96,7 @@ function dungFormDat() {
     <fieldset><legend id="ten-nguoi"></legend>
       <p class="nhac-dn" id="nhac-dn">Đăng nhập xong là có sẵn tên và số điện thoại, khỏi gõ ở đây. Khay của bạn vẫn còn nguyên.<span><a class="lk" href="#/dang-nhap">Đăng nhập</a><a class="lk" href="#/dang-ky">Tạo tài khoản</a></span></p>
       <p class="nhac-khach" id="nhac-khach"></p>
+      <div id="o-email">${oEmail(CO_GUI_THU)}</div>
       <div class="hai-cot" id="o-nguoi">
         ${oNhap('ten', 'Tên', 'type="text" autocomplete="name" maxlength="40" enterkeyhint="next"')}
         ${oNhap('sdt', 'Số điện thoại', 'type="tel" inputmode="tel" autocomplete="tel" maxlength="16" enterkeyhint="next"')}
@@ -111,22 +112,25 @@ export function veFormDat() {
   for (const i of f.querySelectorAll('[name=buoi]')) i.checked = !canDongY() && i.value === S.buoi?.ma;
   veLai($('o-me'), nhomO('me', ME_GIAO.map((m) => oChon('meId', m.id, false, `${m.tu} đến ${m.den}`)).join('')));
   for (const i of f.querySelectorAll('[name=meId]')) i.checked = i.value === k.meId;
-  for (const n of ['phong', 'ten', 'sdt', 'ghiChu']) if (f.elements[n].value !== k[n]) f.elements[n].value = k[n];
+  for (const n of ['phong', 'email', 'ten', 'sdt', 'ghiChu']) if (f.elements[n].value !== k[n]) f.elements[n].value = k[n];
   const coCom = laCom();
   veNoi(k, coCom);
   $('ten-nguoi').textContent = !TOI ? 'Người nhận' : k.kieuId === 'quay' ? 'Ai ra lấy?' : 'Bạn ship gọi cho ai?';
-  $('nhac-dn').hidden = Boolean(TOI);
-  veNhacKhach(f, !TOI || (TOI.khach && k.kieuId === 'quay'));
+  $('nhac-dn').hidden = Boolean(TOI) || CHO_KHACH;
+  veNhacKhach(f, laKhach() ? ['quay', ''].includes(k.kieuId) : !TOI);
   f.elements.ghiChu.placeholder = !coCom ? 'Ví dụ: để đá riêng' : k.khay.some((x) => x.cua.trim()) && Object.keys(k.nuoc).length ? 'Ví dụ: Trà Thái của cô Lan' : 'Ví dụ: ít cơm, không hành'; // khay ghi được của ai, ly nước thì không
 }
 
-/** Khách không có tài khoản: nhắc hóa đơn gửi về đâu. Ra quầy lấy thì khỏi hỏi tên và số, còn nhờ ship thì có số bạn ship mới gọi được, nhưng không bắt buộc. */
+/** Khách không có tài khoản: lần đầu thì hỏi email ngay đây, lần sau nhắc hóa đơn gửi về đâu. Ra quầy lấy thì khỏi hỏi tên và số, còn nhờ ship thì có số bạn ship mới gọi được, nhưng không bắt buộc. */
 function veNhacKhach(f, anO) {
   const khach = Boolean(TOI?.khach);
   $('o-nguoi').hidden = anO;
+  $('o-email').hidden = !khachMoi();
   $('nhac-khach').hidden = !khach;
   veLai($('nhac-khach'), khach ? `${CO_GUI_THU ? 'Hóa đơn gửi về' : 'Email của bạn:'} <b>${sach(TOI.email)}</b> <a class="lk" href="#/tai-khoan">Đổi</a>` : '');
-  f.elements.sdt.labels[0].textContent = khach ? 'Số điện thoại, không bắt buộc' : 'Số điện thoại';
+  const tuY = laKhach() ? ', không bắt buộc' : '';
+  f.elements.ten.labels[0].textContent = `Tên${tuY}`;
+  f.elements.sdt.labels[0].textContent = `Số điện thoại${tuY}`;
 }
 const oDiem = (d) => oChon('diemId', d.id, false, `${dinhCuoi(d.ten)}${d.vuong ? `<small>${d.vuong}</small>` : ''}`, Boolean(d.vuong));
 /** Bước hai của nơi nhận: chỉ một nơi, như quầy căng tin, thì ghi luôn địa chỉ, khỏi bắt chọn. */

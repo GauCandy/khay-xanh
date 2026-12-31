@@ -37,7 +37,7 @@ async function vaoXong(toi) {
   datToi(toi);
   await taiLai(true); // nơi nhận lần trước và số đơn đã đặt của người này
   dienTheo(toi);
-  if (!canQua()) baoSauKhiChuyen(toi.khach ? `Bạn chọn món được rồi. ${CO_GUI_THU ? 'Hóa đơn sẽ gửi về' : 'Email của bạn:'} ${toi.email}.` : `Chào ${tenGoi()}, bạn đã đăng nhập.`);
+  if (!canQua()) baoSauKhiChuyen(`Chào ${tenGoi()}, bạn đã đăng nhập.`);
   diTiep();
 }
 
@@ -99,11 +99,8 @@ async function dungGoogle() {
   }
 }
 
-/** Đặt không cần tài khoản: chỉ một ô email, đứng trên cùng vì là cách nhanh nhất. Đang là khách rồi mà mở trang này tức là muốn đăng nhập, nên thôi mời. */
-const oKhach = () => (!CHO_KHACH || TOI ? '' : `<section class="vao-khach" aria-labelledby="vao-khach-ten"><h2 id="vao-khach-ten">Đặt không cần tài khoản</h2>
-  <form id="f-khach">${oNhap('email', CO_GUI_THU ? 'Email để nhận hóa đơn' : 'Email của bạn', 'type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" enterkeyhint="go" placeholder="ten@gmail.com"')}${nutGui('Tiếp tục')}</form></section>
-  <p class="hoac"><span>hoặc đăng nhập</span></p>`);
-const ganKhach = () => { if ($('f-khach')) khiGui($('f-khach'), async (d) => vaoXong((await gui('POST', '/api/khach', d)).toi)); };
+/** Không bắt ai phải có tài khoản: chỉ đường về chọn món, hay về trang đặt nếu đang đặt dở. */
+const loiKhach = () => (!CHO_KHACH || TOI ? '' : `<p class="nhac">Không cần tài khoản vẫn đặt được, lúc đặt chỉ hỏi email. <a class="lk" href="${laySau() === '#/dat' ? '#/dat' : '#/'}">${laySau() === '#/dat' ? 'Quay lại đặt cơm' : 'Chọn món luôn'}</a></p>`);
 
 // ---------- Từng trang ----------
 let daGo = {}; // các ô đã gõ, trừ mật khẩu: qua lại giữa Đăng nhập và Đăng ký thì khỏi gõ lại
@@ -114,20 +111,19 @@ function giuChu(f) {
 
 function khungVao(o, trong) {
   o.innerHTML = `<div class="vao-form">${trong}</div>`;
-  return o.querySelector('form:not(#f-khach)');
+  return o.querySelector('form');
 }
 
 const VE = {
   'dang-nhap': (o) => {
-    const f = khungVao(o, `${oKhach()}${oGoogle()}<form>
+    const f = khungVao(o, `${oGoogle()}<form>
       ${oNhap('email', 'Email hoặc tên đăng nhập', 'type="text" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="120" enterkeyhint="next"')}
       ${oMatKhau('matKhau', 'Mật khẩu', 'autocomplete="current-password" maxlength="200" enterkeyhint="go"')}
       ${nutGui('Đăng nhập')}</form>
       <p class="nhac">Quên mật khẩu? ${SDT_CANG_TIN ? `Gọi căng tin ${nutTel(SDT_CANG_TIN, sach(SDT_CANG_TIN), 'lk')}` : `Ra ${sach(tenQuay())},`} nhờ đặt lại.${duocGoogle() ? '<span class="quen-google"> Hoặc đăng nhập bằng Google cùng email đó.</span>' : ''}</p>
-      <div class="vao-doi"><p>Chưa có tài khoản?</p><a class="nut nut-vien" href="#/dang-ky">Tạo tài khoản</a></div>`);
+      <div class="vao-doi"><p>Chưa có tài khoản?</p><a class="nut nut-vien" href="#/dang-ky">Tạo tài khoản</a>${loiKhach()}</div>`);
     giuChu(f);
     khiGui(f, async (d) => vaoXong((await gui('POST', '/api/dang-nhap', d)).toi));
-    ganKhach();
     dungGoogle();
   },
 

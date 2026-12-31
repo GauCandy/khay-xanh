@@ -82,7 +82,9 @@ async function mo() {
         if (moi === location.hash) mo(); else location.hash = moi;
       },
     });
-    if (con() && doiMuc) $('#dau-muc h1').focus({ preventScroll: true });
+    if (!con() || !doiMuc) return;
+    $('#dau-muc h1').focus({ preventScroll: true });
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) o.animate([{ transform: 'translateY(14px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 280, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
   } catch (e) {
     if (!con() || hetPhien(e)) return;
     if (!e.trangThai && e.trangThai !== 0) console.error(e);

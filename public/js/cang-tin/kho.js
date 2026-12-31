@@ -1,7 +1,7 @@
 // Các khay cơm đang chọn, nơi nhận đang điền, cách tính tiền và giờ của buổi đang chọn món.
 // Phần đang chọn lưu trong localStorage của máy đang dùng. Đơn đã đặt và tài khoản nằm ở máy chủ (don.js, tai-khoan.js).
 import {
-  NHOM, MUC_SUAT, COM, KHAY_GOI_Y, KIEU_GIAO, ME_GIAO, TOI_DA_KHAY, TOI_DA_COM, TOI_DA_NUOC, BUOI, CAC_BUOI, DON_TOI_DA, NOI_GAN_DAY, THEM_NUOC, TOI, TAM_NGUNG, DONG_NGAY, THU, bayGio, khiTai,
+  NHOM, MUC_SUAT, COM, KHAY_GOI_Y, KIEU_GIAO, ME_GIAO, TOI_DA_KHAY, TOI_DA_COM, TOI_DA_NUOC, BUOI, CAC_BUOI, DON_TOI_DA, NOI_GAN_DAY, THEM_NUOC, TOI, CHO_KHACH, TAM_NGUNG, DONG_NGAY, THU, bayGio, khiTai,
 } from './du-lieu.js';
 import { docMa, ghepMa, idCuaMa } from '../chung/do-uong.js';
 import { hoaDau, maBuoi, maNgay as ngayCua, ngayNgan, sach, tenBuoi as tenTheoNgay, tien } from '../chung/chu.js';
@@ -37,11 +37,11 @@ function vuaSuat(mon, muc) {
 
 /** Đọc bản lưu trong máy. Máy khác hay người dùng có thể đã sửa nên ô nào sai kiểu thì bỏ. Khay trống lưu từ hồi web chọn hộ canh thì bỏ canh đó. */
 function doc() {
-  const moi = { khay: [], dang: 0, nuoc: {}, buoi: '', kieuId: '', diemId: '', phong: '', meId: '', ten: '', sdt: '', ghiChu: '', cua: 0, ...maMoi(), nho: {} };
+  const moi = { khay: [], dang: 0, nuoc: {}, buoi: '', kieuId: '', diemId: '', phong: '', meId: '', ten: '', sdt: '', email: '', ghiChu: '', cua: 0, ...maMoi(), nho: {} };
   let cu;
   try { cu = JSON.parse(localStorage.getItem(KHOA)); } catch { return moi; }
   if (!cu || typeof cu !== 'object') return moi;
-  for (const k of ['buoi', 'kieuId', 'diemId', 'phong', 'meId', 'ten', 'sdt', 'ghiChu']) if (typeof cu[k] === 'string') moi[k] = cu[k];
+  for (const k of ['buoi', 'kieuId', 'diemId', 'phong', 'meId', 'ten', 'sdt', 'email', 'ghiChu']) if (typeof cu[k] === 'string') moi[k] = cu[k];
   if (/^[0-9a-f]{32}$/.test(cu.khoa)) { moi.khoa = cu.khoa; moi.daGui = cu.daGui === true; }
   for (const m of Object.values(cu.nho ?? {})) if (m && ['id', 'ten', 'loai', 'anh'].every((k) => typeof m[k] === 'string') && /^[\w.-]{1,80}$/.test(m.id)) moi.nho[m.id] = { id: m.id, ten: m.ten, loai: m.loai, anh: m.anh, gia: Number(m.gia) || 0 };
   if (Array.isArray(cu.khay)) moi.khay = cu.khay.filter((k) => Array.isArray(k?.mon)).map((k) => ({ muc: String(k.muc), mon: k.mon.map(String), com: vuaCom(k.com), canh: 'com' in k || k.mon.length ? String(k.canh ?? '') : '', cua: typeof k.cua === 'string' ? k.cua.slice(0, 30) : '' }));
@@ -135,11 +135,11 @@ export const layKho = () => kho;
 export const khiDoi = (f) => nguoiNghe.add(f);
 export const luuThongTin = (doi) => ghi(doi);
 /** Đăng xuất: máy dùng chung thì người sau không thấy tên, số điện thoại, nơi nhận của người trước. Khay đang chọn vẫn giữ. */
-export const quenNguoi = () => { kho = khop({ ...kho, kieuId: '', diemId: '' }); ghi({ ten: '', sdt: '', phong: '', ghiChu: '', cua: 0, ...maMoi() }); };
+export const quenNguoi = () => { kho = khop({ ...kho, kieuId: '', diemId: '' }); ghi({ ten: '', sdt: '', email: '', phong: '', ghiChu: '', cua: 0, ...maMoi() }); };
 /** Ô nào đang trống thì lấy theo tài khoản. Thông tin tài khoản khác để lại (hết phiên mà chưa đăng xuất) thì bỏ, không ghi nhầm vào đơn của người này. */
 export function dienTheo(toi) {
   if (kho.cua && kho.cua !== toi.id) quenNguoi();
-  if (kho.cua !== toi.id || !kho.ten || !kho.sdt) ghi({ ten: kho.ten || toi.ten, sdt: kho.sdt || toi.sdt, cua: toi.id });
+  if (kho.cua !== toi.id || !kho.ten || !kho.sdt) ghi({ ten: kho.ten || toi.ten, sdt: kho.sdt || toi.sdt, email: '', cua: toi.id });
   if (kho.diemId || (kho.kieuId && cacCach().length > 1)) return; // đã tự chọn cách nhận mà chưa chọn chỗ thì để họ chọn nốt, đừng đổi về chỗ lần trước
   if (NOI_GAN_DAY) chonNoi(NOI_GAN_DAY); // người quen thì chọn sẵn chỗ lần trước
   else if (toi.loai === 'giao_vien') moNoiThayCo();
@@ -450,8 +450,15 @@ export function vuongDat() {
   return '';
 }
 
+/** Chưa đăng nhập mà căng tin cho đặt không cần tài khoản: email hỏi ngay trên trang đặt, bấm Đặt cơm mới gửi. */
+export const khachMoi = () => !TOI && CHO_KHACH;
+/** Người đang đặt không có tài khoản, đã cho email hay chưa. */
+export const laKhach = () => Boolean(TOI?.khach) || khachMoi();
 /** Kiểm tra ô còn thiếu của phiếu đang điền. Trả về { ten: câu báo }, rỗng là đủ. */
-export const kiemPhieu = () => kiemNoi({ kieuId: layKieu().id, diem: layDiem(), phong: kho.phong, ten: kho.ten, sdt: kho.sdt });
+export const kiemPhieu = () => ({
+  ...kiemNoi({ kieuId: layKieu().id, diem: layDiem(), phong: kho.phong, ten: kho.ten, sdt: kho.sdt }),
+  ...(khachMoi() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gon(kho.email)) && { email: kho.email.trim() ? 'Email có dạng ten@gmail.com.' : 'Nhập email để đặt cơm.' }),
+});
 /** Như trên cho một nơi nhận bất kỳ, dùng chung với hộp sửa nơi nhận (sua-noi.js). */
 export function kiemNoi({ kieuId, diem, phong, ten, sdt: so }) {
   const sdt = chuanSdt(so);
@@ -459,7 +466,7 @@ export function kiemNoi({ kieuId, diem, phong, ten, sdt: so }) {
   const quay = kieuId === 'quay'; // ra quầy lấy thì không có bạn ship nào
   if (!diem) loi.diem = { sanh: 'Bạn chưa chọn sảnh.', phong: 'Bạn chưa chọn nhà.' }[kieuId] ?? 'Bạn chưa chọn nơi nhận.';
   else if (diem.hoi && !gon(phong)) loi.phong = 'Ghi rõ phòng để bạn ship tìm đúng chỗ.';
-  const khach = TOI?.khach; // khách không có tài khoản thì chỉ bắt buộc email, đã nhập từ trước
+  const khach = laKhach(); // không có tài khoản thì chỉ bắt buộc email
   if (!gon(ten) && !khach) loi.ten = `Nhập tên để ${quay ? 'căng tin' : 'bạn ship'} gọi đúng người.`;
   if (!sdt) { if (!khach) loi.sdt = `Nhập số điện thoại để ${quay ? 'căng tin gọi khi cần' : 'bạn ship gọi khi tới nơi'}.`; }
   else if (!/^0\d{9}$/.test(sdt)) loi.sdt = 'Số điện thoại có 10 chữ số và bắt đầu bằng số 0.';
